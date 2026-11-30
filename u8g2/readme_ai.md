@@ -4,7 +4,21 @@ The monochrome display driver library based on u8g2 can drive a variety of OLED 
 
 ## Library Info
 - **Name**: @aily-project/lib-u8g2
-- **Version**: 1.0.10
+- **Version**: 1.0.11
+
+## Chinese OLED text
+
+`u8g2_set_font` uses three dependent fields in ABS order: `SIZE`, `FONT_TYPE`, `FONT`. `CHINESE` is available for sizes `8`, `14`, and `19`. On non-AVR boards such as EasyVoiceLab 1306, the font menu includes `gb2312a`, `gb2312b`, and the full `gb2312`. On AVR it offers the three smaller `chinese1/2/3` subsets.
+
+For `闹钟08:00` on EasyVoiceLab 1306, select `u8g2_font_wqy12_t_gb2312a`. It covers this text and uses a smaller font table than the full GB2312 font. The default `chinese2` font lacks `闹` and `钟`. Use the font block before `u8g2_draw_str`, which emits `drawUTF8`.
+
+```abs
+arduino_loop()
+    u8g2_set_font(8, CHINESE, u8g2_font_wqy12_t_gb2312a)
+    u8g2_draw_str(math_number(0), math_number(52), text("闹钟08:00"))
+```
+
+For other text, verify glyph coverage in the selected font. Check the compiled size on the target board and verify display layout on the OLED.
 
 ## Block Definitions
 
