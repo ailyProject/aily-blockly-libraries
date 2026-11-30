@@ -17,7 +17,7 @@
 | `m5paper_fram_write_text` | Boolean | `m5paper_fram_write_text(math_number(0), text("Hello"))` |
 | `m5paper_fram_read_text` | String | `m5paper_fram_read_text(math_number(0), math_number(32))` |
 
-SHT readings are cached for 500ms. FRAM addresses and lengths are constrained so no operation crosses the 256-byte capacity.
+SHT readings are cached for 500ms. EEPROM addresses and lengths are constrained so no operation crosses the 256-byte capacity.
 
 ## Block Definitions
 

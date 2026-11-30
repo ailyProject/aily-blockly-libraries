@@ -1,11 +1,11 @@
 [
   {
     "type": "m5paper_init",
-    "message0": "初始化板载温湿度与 FRAM",
+    "message0": "初始化板载温湿度与 EEPROM",
     "previousStatement": null,
     "nextStatement": null,
     "colour": "#2E7D32",
-    "tooltip": "使用官方内部 I2C 引脚 GPIO21/22 初始化 SHT30；FRAM 地址固定为 0x50"
+    "tooltip": "使用官方内部 I2C 引脚 GPIO21/22 初始化 SHT30；EEPROM 地址固定为 0x50"
   },
   {
     "type": "m5paper_sht_available",
@@ -24,16 +24,16 @@
   },
   {
     "type": "m5paper_fram_write_byte",
-    "message0": "FRAM 地址 %1 写入字节 %2",
+    "message0": "EEPROM 地址 %1 写入字节 %2",
     "args0": [{"type": "input_value", "name": "ADDRESS", "check": "Number"}, {"type": "input_value", "name": "VALUE", "check": "Number"}],
     "inputsInline": true,
     "output": "Boolean",
     "colour": "#00695C",
-    "tooltip": "向 256 字节 FM24C02 写入一个字节，地址自动限制到 0-255"
+    "tooltip": "向 256 字节 FM24C02B 写入一个字节，地址自动限制到 0-255"
   },
   {
     "type": "m5paper_fram_read_byte",
-    "message0": "FRAM 地址 %1 的字节",
+    "message0": "EEPROM 地址 %1 的字节",
     "args0": [{"type": "input_value", "name": "ADDRESS", "check": "Number"}],
     "output": "Number",
     "colour": "#00695C",
@@ -41,7 +41,7 @@
   },
   {
     "type": "m5paper_fram_write_text",
-    "message0": "FRAM 地址 %1 写入文本 %2",
+    "message0": "EEPROM 地址 %1 写入文本 %2",
     "args0": [{"type": "input_value", "name": "ADDRESS", "check": "Number"}, {"type": "input_value", "name": "TEXT"}],
     "inputsInline": true,
     "output": "Boolean",
@@ -50,11 +50,11 @@
   },
   {
     "type": "m5paper_fram_read_text",
-    "message0": "FRAM 地址 %1 读取文本 最长 %2",
+    "message0": "EEPROM 地址 %1 读取文本 最长 %2",
     "args0": [{"type": "input_value", "name": "ADDRESS", "check": "Number"}, {"type": "input_value", "name": "LENGTH", "check": "Number"}],
     "inputsInline": true,
     "output": "String",
     "colour": "#00695C",
-    "tooltip": "读取到 0 结尾或指定长度，不会越过 FRAM 容量"
+    "tooltip": "读取到 0 结尾或指定长度，不会越过 EEPROM 容量"
   }
 ]

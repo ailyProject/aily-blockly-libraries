@@ -20,7 +20,19 @@ function m5paperValue(block, generator, name, fallback) {
 function ensureM5PaperFRAM(generator) {
   generator.addFunction('aily_m5paper_fram_write_byte',
     'bool ailyM5PaperFRAMWriteByte(uint8_t address, uint8_t value) {\n' +
-    '  Wire.beginTransmission(0x50); Wire.write(address); Wire.write(value); return Wire.endTransmission() == 0;\n' +
+    '  Wire.beginTransmission(0x50);\n' +
+    '  Wire.write(address);\n' +
+    '  Wire.write(value);\n' +
+    '  if (Wire.endTransmission() != 0) return false;\n' +
+    '  const uint32_t start = millis();\n' +
+    '  do {\n' +
+    '    Wire.beginTransmission(0x50);\n' +
+    '    const uint8_t status = Wire.endTransmission();\n' +
+    '    if (status == 0) return true;\n' +
+    '    if (status != 2) return false;\n' +
+    '    delay(1);\n' +
+    '  } while (millis() - start < 10);\n' +
+    '  return false;\n' +
     '}\n');
   generator.addFunction('aily_m5paper_fram_read_byte',
     'int ailyM5PaperFRAMReadByte(uint8_t address) {\n' +
