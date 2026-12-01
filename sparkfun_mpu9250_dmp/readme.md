@@ -7,7 +7,7 @@ Blockly wrapper for the SparkFun MPU-9250 9-DoF IMU with DMP support.
 | Field | Value |
 |-------|-------|
 | Package | @aily-project/lib-sparkfun-mpu9250-dmp |
-| Version | 0.0.8 |
+| Version | 0.0.9 |
 | Author | SparkFun |
 | Source | N/A |
 | License | Original license |
@@ -36,3 +36,5 @@ OJ Nano（STM32F103C8）与 XIAO ESP32-S3 已验证 I²C 原始九轴、温度�
 0.0.7 增加姿态输出。三轴模式积分角速度；六轴模式还用重力校正俯仰和横滚。两种模式的航向均相对于起始姿态。启动后读取完整 FIFO 包，通过四元数积木取 W、X、Y、Z（有符号 Q30 或归一化浮点），或先计算欧拉角再读取 roll、pitch、yaw。可附带原始加速度和角速度。每包至少 20 字节，每增加一组原始轴再加 6 字节。仿真使用默认安装方向，动态融合响应为行为近似。
 
 0.0.8 增加计步器。mpu9250_ped_begin(VAR) 返回启动状态，mpu9250_ped_get(VAR, COUNTER) 读取 steps（步）或 time（毫秒），mpu9250_ped_set(VAR, COUNTER, VALUE) 设置相应计数器并返回状态。0 表示操作成功。步行时间向下取整到 20 ms，输入值限制到 32 位无符号范围。连续步态持续 5 秒后开始报告；可通过场景加速度控制改变运动。
+
+0.0.9 增加 DMP 敲击检测。用 mpu9250_tap_begin 启动，mpu9250_tap_config 设置三轴阈值（mg/ms，0 禁用该轴）、最低次数（1～4）、最短间隔及连击窗口（ms）。两项操作均返回状态，0 为成功。轮询 FIFO 并用 mpu9250_dmp_update 读一包，再用 mpu9250_tap_available 检查新事件，mpu9250_tap_get 可读取方向或次数。读取方向或次数会消耗新事件标志，另一字段仍可读。方向 1～6 依次为 X+、X−、Y+、Y−、Z+、Z−。

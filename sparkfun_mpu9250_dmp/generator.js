@@ -232,3 +232,38 @@ Arduino.forBlock['mpu9250_ped_set'] = function(block, generator) {
   var value = generator.valueToCode(block, 'VALUE', generator.ORDER_NONE) || '0';
   return [mpu9250GetVar(block) + '.dmpSetPedometer' + counter + '(mpu9250PedometerU32(' + value + '))', generator.ORDER_FUNCTION_CALL];
 };
+
+Arduino.forBlock['mpu9250_tap_begin'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  var rate = generator.valueToCode(block, 'RATE', generator.ORDER_NONE) || '10';
+  return [mpu9250GetVar(block) + '.dmpBegin(DMP_FEATURE_TAP, ' +
+    mpu9250TapArgument(generator, rate, 1, 200) + ')', generator.ORDER_FUNCTION_CALL];
+};
+
+function mpu9250TapArgument(generator, expression, min, max) {
+  generator.addFunction('mpu9250_tap_argument',
+    'static unsigned short mpu9250TapLimit(double v, unsigned short lo, unsigned short hi) { if (!(v > lo)) return lo; if (v >= hi) return hi; return (unsigned short)v; }');
+  return 'mpu9250TapLimit(' + expression + ', ' + min + ', ' + max + ')';
+}
+
+Arduino.forBlock['mpu9250_tap_config'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  var inputs = [['X', 0, 0, 1600], ['Y', 0, 0, 1600], ['Z', 100, 0, 1600],
+    ['COUNT', 1, 1, 4], ['DEAD', 100, 0, 65535], ['MULTI', 1000, 0, 65535]];
+  var args = inputs.map(function(input) {
+    var expr = generator.valueToCode(block, input[0], generator.ORDER_NONE) || String(input[1]);
+    return mpu9250TapArgument(generator, expr, input[2], input[3]);
+  });
+  return [mpu9250GetVar(block) + '.dmpSetTap(' + args.join(', ') + ')', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_tap_available'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.tapAvailable()', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_tap_get'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  var method = block.getFieldValue('ITEM') === 'count' ? 'getTapCount' : 'getTapDir';
+  return [mpu9250GetVar(block) + '.' + method + '()', generator.ORDER_FUNCTION_CALL];
+};

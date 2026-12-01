@@ -686,5 +686,122 @@
     "colour": 120,
     "output": "Number",
     "tooltip": "返回原库状态码，0 表示成功。"
+  },
+  {
+    "type": "mpu9250_tap_begin",
+    "message0": "MPU-9250 %1 启动敲击检测 频率 %2 Hz",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "input_value",
+        "name": "RATE",
+        "check": "Number"
+      }
+    ],
+    "output": "Number",
+    "colour": 120
+  },
+  {
+    "type": "mpu9250_tap_config",
+    "message0": "MPU-9250 %1 敲击阈值（mg/ms）X %2 Y %3 Z %4 最少次数 %5 死区（ms）%6 连击间隔（ms）%7",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "input_value",
+        "name": "X",
+        "check": "Number"
+      },
+      {
+        "type": "input_value",
+        "name": "Y",
+        "check": "Number"
+      },
+      {
+        "type": "input_value",
+        "name": "Z",
+        "check": "Number"
+      },
+      {
+        "type": "input_value",
+        "name": "COUNT",
+        "check": "Number"
+      },
+      {
+        "type": "input_value",
+        "name": "DEAD",
+        "check": "Number"
+      },
+      {
+        "type": "input_value",
+        "name": "MULTI",
+        "check": "Number"
+      }
+    ],
+    "output": "Number",
+    "colour": 120
+  },
+  {
+    "type": "mpu9250_tap_available",
+    "message0": "MPU-9250 %1 有新敲击",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      }
+    ],
+    "output": "Boolean",
+    "colour": 120
+  },
+  {
+    "type": "mpu9250_tap_get",
+    "message0": "MPU-9250 %1 读取敲击 %2",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "ITEM",
+        "options": [
+          [
+            "方向",
+            "direction"
+          ],
+          [
+            "次数",
+            "count"
+          ]
+        ]
+      }
+    ],
+    "output": "Number",
+    "colour": 120
   }
 ]
