@@ -4,7 +4,7 @@ Blockly wrapper for the SparkFun MPU-9250 9-DoF IMU with DMP support.
 
 ## Library Info
 - **Name**: @aily-project/lib-sparkfun-mpu9250-dmp
-- **Version**: 0.0.2
+- **Version**: 0.0.3
 
 ## Block Definitions
 
