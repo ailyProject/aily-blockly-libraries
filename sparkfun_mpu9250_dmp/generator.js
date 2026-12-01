@@ -112,3 +112,30 @@ Arduino.forBlock['mpu9250_get_temperature'] = function(block, generator) {
   mpu9250EnsureLibrary(generator);
   return [mpu9250GetVar(block) + '.temperature', generator.ORDER_MEMBER];
 };
+
+Arduino.forBlock['mpu9250_fifo_configure'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  var masks = { both: 'INV_XYZ_ACCEL | INV_XYZ_GYRO', accel: 'INV_XYZ_ACCEL', gyro: 'INV_XYZ_GYRO', off: '0' };
+  var sources = masks[block.getFieldValue('SOURCES')] || masks.both;
+  return mpu9250GetVar(block) + '.configureFifo(' + sources + ');\n';
+};
+
+Arduino.forBlock['mpu9250_fifo_reset'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return mpu9250GetVar(block) + '.resetFifo();\n';
+};
+
+Arduino.forBlock['mpu9250_fifo_count'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.fifoAvailable()', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_fifo_update'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.updateFifo()', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_dmp_load'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpLoad()', generator.ORDER_FUNCTION_CALL];
+};

@@ -55,3 +55,5 @@ arduino_loop()
 1. **Variable**: `mpu9250_init("varName", ...)` creates variable `$varName`; pass `$varName` directly to `field_variable` slots; use `variables_get($varName)` only for `input_value` slots.
 2. **Parameter order**: ABS parameters follow `block.json` args order.
 3. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(TRUE/FALSE)`, variables, or nested value blocks.
+
+FIFO 积木包括 mpu9250_fifo_configure、mpu9250_fifo_reset、mpu9250_fifo_count 和 mpu9250_fifo_update。SOURCES 可选 both、accel、gyro、off。先判断是否有完整数据包，再检查读包状态是否为 0。mpu9250_dmp_load 返回 DMP 固件装载校验状态，每次初始化后只装载一次。
