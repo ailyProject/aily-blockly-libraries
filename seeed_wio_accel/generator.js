@@ -3,8 +3,10 @@
 (function registerWioAccelGenerators() {
   function checkWioTerminalBoard() {
     const boardConfig = typeof window !== "undefined" ? window.boardConfig : null;
-    const core = boardConfig && boardConfig.core ? String(boardConfig.core) : "";
-    if (core && core.indexOf("seeed_wio_terminal") === -1) {
+    if (!boardConfig) return;
+    const expected = "Seeeduino:samd:seeed_wio_terminal";
+    const board = boardConfig.type || boardConfig.core;
+    if (board && board !== expected && board !== "Seeeduino:samd") {
       console.warn("Wio Terminal accelerometer blocks require Seeeduino:samd:seeed_wio_terminal.");
     }
   }
