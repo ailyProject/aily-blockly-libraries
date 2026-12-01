@@ -600,5 +600,91 @@
     ],
     "colour": 120,
     "output": "Number"
+  },
+  {
+    "type": "mpu9250_ped_begin",
+    "message0": "MPU-9250 %1 启动计步器",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      }
+    ],
+    "colour": 120,
+    "output": "Number",
+    "tooltip": "返回原库状态码，0 表示成功。"
+  },
+  {
+    "type": "mpu9250_ped_get",
+    "message0": "MPU-9250 %1 读取 %2",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "COUNTER",
+        "options": [
+          [
+            "步数",
+            "steps"
+          ],
+          [
+            "步行时间（毫秒）",
+            "time"
+          ]
+        ]
+      }
+    ],
+    "colour": 120,
+    "output": "Number"
+  },
+  {
+    "type": "mpu9250_ped_set",
+    "message0": "MPU-9250 %1 将 %2 设置为 %3",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "COUNTER",
+        "options": [
+          [
+            "步数",
+            "steps"
+          ],
+          [
+            "步行时间（毫秒）",
+            "time"
+          ]
+        ]
+      },
+      {
+        "type": "input_value",
+        "name": "VALUE",
+        "check": "Number"
+      }
+    ],
+    "colour": 120,
+    "output": "Number",
+    "tooltip": "返回原库状态码，0 表示成功。"
   }
 ]

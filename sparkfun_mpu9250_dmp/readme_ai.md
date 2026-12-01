@@ -4,7 +4,7 @@ Blockly wrapper for the SparkFun MPU-9250 9-DoF IMU with DMP support.
 
 ## Library Info
 - **Name**: @aily-project/lib-sparkfun-mpu9250-dmp
-- **Version**: 0.0.7
+- **Version**: 0.0.8
 
 ## Block Definitions
 
@@ -61,3 +61,5 @@ FIFO 积木包括 mpu9250_fifo_configure、mpu9250_fifo_reset、mpu9250_fifo_cou
 DMP 原始运动包使用 mpu9250_dmp_begin(VAR, SOURCES, RATE) 启动，mpu9250_dmp_sources(VAR, SOURCES) 切换数据源，mpu9250_dmp_rate(VAR, RATE) 调整频率，mpu9250_dmp_update(VAR) 读取一包。四个积木都返回原库数值状态码，0 表示成功。SOURCES 可选 both、accel、gyro。RATE 为 1～200 Hz 的数值。运行时使用 mpu9250_fifo_count 检查字节数，单源至少 10，六轴至少 16，再读取包和相应的轴。
 
 0.0.7 姿态积木：mpu9250_quat_begin(VAR, QUAT, SOURCES, RATE)、mpu9250_quat_sources(VAR, QUAT, SOURCES) 返回驱动状态。QUAT 可选 gyro 或 six，SOURCES 可选 none、accel、gyro、both。完整包分别需要 20、26、26、32 字节。mpu9250_dmp_update 成功后，mpu9250_quat_get(VAR, AXIS, FORMAT) 可读 qw/qx/qy/qz 的 q30 或 unit 值；mpu9250_euler_compute(VAR, UNIT) 使用 degrees 或 radians 更新角度，mpu9250_euler_get(VAR, AXIS) 读取 roll、pitch、yaw。航向为相对值。
+
+0.0.8 增加计步器。mpu9250_ped_begin(VAR) 返回启动状态，mpu9250_ped_get(VAR, COUNTER) 读取 steps（步）或 time（毫秒），mpu9250_ped_set(VAR, COUNTER, VALUE) 设置相应计数器并返回状态。0 表示操作成功。步行时间向下取整到 20 ms，输入值限制到 32 位无符号范围。连续步态持续 5 秒后开始报告；可通过场景加速度控制改变运动。

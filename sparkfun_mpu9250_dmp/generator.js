@@ -212,3 +212,23 @@ Arduino.forBlock['mpu9250_euler_get'] = function(block, generator) {
   mpu9250EnsureLibrary(generator);
   return [mpu9250GetVar(block) + '.' + (block.getFieldValue('AXIS') || 'roll'), generator.ORDER_MEMBER];
 };
+
+Arduino.forBlock['mpu9250_ped_begin'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpBegin(DMP_FEATURE_PEDOMETER, 50)', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_ped_get'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  var counter = block.getFieldValue('COUNTER') === 'time' ? 'Time' : 'Steps';
+  return [mpu9250GetVar(block) + '.dmpGetPedometer' + counter + '()', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_ped_set'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  var counter = block.getFieldValue('COUNTER') === 'time' ? 'Time' : 'Steps';
+  generator.addFunction('mpu9250_pedometer_uint32',
+    'static unsigned long mpu9250PedometerU32(double v) { if (!(v > 0)) return 0; if (v >= 4294967295.0) return 0xffffffffUL; return (unsigned long)v; }');
+  var value = generator.valueToCode(block, 'VALUE', generator.ORDER_NONE) || '0';
+  return [mpu9250GetVar(block) + '.dmpSetPedometer' + counter + '(mpu9250PedometerU32(' + value + '))', generator.ORDER_FUNCTION_CALL];
+};
