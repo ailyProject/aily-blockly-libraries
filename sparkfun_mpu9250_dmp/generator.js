@@ -1,6 +1,6 @@
 function mpu9250EnsureLibrary(generator) {
   generator.addLibrary('Wire', '#include <Wire.h>');
-  generator.addLibrary('MPU9250_DMP', '#include <SparkFun_MPU-9250-DMP_Arduino_Library/SparkFunMPU9250-DMP.h>');
+  generator.addLibrary('MPU9250_DMP', '#include <SparkFunMPU9250-DMP.h>');
 }
 
 function mpu9250GetVar(block) {
@@ -84,7 +84,7 @@ Arduino.forBlock['mpu9250_data_ready'] = function(block, generator) {
 
 Arduino.forBlock['mpu9250_update'] = function(block, generator) {
   mpu9250EnsureLibrary(generator);
-  return mpu9250GetVar(block) + '.update(UPDATE_ACCEL | UPDATE_GYRO | UPDATE_COMPASS);\n';
+  return mpu9250GetVar(block) + '.update(UPDATE_ACCEL | UPDATE_GYRO | UPDATE_COMPASS | UPDATE_TEMP);\n';
 };
 
 Arduino.forBlock['mpu9250_get_accel'] = function(block, generator) {

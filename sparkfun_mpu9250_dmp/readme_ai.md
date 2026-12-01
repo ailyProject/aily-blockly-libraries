@@ -4,7 +4,7 @@ Blockly wrapper for the SparkFun MPU-9250 9-DoF IMU with DMP support.
 
 ## Library Info
 - **Name**: @aily-project/lib-sparkfun-mpu9250-dmp
-- **Version**: 0.0.1
+- **Version**: 0.0.2
 
 ## Block Definitions
 
@@ -17,11 +17,11 @@ Blockly wrapper for the SparkFun MPU-9250 9-DoF IMU with DMP support.
 | `mpu9250_set_lpf` | Statement | VAR(field_variable), LPF(dropdown) | `mpu9250_set_lpf($imu, "5")` | `imu.setLPF(5);` |
 | `mpu9250_set_sample_rate` | Statement | VAR(field_variable), RATE(input_value) | `mpu9250_set_sample_rate($imu, math_number(0))` | `imu.setSampleRate(1);` |
 | `mpu9250_data_ready` | Value | VAR(field_variable) | `mpu9250_data_ready($imu)` | `imu.dataReady()` |
-| `mpu9250_update` | Statement | VAR(field_variable) | `mpu9250_update($imu)` | `imu.update(UPDATE_ACCEL &#124; UPDATE_GYRO &#124; UPDATE_COMPASS);` |
+| `mpu9250_update` | Statement | VAR(field_variable) | `mpu9250_update($imu)` | `imu.update(UPDATE_ACCEL &#124; UPDATE_GYRO &#124; UPDATE_COMPASS &#124; UPDATE_TEMP);` |
 | `mpu9250_get_accel` | Value | VAR(field_variable), AXIS(dropdown) | `mpu9250_get_accel($imu, ax)` | `imu.ax` |
 | `mpu9250_get_gyro` | Value | VAR(field_variable), AXIS(dropdown) | `mpu9250_get_gyro($imu, gx)` | `imu.gx` |
 | `mpu9250_get_compass` | Value | VAR(field_variable), AXIS(dropdown) | `mpu9250_get_compass($imu, mx)` | `imu.mx` |
-| `mpu9250_get_temperature` | Value | VAR(field_variable) | `mpu9250_get_temperature($imu)` | `imu.temperature` |
+| `mpu9250_get_temperature` | Value | VAR(field_variable) | `mpu9250_get_temperature($imu)` | `imu.temperature` (signed Q16 °C) |
 
 ## Parameter Options
 
