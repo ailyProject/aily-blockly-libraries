@@ -2,12 +2,16 @@
 
 Arduino.forBlock['dht_init'] = function(block, generator) {
   generator.addLibrary('DHT_H', '#include <DHT.h>');
-  var pin = generator.valueToCode(block, 'PIN', generator.ORDER_ATOMIC) || '2';
   var type = block.getFieldValue('TYPE') || 'DHT11';
-
   generator.addVariable('dht_sensor_type', 'uint8_t dht_sensor_type = ' + type + ';');
-  generator.addVariable('dht_sensor', 'DHT dht_sensor(' + pin + ', ' + type + ');');
-
+  if (type === 'DHT10') {
+    generator.addLibrary('Wire', '#include <Wire.h>');
+    generator.addSetupBegin('Wire.begin()', 'Wire.begin();');
+    generator.addVariable('dht_sensor', 'DHT dht_sensor(DHT10);');
+  } else {
+    var pin = generator.valueToCode(block, 'PIN', generator.ORDER_ATOMIC) || '2';
+    generator.addVariable('dht_sensor', 'DHT dht_sensor(' + pin + ', ' + type + ');');
+  }
   return 'dht_sensor.begin();\n';
 };
 
