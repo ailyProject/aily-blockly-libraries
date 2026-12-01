@@ -803,5 +803,163 @@
     ],
     "output": "Number",
     "colour": 120
+  },
+  {
+    "type": "mpu9250_orient_begin",
+    "message0": "MPU-9250 %1 以 %2 Hz 启动横竖屏检测",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "input_value",
+        "name": "RATE",
+        "check": "Number"
+      }
+    ],
+    "output": "Number",
+    "colour": 120
+  },
+  {
+    "type": "mpu9250_orient_mount",
+    "message0": "MPU-9250 %1 机身 X、Y、Z 对应芯片轴 %2",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "MOUNT",
+        "options": [
+          [
+            "+X, +Y, +Z",
+            "1,2,3"
+          ],
+          [
+            "+X, +Z, −Y",
+            "1,3,-2"
+          ],
+          [
+            "+X, −Y, −Z",
+            "1,-2,-3"
+          ],
+          [
+            "+X, −Z, +Y",
+            "1,-3,2"
+          ],
+          [
+            "+Y, +X, −Z",
+            "2,1,-3"
+          ],
+          [
+            "+Y, +Z, +X",
+            "2,3,1"
+          ],
+          [
+            "+Y, −X, +Z",
+            "2,-1,3"
+          ],
+          [
+            "+Y, −Z, −X",
+            "2,-3,-1"
+          ],
+          [
+            "+Z, +X, +Y",
+            "3,1,2"
+          ],
+          [
+            "+Z, +Y, −X",
+            "3,2,-1"
+          ],
+          [
+            "+Z, −X, −Y",
+            "3,-1,-2"
+          ],
+          [
+            "+Z, −Y, +X",
+            "3,-2,1"
+          ],
+          [
+            "−X, +Y, −Z",
+            "-1,2,-3"
+          ],
+          [
+            "−X, +Z, +Y",
+            "-1,3,2"
+          ],
+          [
+            "−X, −Y, +Z",
+            "-1,-2,3"
+          ],
+          [
+            "−X, −Z, −Y",
+            "-1,-3,-2"
+          ],
+          [
+            "−Y, +X, +Z",
+            "-2,1,3"
+          ],
+          [
+            "−Y, +Z, −X",
+            "-2,3,-1"
+          ],
+          [
+            "−Y, −X, −Z",
+            "-2,-1,-3"
+          ],
+          [
+            "−Y, −Z, +X",
+            "-2,-3,1"
+          ],
+          [
+            "−Z, +X, −Y",
+            "-3,1,-2"
+          ],
+          [
+            "−Z, +Y, +X",
+            "-3,2,1"
+          ],
+          [
+            "−Z, −X, +Y",
+            "-3,-1,2"
+          ],
+          [
+            "−Z, −Y, −X",
+            "-3,-2,-1"
+          ]
+        ]
+      }
+    ],
+    "output": "Number",
+    "colour": 120
+  },
+  {
+    "type": "mpu9250_orient_get",
+    "message0": "MPU-9250 %1 读取横竖屏方向",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      }
+    ],
+    "output": "Number",
+    "colour": 120
   }
 ]

@@ -7,7 +7,7 @@ Blockly wrapper for the SparkFun MPU-9250 9-DoF IMU with DMP support.
 | Field | Value |
 |-------|-------|
 | Package | @aily-project/lib-sparkfun-mpu9250-dmp |
-| Version | 0.0.9 |
+| Version | 0.0.10 |
 | Author | SparkFun |
 | Source | N/A |
 | License | Original license |
@@ -38,3 +38,5 @@ OJ Nano（STM32F103C8）与 XIAO ESP32-S3 已验证 I²C 原始九轴、温度�
 0.0.8 增加计步器。mpu9250_ped_begin(VAR) 返回启动状态，mpu9250_ped_get(VAR, COUNTER) 读取 steps（步）或 time（毫秒），mpu9250_ped_set(VAR, COUNTER, VALUE) 设置相应计数器并返回状态。0 表示操作成功。步行时间向下取整到 20 ms，输入值限制到 32 位无符号范围。连续步态持续 5 秒后开始报告；可通过场景加速度控制改变运动。
 
 0.0.9 增加 DMP 敲击检测。用 mpu9250_tap_begin 启动，mpu9250_tap_config 设置三轴阈值（mg/ms，0 禁用该轴）、最低次数（1～4）、最短间隔及连击窗口（ms）。两项操作均返回状态，0 为成功。轮询 FIFO 并用 mpu9250_dmp_update 读一包，再用 mpu9250_tap_available 检查新事件，mpu9250_tap_get 可读取方向或次数。读取方向或次数会消耗新事件标志，另一字段仍可读。方向 1～6 依次为 X+、X−、Y+、Y−、Z+、Z−。
+
+0.0.10 增加横竖屏检测。mpu9250_orient_begin(VAR, RATE) 选择 1～200 Hz 输出并配置默认安装方向；mpu9250_orient_mount(VAR, MOUNT) 选择机身 X、Y、Z 各自对应的有符号芯片轴，包含 24 种直角安装方向。两项设置成功均返回 0。FIFO 有完整数据包时先调用 mpu9250_dmp_update，再用 mpu9250_orient_get 查看上次方向：0 竖屏、1 横屏、2 反向竖屏、3 反向横屏。平放时会保留已有方向。

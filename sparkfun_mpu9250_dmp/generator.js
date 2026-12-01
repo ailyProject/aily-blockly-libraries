@@ -267,3 +267,34 @@ Arduino.forBlock['mpu9250_tap_get'] = function(block, generator) {
   var method = block.getFieldValue('ITEM') === 'count' ? 'getTapCount' : 'getTapDir';
   return [mpu9250GetVar(block) + '.' + method + '()', generator.ORDER_FUNCTION_CALL];
 };
+
+Arduino.forBlock['mpu9250_orient_begin'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  generator.addFunction('mpu9250_start_orientation',
+    'static int mpu9250StartOrientation(MPU9250_DMP &sensor, unsigned short rate) {\n' +
+    '  int status = sensor.dmpBegin(DMP_FEATURE_ANDROID_ORIENT, rate);\n' +
+    '  return status == INV_SUCCESS ? sensor.dmpSetOrientation() : status;\n}');
+  return ['mpu9250StartOrientation(' + mpu9250GetVar(block) + ', ' +
+    mpu9250DmpRate(block, generator) + ')', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_orient_mount'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  var setting = block.getFieldValue('MOUNT') || '1,2,3';
+  if (!/^-?[1-3],-?[1-3],-?[1-3]$/.test(setting)) return ['INV_ERROR', generator.ORDER_ATOMIC];
+  var axes = setting.split(',').map(Number);
+  var x = Math.abs(axes[0]), y = Math.abs(axes[1]), z = Math.abs(axes[2]);
+  if ((x-y)*(y-z)*(z-x)*axes[0]*axes[1]*axes[2] <= 0) return ['INV_ERROR', generator.ORDER_ATOMIC];
+  var symbol = 'mpu9250Mount' + axes.map(function(v) { return (v < 0 ? 'N' : 'P') + Math.abs(v); }).join('');
+  var entries = [];
+  axes.forEach(function(axis) {
+    for (var i = 1; i <= 3; i++) entries.push(Math.abs(axis) === i ? Math.sign(axis) : 0);
+  });
+  generator.addVariable(symbol, 'static const signed char ' + symbol + '[9] = {' + entries.join(', ') + '};');
+  return [mpu9250GetVar(block) + '.dmpSetOrientation(' + symbol + ')', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_orient_get'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpGetOrientation()', generator.ORDER_FUNCTION_CALL];
+};
