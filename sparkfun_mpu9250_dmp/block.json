@@ -367,5 +367,238 @@
     "output": "Number",
     "colour": 120,
     "tooltip": "返回原库状态码，0 表示成功。"
+  },
+  {
+    "type": "mpu9250_quat_begin",
+    "message0": "MPU-9250 %1 启动 %2，附加原始数据 %3，频率 %4 Hz",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "QUAT",
+        "options": [
+          [
+            "加速度和角速度 (6D)",
+            "six"
+          ],
+          [
+            "角速度 (3D)",
+            "gyro"
+          ]
+        ]
+      },
+      {
+        "type": "field_dropdown",
+        "name": "SOURCES",
+        "options": [
+          [
+            "关闭",
+            "none"
+          ],
+          [
+            "加速度和角速度",
+            "both"
+          ],
+          [
+            "加速度",
+            "accel"
+          ],
+          [
+            "角速度",
+            "gyro"
+          ]
+        ]
+      },
+      {
+        "type": "input_value",
+        "name": "RATE",
+        "check": "Number"
+      }
+    ],
+    "colour": 120,
+    "output": "Number",
+    "tooltip": "返回原库状态码，0 表示成功。"
+  },
+  {
+    "type": "mpu9250_quat_sources",
+    "message0": "MPU-9250 %1 选择 %2，附加原始数据 %3",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "QUAT",
+        "options": [
+          [
+            "加速度和角速度 (6D)",
+            "six"
+          ],
+          [
+            "角速度 (3D)",
+            "gyro"
+          ]
+        ]
+      },
+      {
+        "type": "field_dropdown",
+        "name": "SOURCES",
+        "options": [
+          [
+            "关闭",
+            "none"
+          ],
+          [
+            "加速度和角速度",
+            "both"
+          ],
+          [
+            "加速度",
+            "accel"
+          ],
+          [
+            "角速度",
+            "gyro"
+          ]
+        ]
+      }
+    ],
+    "colour": 120,
+    "output": "Number",
+    "tooltip": "返回原库状态码，0 表示成功。"
+  },
+  {
+    "type": "mpu9250_quat_get",
+    "message0": "MPU-9250 %1 四元数 %2 格式 %3",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "AXIS",
+        "options": [
+          [
+            "W",
+            "qw"
+          ],
+          [
+            "X",
+            "qx"
+          ],
+          [
+            "Y",
+            "qy"
+          ],
+          [
+            "Z",
+            "qz"
+          ]
+        ]
+      },
+      {
+        "type": "field_dropdown",
+        "name": "FORMAT",
+        "options": [
+          [
+            "Q30",
+            "q30"
+          ],
+          [
+            "−1 … +1",
+            "unit"
+          ]
+        ]
+      }
+    ],
+    "colour": 120,
+    "output": "Number"
+  },
+  {
+    "type": "mpu9250_euler_compute",
+    "message0": "MPU-9250 %1 计算欧拉角，单位 %2",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "UNIT",
+        "options": [
+          [
+            "°",
+            "degrees"
+          ],
+          [
+            "rad",
+            "radians"
+          ]
+        ]
+      }
+    ],
+    "colour": 120,
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  {
+    "type": "mpu9250_euler_get",
+    "message0": "MPU-9250 %1 欧拉角 %2",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "imu",
+        "variableTypes": [
+          "MPU9250_DMP"
+        ],
+        "defaultType": "MPU9250_DMP"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "AXIS",
+        "options": [
+          [
+            "roll",
+            "roll"
+          ],
+          [
+            "pitch",
+            "pitch"
+          ],
+          [
+            "yaw",
+            "yaw"
+          ]
+        ]
+      }
+    ],
+    "colour": 120,
+    "output": "Number"
   }
 ]

@@ -177,3 +177,38 @@ Arduino.forBlock['mpu9250_dmp_update'] = function(block, generator) {
   mpu9250EnsureLibrary(generator);
   return [mpu9250GetVar(block) + '.dmpUpdateFifo()', generator.ORDER_FUNCTION_CALL];
 };
+
+function mpu9250QuaternionFeatures(block) {
+  var attitude = block.getFieldValue('QUAT') === 'gyro' ? 'DMP_FEATURE_LP_QUAT' : 'DMP_FEATURE_6X_LP_QUAT';
+  return block.getFieldValue('SOURCES') === 'none' ? attitude : attitude + ' | ' + mpu9250DmpSources(block);
+}
+
+Arduino.forBlock['mpu9250_quat_begin'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpBegin(' + mpu9250QuaternionFeatures(block) + ', ' +
+    mpu9250DmpRate(block, generator) + ')', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_quat_sources'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpEnableFeatures(' + mpu9250QuaternionFeatures(block) + ')', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_quat_get'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  var imu = mpu9250GetVar(block);
+  var field = imu + '.' + (block.getFieldValue('AXIS') || 'qw');
+  if (block.getFieldValue('FORMAT') === 'unit') return [imu + '.calcQuat(' + field + ')', generator.ORDER_FUNCTION_CALL];
+  return [field, generator.ORDER_MEMBER];
+};
+
+Arduino.forBlock['mpu9250_euler_compute'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  var degrees = block.getFieldValue('UNIT') !== 'radians';
+  return mpu9250GetVar(block) + '.computeEulerAngles(' + degrees + ');\n';
+};
+
+Arduino.forBlock['mpu9250_euler_get'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.' + (block.getFieldValue('AXIS') || 'roll'), generator.ORDER_MEMBER];
+};
