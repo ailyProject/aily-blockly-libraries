@@ -77,29 +77,45 @@ Arduino.forBlock['ledbp_seven_draw_colon'] = function(block, generator) {
   return code;
 };
 
+// The AlphaNum4 font has 128 entries. Blockly text may be a C string or an Arduino String.
+function addLedbpAsciiHelpers(generator) {
+  generator.addFunction('ledbp_ascii_code', `uint8_t ledbp_ascii_code(int value) {
+  return value >= 0 && value < 128 ? value : ' ';
+}
+uint8_t ledbp_ascii_code(const char *value) {
+  return value && *value ? ledbp_ascii_code(static_cast<unsigned char>(*value)) : ' ';
+}
+uint8_t ledbp_ascii_code(const String &value) {
+  return ledbp_ascii_code(value.c_str());
+}`);
+}
+
 // 14段字符数码管 写入ASCII
 Arduino.forBlock['ledbp_alpha_write_digit_ascii'] = function(block, generator) {
   var pos = generator.valueToCode(block, 'POS', generator.ORDER_ATOMIC) || '0';
   var ch = generator.valueToCode(block, 'CHAR', generator.ORDER_ATOMIC) || "' '";
   var dot = block.getFieldValue('DOT') || 'false';
-  return 'ledbp.writeDigitAscii(' + pos + ', ' + ch + ', ' + dot + ');\n';
+  addLedbpAsciiHelpers(generator);
+  generator.addFunction('ledbp_alpha_digit', `void ledbp_alpha_digit(Adafruit_AlphaNum4 &disp, long pos, uint8_t code, bool dot) {
+  if (pos >= 0 && pos < 4) disp.writeDigitAscii(pos, code, dot);
+}`);
+  return 'ledbp_alpha_digit(ledbp, ' + pos + ', ledbp_ascii_code(' + ch + '), ' + dot + ');\n';
 };
 
 // 14段字符数码管 打印文本
 Arduino.forBlock['ledbp_alpha_print_text'] = function(block, generator) {
   var text = generator.valueToCode(block, 'TEXT', generator.ORDER_ATOMIC) || '""';
-  // 生成辅助函数：按位写入ASCII字符
-  var functionDef = '';
-  functionDef += 'void ledbp_alpha_print(Adafruit_AlphaNum4 &disp, const char *s) {\n';
-  functionDef += '  for (uint8_t i = 0; i < 4; i++) {\n';
-  functionDef += '    char c = s[i];\n';
-  functionDef += '    if (c == 0) { disp.writeDigitAscii(i, \' \'); }\n';
-  functionDef += '    else { disp.writeDigitAscii(i, c); }\n';
-  functionDef += '    if (c == 0) break;\n';
-  functionDef += '  }\n';
-  functionDef += '  disp.writeDisplay();\n';
-  functionDef += '}\n';
-  generator.addFunction('ledbp_alpha_print_function', functionDef, true);
+  addLedbpAsciiHelpers(generator);
+  generator.addFunction('ledbp_alpha_print_function', `void ledbp_alpha_print(Adafruit_AlphaNum4 &disp, const char *s) {
+  for (uint8_t i = 0; i < 4; i++) {
+    const uint8_t code = s && *s ? ledbp_ascii_code(static_cast<unsigned char>(*s++)) : ' ';
+    disp.writeDigitAscii(i, code);
+  }
+  disp.writeDisplay();
+}
+void ledbp_alpha_print(Adafruit_AlphaNum4 &disp, const String &s) {
+  ledbp_alpha_print(disp, s.c_str());
+}`);
   return 'ledbp_alpha_print(ledbp, ' + text + ');\n';
 };
 
