@@ -213,5 +213,11 @@ Arduino.forBlock['ledbp_matrix_set_text_wrap'] = function(block, generator) {
 Arduino.forBlock['ledbp_bar_set_bar'] = function(block, generator) {
   var bar = generator.valueToCode(block, 'BAR', generator.ORDER_ATOMIC) || '0';
   var color = generator.valueToCode(block, 'COLOR', generator.ORDER_ATOMIC) || 'LED_OFF';
-  return 'ledbp.setBar(' + bar + ', ' + color + ');\n';
+  generator.addFunction('ledbp_set_bar', `void ledbp_set_bar(Adafruit_24bargraph &display, double segment, uint8_t color) {
+  if (segment >= 0 && segment <= 23) {
+    const uint8_t index = static_cast<uint8_t>(segment);
+    if (segment == index) display.setBar(index, color);
+  }
+}`);
+  return 'ledbp_set_bar(ledbp, ' + bar + ', ' + color + ');\n';
 };
