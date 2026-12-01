@@ -298,3 +298,9 @@ Arduino.forBlock['mpu9250_orient_get'] = function(block, generator) {
   mpu9250EnsureLibrary(generator);
   return [mpu9250GetVar(block) + '.dmpGetOrientation()', generator.ORDER_FUNCTION_CALL];
 };
+
+Arduino.forBlock['mpu9250_gyro_cal_begin'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpBegin(DMP_FEATURE_GYRO_CAL | DMP_FEATURE_SEND_CAL_GYRO, ' +
+    mpu9250DmpRate(block, generator) + ')', generator.ORDER_FUNCTION_CALL];
+};

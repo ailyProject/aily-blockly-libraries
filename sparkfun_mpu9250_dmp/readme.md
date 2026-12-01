@@ -7,7 +7,7 @@ Blockly wrapper for the SparkFun MPU-9250 9-DoF IMU with DMP support.
 | Field | Value |
 |-------|-------|
 | Package | @aily-project/lib-sparkfun-mpu9250-dmp |
-| Version | 0.0.10 |
+| Version | 0.0.11 |
 | Author | SparkFun |
 | Source | N/A |
 | License | Original license |
@@ -40,3 +40,5 @@ OJ Nano（STM32F103C8）与 XIAO ESP32-S3 已验证 I²C 原始九轴、温度�
 0.0.9 增加 DMP 敲击检测。用 mpu9250_tap_begin 启动，mpu9250_tap_config 设置三轴阈值（mg/ms，0 禁用该轴）、最低次数（1～4）、最短间隔及连击窗口（ms）。两项操作均返回状态，0 为成功。轮询 FIFO 并用 mpu9250_dmp_update 读一包，再用 mpu9250_tap_available 检查新事件，mpu9250_tap_get 可读取方向或次数。读取方向或次数会消耗新事件标志，另一字段仍可读。方向 1～6 依次为 X+、X−、Y+、Y−、Z+、Z−。
 
 0.0.10 增加横竖屏检测。mpu9250_orient_begin(VAR, RATE) 选择 1～200 Hz 输出并配置默认安装方向；mpu9250_orient_mount(VAR, MOUNT) 选择机身 X、Y、Z 各自对应的有符号芯片轴，包含 24 种直角安装方向。两项设置成功均返回 0。FIFO 有完整数据包时先调用 mpu9250_dmp_update，再用 mpu9250_orient_get 查看上次方向：0 竖屏、1 横屏、2 反向竖屏、3 反向横屏。平放时会保留已有方向。
+
+0.0.11 新增 mpu9250_gyro_cal_begin(VAR, RATE)。启动成功返回 0。传感器静置约八秒后，DMP 从 FIFO 角速度中扣除零偏。使用 mpu9250_dmp_update 读取完整包，再读取三个陀螺轴；直接读取原始寄存器仍会包含零偏。
