@@ -57,3 +57,5 @@ arduino_loop()
 3. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(TRUE/FALSE)`, variables, or nested value blocks.
 
 FIFO 积木包括 mpu9250_fifo_configure、mpu9250_fifo_reset、mpu9250_fifo_count 和 mpu9250_fifo_update。SOURCES 可选 both、accel、gyro、off。先判断是否有完整数据包，再检查读包状态是否为 0。mpu9250_dmp_load 返回 DMP 固件装载校验状态，每次初始化后只装载一次。
+
+DMP 原始运动包使用 mpu9250_dmp_begin(VAR, SOURCES, RATE) 启动，mpu9250_dmp_sources(VAR, SOURCES) 切换数据源，mpu9250_dmp_rate(VAR, RATE) 调整频率，mpu9250_dmp_update(VAR) 读取一包。四个积木都返回原库数值状态码，0 表示成功。SOURCES 可选 both、accel、gyro。RATE 为 1～200 Hz 的数值。运行时使用 mpu9250_fifo_count 检查字节数，单源至少 10，六轴至少 16，再读取包和相应的轴。

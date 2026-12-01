@@ -139,3 +139,41 @@ Arduino.forBlock['mpu9250_dmp_load'] = function(block, generator) {
   mpu9250EnsureLibrary(generator);
   return [mpu9250GetVar(block) + '.dmpLoad()', generator.ORDER_FUNCTION_CALL];
 };
+
+function mpu9250DmpSources(block) {
+  var masks = {
+    both: 'DMP_FEATURE_SEND_RAW_ACCEL | DMP_FEATURE_SEND_RAW_GYRO',
+    accel: 'DMP_FEATURE_SEND_RAW_ACCEL',
+    gyro: 'DMP_FEATURE_SEND_RAW_GYRO'
+  };
+  return masks[block.getFieldValue('SOURCES')] || masks.both;
+}
+
+function mpu9250DmpRate(block, generator) {
+  // The stock rate setter divides by the supplied rate. Evaluate the expression once.
+  generator.addFunction('mpu9250_dmp_rate_limit',
+    'static unsigned short mpu9250DmpRateHz(long rate) { return rate < 1 ? 1 : (rate > 200 ? 200 : rate); }');
+  var rate = generator.valueToCode(block, 'RATE', generator.ORDER_NONE) || '50';
+  return 'mpu9250DmpRateHz(' + rate + ')';
+}
+
+Arduino.forBlock['mpu9250_dmp_begin'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpBegin(' + mpu9250DmpSources(block) + ', ' +
+    mpu9250DmpRate(block, generator) + ')', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_dmp_sources'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpEnableFeatures(' + mpu9250DmpSources(block) + ')', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_dmp_rate'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpSetFifoRate(' + mpu9250DmpRate(block, generator) + ')', generator.ORDER_FUNCTION_CALL];
+};
+
+Arduino.forBlock['mpu9250_dmp_update'] = function(block, generator) {
+  mpu9250EnsureLibrary(generator);
+  return [mpu9250GetVar(block) + '.dmpUpdateFifo()', generator.ORDER_FUNCTION_CALL];
+};
