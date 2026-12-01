@@ -6,13 +6,14 @@ if (typeof Arduino === 'undefined') {
 }
 
 // 自动初始化函数
-Arduino.ht16k33AutoInit = function(generator, address = '0x70') {
+Arduino.ht16k33AutoInit = function(generator, address) {
     // 添加库文件
     generator.addLibrary('#include <Wire.h>', '#include <Wire.h>');
     generator.addLibrary('#include "HT16K33.h"', '#include "HT16K33.h"');
     
     // 添加对象声明  
-    generator.addObject('HT16K33 seg(' + address + ')', 'HT16K33 seg(' + address + ');');
+    // Explicit initialization selects the address regardless of block traversal order.
+    generator.addObject('ht16k33_seg', 'HT16K33 seg(' + (address || '0x70') + ');', address !== undefined);
     
     // 添加初始化代码到setup
     generator.addSetupBegin('ht16k33_begin', '  Wire.begin();\n  Wire.setClock(100000);\n  seg.begin();\n  seg.displayOn();\n  seg.setBrightness(8);');
@@ -152,9 +153,7 @@ Arduino.forBlock['ht16k33_display_time'] = function(block, generator) {
     Arduino.ht16k33AutoInit(generator);
     
     return `// 显示时间（带参数验证）
-int displayHour = constrain(${hour}, 0, 23);
-int displayMinute = constrain(${minute}, 0, 59);
-seg.displayTime(displayHour, displayMinute, ${colon});
+seg.displayTime(constrain(${hour}, 0, 23), constrain(${minute}, 0, 59), ${colon});
 `;
 };
 
@@ -189,8 +188,7 @@ Arduino.forBlock['ht16k33_set_brightness'] = function(block, generator) {
     Arduino.ht16k33AutoInit(generator);
     
     // 限制亮度范围
-    return `int brightness = constrain(${brightness}, 0, 15);
-seg.setBrightness(brightness);
+    return `seg.setBrightness(constrain(${brightness}, 0, 15));
 `;
 };
 
