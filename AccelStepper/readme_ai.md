@@ -4,7 +4,7 @@ The Blockly package of the AccelStepper library supports stepper motors with acc
 
 ## Library Info
 - **Name**: @aily-project/lib-accelstepper
-- **Version**: 1.0.2
+- **Version**: 1.0.3
 
 ## Block Definitions
 
@@ -17,6 +17,7 @@ The Blockly package of the AccelStepper library supports stepper motors with acc
 | `accelstepper_run` | Statement | VAR(field_variable) | `accelstepper_run($stepper)` | `stepper.run();` |
 | `accelstepper_run_speed` | Statement | VAR(field_variable) | `accelstepper_run_speed($stepper)` | `stepper.runSpeed();` |
 | `accelstepper_stop` | Statement | VAR(field_variable) | `accelstepper_stop($stepper)` | `stepper.stop();` |
+| `accelstepper_set_min_pulse_width` | Statement | VAR(field_variable), WIDTH_US(field_number, 1–65535 µs) | `accelstepper_set_min_pulse_width($stepper, 3)` | `stepper.setMinPulseWidth(3);` |
 | `accelstepper_set_max_speed` | Statement | VAR(field_variable), SPEED(input_value) | `accelstepper_set_max_speed($stepper, math_number(9600))` | `stepper.setMaxSpeed(1);` |
 | `accelstepper_set_speed` | Statement | VAR(field_variable), SPEED(input_value) | `accelstepper_set_speed($stepper, math_number(9600))` | `stepper.setSpeed(1);` |
 | `accelstepper_get_speed` | Value | VAR(field_variable) | `accelstepper_get_speed($stepper)` | `stepper.speed()` |

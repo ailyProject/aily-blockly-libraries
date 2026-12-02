@@ -138,6 +138,13 @@ Arduino.forBlock['accelstepper_stop'] = function(block, generator) {
   return code;
 };
 
+// STEP/DIR drivers specify a minimum high pulse width in microseconds.
+Arduino.forBlock['accelstepper_set_min_pulse_width'] = function(block, generator) {
+  const varName = getStepperVarName(block);
+  const width = block.getFieldValue('WIDTH_US');
+  return varName + '.setMinPulseWidth(' + width + ');\n';
+};
+
 // Set max speed
 Arduino.forBlock['accelstepper_set_max_speed'] = function(block, generator) {
   const varName = getStepperVarName(block);
