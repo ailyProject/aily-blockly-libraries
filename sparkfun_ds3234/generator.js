@@ -1,6 +1,6 @@
 function ds3234EnsureLib(generator) {
   generator.addLibrary('SPI', '#include <SPI.h>');
-  generator.addLibrary('DS3234RTC', '#include <SparkFun_DS3234_RTC_Arduino_Library/SparkFunDS3234RTC.h>');
+  generator.addLibrary('DS3234RTC', '#include <SparkFunDS3234RTC.h>');
 }
 
 Arduino.forBlock['ds3234_begin'] = function(block, generator) {
