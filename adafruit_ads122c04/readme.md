@@ -25,3 +25,5 @@ This package bundles the required driver source and generates initialization, re
 ## Quick Start
 
 Place the initialization block in setup, then use read, operation, and configuration blocks in the program flow.
+
+For a die-temperature reading, enable die temperature mode, start a conversion, wait for data ready, then read the temperature. Disable temperature mode and start a new conversion to return to the analog inputs.

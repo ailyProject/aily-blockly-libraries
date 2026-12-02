@@ -80,6 +80,7 @@ Arduino.forBlock['adafruit_ads122c04_set'] = function(block, generator) {
   var settings = {
     "gain": String(varName) + ".setGain((ads122c04_gain_t)constrain((int)" + String(value) + ", 0, 7));",
     "rate": String(varName) + ".setDataRate((ads122c04_rate_t)constrain((int)" + String(value) + ", 0, 6));",
+    "temperature": String(varName) + ".enableTempSensor((bool)" + String(value) + ");",
     "continuous": String(varName) + ".setContinuousMode((bool)" + String(value) + ");"
   };
   return (settings[setting] || settings["gain"]) + '\n';
