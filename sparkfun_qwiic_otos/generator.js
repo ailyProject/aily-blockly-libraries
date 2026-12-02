@@ -29,6 +29,7 @@ function qwiicOTOSAttachVar(block) {
 
 Arduino.forBlock['qwiic_otos_init'] = function(block, generator) {
   qwiicOTOSAttachVar(block);
+  generator.addSetupBegin('Wire.begin()', 'Wire.begin();');
   qwiicOTOSEnsureLib(generator);
   var varName = block.getFieldValue('VAR') || 'otos';
   generator.addVariable(varName, 'QwiicOTOS ' + varName + ';');
@@ -47,34 +48,23 @@ Arduino.forBlock['qwiic_otos_reset_tracking'] = function(block, generator) {
   return qwiicOTOSGetVar(block) + '.resetTracking();\n';
 };
 
-// Helper: ensure position is read before accessing x/y/h
-function qwiicOTOSGetPosCode(varName, axis) {
-  var posVar = '_otos_pos_' + varName;
-  // We read position and return the field
-  return varName + '.getPosition(' + posVar + ');\n' + posVar + '.' + axis;
+// Report a failed transfer as an unavailable reading; preserve zero as a valid pose.
+function qwiicOTOSReadAxis(block, generator, axis) {
+  qwiicOTOSEnsureLib(generator);
+  var name = qwiicOTOSGetVar(block);
+  var pose = '_otos_pos_' + name;
+  var code = '(' + name + '.getPosition(' + pose + ') == ksfTkErrOk ? ' + pose + '.' + axis + ' : NAN)';
+  return [code, generator.ORDER_ATOMIC];
 }
 
 Arduino.forBlock['qwiic_otos_get_pos_x'] = function(block, generator) {
-  qwiicOTOSEnsureLib(generator);
-  var varName = qwiicOTOSGetVar(block);
-  var posVar = '_otos_pos_' + varName;
-  // inline: read position then return x
-  var code = '([&](){ ' + varName + '.getPosition(' + posVar + '); return ' + posVar + '.x; })()';
-  return [code, generator.ORDER_FUNCTION_CALL];
+  return qwiicOTOSReadAxis(block, generator, 'x');
 };
 
 Arduino.forBlock['qwiic_otos_get_pos_y'] = function(block, generator) {
-  qwiicOTOSEnsureLib(generator);
-  var varName = qwiicOTOSGetVar(block);
-  var posVar = '_otos_pos_' + varName;
-  var code = '([&](){ ' + varName + '.getPosition(' + posVar + '); return ' + posVar + '.y; })()';
-  return [code, generator.ORDER_FUNCTION_CALL];
+  return qwiicOTOSReadAxis(block, generator, 'y');
 };
 
 Arduino.forBlock['qwiic_otos_get_heading'] = function(block, generator) {
-  qwiicOTOSEnsureLib(generator);
-  var varName = qwiicOTOSGetVar(block);
-  var posVar = '_otos_pos_' + varName;
-  var code = '([&](){ ' + varName + '.getPosition(' + posVar + '); return ' + posVar + '.h; })()';
-  return [code, generator.ORDER_FUNCTION_CALL];
+  return qwiicOTOSReadAxis(block, generator, 'h');
 };
