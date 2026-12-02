@@ -5,7 +5,7 @@ Drive a DFRobot SEN0754 ultrasonic liquid-level sensor over UART Modbus RTU at a
 ## Library Info
 
 - **Name**: @aily-project/lib-sen0754
-- **Version**: 0.1.1
+- **Version**: 0.1.2
 
 ## Block Definitions
 

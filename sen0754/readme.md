@@ -7,7 +7,7 @@ Blockly blocks for the DFRobot SEN0754 ultrasonic liquid-level sensor (3 m, IP67
 | Field   | Value |
 | ------- | ----- |
 | Package | @aily-project/lib-sen0754 |
-| Version | 0.1.1 |
+| Version | 0.1.2 |
 | Author  | Vonweller |
 | Source  | https://wiki.dfrobot.com.cn/SKU_SEN0754 |
 | License | MIT |

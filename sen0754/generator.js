@@ -21,6 +21,11 @@ Arduino.forBlock['sen0754_init'] = function (block, generator) {
   const begin = ['#if defined(ARDUINO_ARCH_STM32)', serialObj + '.setRx(' + rxPin + ');',
     serialObj + '.setTx(' + txPin + ');', serialObj + '.begin(115200);',
     '#else', serialObj + '.begin(115200, SERIAL_8N1, ' + rxPin + ', ' + txPin + ');', '#endif'].join('\n')
+  // Starting the console can release UART0's original pins on ESP32. Preserve setup order
+  // when the next UART takes over these pins, including in nested setup statements.
+  let parent = block
+  while (parent && parent.type !== 'arduino_setup') parent = parent.getSurroundParent?.()
+  if (parent) return begin + '\n'
   generator.addSetupBegin('sen0754_begin_' + objectName, begin)
   return ''
 }
