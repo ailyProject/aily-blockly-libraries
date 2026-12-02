@@ -166,6 +166,11 @@ Arduino.forBlock['ld2410c_init_hardware'] = function(block, generator) {
     setup.push('radarPort.begin(' + baud + ');');
   }
   setup.push(varName + '.begin(radarPort);', '}');
-  generator.addSetupBegin('ld2410c_' + varName + '_begin', setup.join('\n') + '\n');
+  const begin = setup.join('\n') + '\n';
+  // UART0 may release boot pins used by another UART. Preserve the setup statement order.
+  for (let parent = block; parent; parent = parent.getSurroundParent?.()) {
+    if (parent.type === 'arduino_setup') return begin;
+  }
+  generator.addSetupBegin('ld2410c_' + varName + '_begin', begin);
   return '';
 };

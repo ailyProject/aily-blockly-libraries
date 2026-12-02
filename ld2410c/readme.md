@@ -1,20 +1,20 @@
 # LD2410C 雷达帧存储库
 
-通过软串口接收 LD2410C 毫米波雷达模块的一帧数据（23 字节）并存储，供图形程序逐字节读取。
+通过硬件或软件串口接收 LD2410C 毫米波雷达的普通帧（23 字节）和工程帧（45 字节），保存最近一帧有效数据，供图形程序逐字节读取。
 
 ## Library Info
 
 | Field   | Value                      |
 | ------- | -------------------------- |
 | Package | @aily-project/lib-ld2410c  |
-| Version | 1.0.1                      |
+| Version | 1.0.2                      |
 | Author  | Aily 本地自建              |
 | Source  | 本项目自建（无上游库）     |
 | License | UNLICENSED                 |
 
 ## Supported Boards
 
-Arduino UNO 等 AVR 板（依赖 Arduino 自带 SoftwareSerial）
+硬件串口支持使用 Arduino Stream 的工程。ESP32-S3 和 STM32 可通过 RX/TX 参数重映射引脚。Arduino UNO 等带 SoftwareSerial 的板卡可使用原软串口积木。
 
 ## Description
 
@@ -32,3 +32,5 @@ Arduino UNO 等 AVR 板（依赖 Arduino 自带 SoftwareSerial）
 `ld2410c_init_hardware` 选择专用 UART、波特率和 RX/TX 引脚。雷达以 5 V 供电、UART 使用 3.3 V 电平，共地并交叉连接 RX 和 TX。出厂波特率为 256000。C++ 工程可以创建 `LD2410CStream radar;`，配置端口后调用 `radar.begin(port);`。端口的生命周期由调用者管理。硬件串口可以同时轮询；原有软串口初始化积木仍适用于带 SoftwareSerial 的 SDK。
 
 接收器核对报文长度、类型、内外标记，完整接收后才更新读数。读取 `newFrame()` 消耗一次消息标志，最近完整数据可重复读取。
+
+若控制台和雷达 UART 复用启动引脚，先将控制台切换到自己的引脚，再初始化雷达。硬件串口初始化积木在 setup 中按排列顺序执行。
