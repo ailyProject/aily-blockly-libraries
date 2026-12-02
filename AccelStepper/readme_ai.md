@@ -4,7 +4,7 @@ The Blockly package of the AccelStepper library supports stepper motors with acc
 
 ## Library Info
 - **Name**: @aily-project/lib-accelstepper
-- **Version**: 1.0.1
+- **Version**: 1.0.2
 
 ## Block Definitions
 
@@ -34,9 +34,9 @@ The Blockly package of the AccelStepper library supports stepper motors with acc
 | `multistepper_create` | Statement | VAR(field_input) | `multistepper_create("steppers")` | `steppers = MultiStepper();` |
 | `multistepper_add_stepper` | Statement | STEPPER(field_variable), VAR(field_variable) | `multistepper_add_stepper($stepper, $steppers)` | `steppers.addStepper(stepper);` |
 | `multistepper_move_to` | Statement | VAR(field_variable), POSITIONS(input_value) | `multistepper_move_to($steppers, math_number(0))` | `steppers.moveTo(1);` |
-| `multistepper_move_to_2` | Statement | VAR(field_variable), POS1(input_value), POS2(input_value) | `multistepper_move_to_2($steppers, math_number(0), math_number(0))` | `long positions_2[] = {1, 1}; ↵ steppers.moveTo(positions_2);` |
-| `multistepper_move_to_3` | Statement | VAR(field_variable), POS1(input_value), POS2(input_value), POS3(input_value) | `multistepper_move_to_3($steppers, math_number(0), math_number(0), math_number(0))` | `long positions_3[] = {1, 1, 1}; ↵ steppers.moveTo(positions_3);` |
-| `multistepper_move_to_4` | Statement | VAR(field_variable), POS1(input_value), POS2(input_value), POS3(input_value), POS4(input_value) | `multistepper_move_to_4($steppers, math_number(0), math_number(0), math_number(0), math_number(0))` | `long positions_4[] = {1, 1, 1, 1}; ↵ steppers.moveTo(positions_4);` |
+| `multistepper_move_to_2` | Statement | VAR(field_variable), POS1(input_value), POS2(input_value) | `multistepper_move_to_2($steppers, math_number(0), math_number(0))` | `{ long positions_2[] = {1, 1}; ↵ steppers.moveTo(positions_2); }` |
+| `multistepper_move_to_3` | Statement | VAR(field_variable), POS1(input_value), POS2(input_value), POS3(input_value) | `multistepper_move_to_3($steppers, math_number(0), math_number(0), math_number(0))` | `{ long positions_3[] = {1, 1, 1}; ↵ steppers.moveTo(positions_3); }` |
+| `multistepper_move_to_4` | Statement | VAR(field_variable), POS1(input_value), POS2(input_value), POS3(input_value), POS4(input_value) | `multistepper_move_to_4($steppers, math_number(0), math_number(0), math_number(0), math_number(0))` | `{ long positions_4[] = {1, 1, 1, 1}; ↵ steppers.moveTo(positions_4); }` |
 | `multistepper_run` | Statement | VAR(field_variable) | `multistepper_run($steppers)` | `steppers.run();` |
 | `multistepper_run_speed_to_position` | Statement | VAR(field_variable) | `multistepper_run_speed_to_position($steppers)` | `steppers.runSpeedToPosition();` |
 | `multistepper_positions_array` | Value | INPUT0(input_value); variadic: INPUT{1...}(input_value) | `multistepper_positions_array(math_number(0), INPUT1=math_number(200))` | `{}` |

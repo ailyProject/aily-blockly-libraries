@@ -10,7 +10,8 @@ function registerStepperVariable(generator, varName) {
     registerVariableToBlockly(varName, 'AccelStepper');
   }
   generator.addLibrary('AccelStepper', '#include <AccelStepper.h>');
-  generator.addVariable('AccelStepper ' + varName, 'AccelStepper ' + varName + ';');
+  // setup selects the real pins. Leave the placeholder's outputs disabled during global initialization.
+  generator.addVariable('AccelStepper ' + varName, 'AccelStepper ' + varName + '(AccelStepper::FULL4WIRE, 2, 3, 4, 5, false);');
 }
 
 // Setup block for 2-4 wire steppers
@@ -321,8 +322,8 @@ Arduino.forBlock['multistepper_move_to_2'] = function(block, generator) {
   const pos1 = generator.valueToCode(block, 'POS1', generator.ORDER_ATOMIC) || '0';
   const pos2 = generator.valueToCode(block, 'POS2', generator.ORDER_ATOMIC) || '0';
 
-  let code = 'long positions_2[] = {' + pos1 + ', ' + pos2 + '};\n';
-  code += multiVarName + '.moveTo(positions_2);\n';
+  let code = '{\n  long positions_2[] = {' + pos1 + ', ' + pos2 + '};\n';
+  code += '  ' + multiVarName + '.moveTo(positions_2);\n}\n';
   return code;
 };
 
@@ -333,8 +334,8 @@ Arduino.forBlock['multistepper_move_to_3'] = function(block, generator) {
   const pos2 = generator.valueToCode(block, 'POS2', generator.ORDER_ATOMIC) || '0';
   const pos3 = generator.valueToCode(block, 'POS3', generator.ORDER_ATOMIC) || '0';
 
-  let code = 'long positions_3[] = {' + pos1 + ', ' + pos2 + ', ' + pos3 + '};\n';
-  code += multiVarName + '.moveTo(positions_3);\n';
+  let code = '{\n  long positions_3[] = {' + pos1 + ', ' + pos2 + ', ' + pos3 + '};\n';
+  code += '  ' + multiVarName + '.moveTo(positions_3);\n}\n';
   return code;
 };
 
@@ -346,8 +347,8 @@ Arduino.forBlock['multistepper_move_to_4'] = function(block, generator) {
   const pos3 = generator.valueToCode(block, 'POS3', generator.ORDER_ATOMIC) || '0';
   const pos4 = generator.valueToCode(block, 'POS4', generator.ORDER_ATOMIC) || '0';
 
-  let code = 'long positions_4[] = {' + pos1 + ', ' + pos2 + ', ' + pos3 + ', ' + pos4 + '};\n';
-  code += multiVarName + '.moveTo(positions_4);\n';
+  let code = '{\n  long positions_4[] = {' + pos1 + ', ' + pos2 + ', ' + pos3 + ', ' + pos4 + '};\n';
+  code += '  ' + multiVarName + '.moveTo(positions_4);\n}\n';
   return code;
 };
 
