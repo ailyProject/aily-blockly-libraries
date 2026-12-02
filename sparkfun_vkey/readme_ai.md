@@ -4,7 +4,7 @@ Blockly wrapper for the SparkFun VKey voltage-based analog keypad.
 
 ## Library Info
 - **Name**: @aily-project/lib-sparkfun-vkey
-- **Version**: 0.0.1
+- **Version**: 0.0.2
 
 ## Block Definitions
 
@@ -31,3 +31,5 @@ arduino_loop()
 1. **Variable**: `vkey_init("varName", ...)` creates variable `$varName`; pass `$varName` directly to `field_variable` slots; use `variables_get($varName)` only for `input_value` slots.
 2. **Parameter order**: ABS parameters follow `block.json` args order.
 3. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(TRUE/FALSE)`, variables, or nested value blocks.
+
+The initialization block selects the keypad reference (3.3 V or 5 V). Match it to the supply used for the keypad. ESP32 reads calibrated millivolts. Other targets use the original driver and require a 10-bit ADC reading referenced to the selected supply. The read block returns 0 when idle and 1–12 for a pressed key.

@@ -29,11 +29,13 @@ Arduino.forBlock['vkey_init'] = function(block, generator) {
   vkeyEnsureLib(generator);
   var varName = block.getFieldValue('VAR') || 'keypad';
   var pin = generator.valueToCode(block, 'PIN', generator.ORDER_NONE) || 'A0';
-  generator.addVariable(varName, 'VKey ' + varName + '(' + pin + ');');
+  var reference = block.getFieldValue('REFERENCE') === 'FIVE' ? 'FIVE' : 'THREE';
+  generator.addVariable(varName, 'VKey ' + varName + '(' + pin + ', VKey::' + reference + ');');
   return '';
 };
 
 Arduino.forBlock['vkey_read_key'] = function(block, generator) {
   vkeyEnsureLib(generator);
-  return [vkeyGetVar(block) + '.getKey()', generator.ORDER_FUNCTION_CALL];
+  generator.addFunction('vkeyReadKey', 'int vkeyReadKey(VKey &device) { VKey::eKeynum key; device.checkKeys(key); return static_cast<int>(key); }');
+  return ['vkeyReadKey(' + vkeyGetVar(block) + ')', generator.ORDER_FUNCTION_CALL];
 };
