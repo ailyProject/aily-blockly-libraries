@@ -4,7 +4,8 @@ Real-time clock library that supports multiple RTC chips of DS3231/DS1307/DS1302
 
 ## Library Info
 - **Name**: @aily-project/lib-rtc
-- **Version**: 1.0.0
+- **Version**: 1.0.2
+- **STM32 GenF1**: OJ Nano uses PB7 (SDA) and PB6 (SCL) for hardware I²C1. The DS3231 temperature block reads the last completed conversion.
 
 ## Block Definitions
 
