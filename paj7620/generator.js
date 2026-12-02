@@ -19,8 +19,7 @@ Arduino.forBlock['paj7620_get_gesture'] = function(block, generator) {
   const helperFunc =
     'String paj7620GetGesture() {\n' +
     '  uint8_t data = 0, data1 = 0;\n' +
-    '  paj7620ReadReg(0x43, 1, &data);\n' +
-    '  paj7620ReadReg(0x44, 1, &data1);\n' +
+    '  if (paj7620ReadReg(0x43, 1, &data) || paj7620ReadReg(0x44, 1, &data1)) return String("");\n' +
     '  if (data & GES_RIGHT_FLAG)         return String("Right");\n' +
     '  else if (data & GES_LEFT_FLAG)     return String("Left");\n' +
     '  else if (data & GES_UP_FLAG)       return String("Up");\n' +
