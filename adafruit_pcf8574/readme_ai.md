@@ -4,7 +4,7 @@ Blocks for the PCF8574 quasi-bidirectional 8-bit I2C GPIO expander.
 
 ## Library Info
 - **Name**: @aily-project/lib-adafruit-pcf8574
-- **Version**: 0.1.0
+- **Version**: 0.1.1
 - **Author**: Adafruit
 - **Source**: https://github.com/adafruit/Adafruit_PCF8574
 - **License**: BSD-3-Clause
@@ -41,3 +41,5 @@ arduino_setup()
 1. The init block registers a typed Blockly variable and emits the required driver include and object declaration.
 2. Input value sockets include numeric shadow blocks.
 3. The package is marked untested until verified on physical hardware.
+
+PCF8574 上电时 P0–P7 全部释放并弱上拉。写高会释放该位，外部按键仍可将其拉低。首次读取一位时保持其余位的上电状态。写入失败后，下一次位操作从最近一次成功写入的锁存值计算。

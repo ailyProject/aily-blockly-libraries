@@ -74,5 +74,5 @@ Arduino.forBlock['adafruit_pcf8574_write'] = function(block, generator) {
   var varName = adafruit_pcf8574Variable(block);
   var index = generator.valueToCode(block, 'INDEX', generator.ORDER_ATOMIC) || '0';
   var value = generator.valueToCode(block, 'VALUE', generator.ORDER_ATOMIC) || '0';
-  return String(varName) + ".pinMode((uint8_t)" + String(index) + ", OUTPUT); " + String(varName) + ".digitalWrite((uint8_t)" + String(index) + ", (bool)" + String(value) + ");" + '\n';
+  return String(varName) + ".digitalWrite((uint8_t)" + String(index) + ", (bool)" + String(value) + ");" + '\n';
 };
