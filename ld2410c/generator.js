@@ -133,5 +133,39 @@ Arduino.forBlock['ld2410c_photosensitive'] = function (block, generator) {
 
 Arduino.forBlock['ld2410c_poll_auto'] = function (block, generator) {
   generator.addLibrary('ld2410c', '#include "LD2410C.h"')
-  return 'LD2410C::poll();\n'
+  return 'LD2410CStream::poll();\n'
 }
+
+Arduino.forBlock['ld2410c_init_hardware'] = function(block, generator) {
+  const varName = generator.getValue(block, 'VAR', 'field_variable');
+  const serialPort = block.getFieldValue('SERIAL');
+  const baud = block.getFieldValue('BAUD');
+  generator.addLibrary('ld2410c', '#include "LD2410C.h"');
+  generator.addObject('ld2410c_' + varName, 'LD2410CStream ' + varName + ';');
+  const numbered = /^Serial([1-9][0-9]*)$/.exec(serialPort);
+  const rx = generator.valueToCode(block, 'RX', generator.ORDER_ATOMIC);
+  const tx = generator.valueToCode(block, 'TX', generator.ORDER_ATOMIC);
+  const setup = ['{'];
+  if (numbered) {
+    const n = numbered[1];
+    const fallback = 'defined(ARDUINO_ARCH_STM32) && defined(USART' + n + ') && !defined(HAVE_HWSERIAL' + n + ')';
+    const stmPort = 'ailyLD2410CUsart' + n;
+    generator.addObject(stmPort, '#if ' + fallback + '\nUart ' + stmPort + '(USART' + n + ');\n#endif');
+    setup.push('#if ' + fallback, 'auto &radarPort = ' + stmPort + ';', '#else',
+      'auto &radarPort = ' + serialPort + ';', '#endif');
+  } else {
+    setup.push('auto &radarPort = ' + serialPort + ';');
+  }
+  if ((rx || tx) && (numbered || serialPort === 'Serial0')) {
+    setup.push('#if defined(ARDUINO_ARCH_ESP32)', 'radarPort.begin(' + baud + ', SERIAL_8N1, ' +
+      (rx || '-1') + ', ' + (tx || '-1') + ');', '#else', '#if defined(ARDUINO_ARCH_STM32)');
+    if (rx) setup.push('radarPort.setRx(' + rx + ');');
+    if (tx) setup.push('radarPort.setTx(' + tx + ');');
+    setup.push('#endif', 'radarPort.begin(' + baud + ');', '#endif');
+  } else {
+    setup.push('radarPort.begin(' + baud + ');');
+  }
+  setup.push(varName + '.begin(radarPort);', '}');
+  generator.addSetupBegin('ld2410c_' + varName + '_begin', setup.join('\n') + '\n');
+  return '';
+};
