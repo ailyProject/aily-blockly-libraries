@@ -2260,7 +2260,7 @@ var CH_META = {
     "k": "d"
    }
   ],
-  "code": "({VAR}.gesture() == {GESTURE})",
+  "code": "{VAR}.gestureMatches({GESTURE})",
   "codeMap": null,
   "includeMap": null,
   "out": true,
