@@ -4,13 +4,13 @@ Blockly library for Seeed Tca9548a.
 
 ## Library Info
 - **Name**: @aily-project/lib-seeed-tca9548a
-- **Version**: 1.0.0
+- **Version**: 1.0.1
 
 ## Block Definitions
 
 | Block Type | Connection | Parameters (block.json order) | ABS Format | Generated Code |
 |------------|------------|--------------------------|------------|----------------|
-| `tca9548a_init` | Statement | ADDRESS(dropdown) | `tca9548a_init("0x70")` | `Wire.begin(); ↵ tca9548a_mux.begin(Wire, 0x70);` |
+| `tca9548a_init` | Statement | ADDRESS(dropdown) | `tca9548a_init("0x70")` | `tca9548a_mux.begin(Wire, 0x70);` |
 | `tca9548a_open_channel` | Statement | CHANNEL(dropdown) | `tca9548a_open_channel(TCA_CHANNEL_0)` | `tca9548a_mux.openChannel(TCA_CHANNEL_0);` |
 | `tca9548a_close_channel` | Statement | CHANNEL(dropdown) | `tca9548a_close_channel(TCA_CHANNEL_0)` | `tca9548a_mux.closeChannel(TCA_CHANNEL_0);` |
 | `tca9548a_close_all` | Statement | (none) | `tca9548a_close_all()` | `tca9548a_mux.closeAll();` |

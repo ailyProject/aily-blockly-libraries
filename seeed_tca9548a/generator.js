@@ -4,7 +4,7 @@ Arduino.forBlock['tca9548a_init'] = function(block, generator) {
   generator.addLibrary('TCA9548A_H', '#include <TCA9548A.h>\n#include <Wire.h>');
   generator.addVariable('tca9548a_mux', 'TCA9548A<TwoWire> tca9548a_mux;');
   var address = block.getFieldValue('ADDRESS') || '0x70';
-  return 'Wire.begin();\ntca9548a_mux.begin(Wire, ' + address + ');\n';
+  return 'tca9548a_mux.begin(Wire, ' + address + ');\n';
 };
 
 Arduino.forBlock['tca9548a_open_channel'] = function(block, generator) {

@@ -7,14 +7,14 @@ Blockly library for Seeed Tca9548a.
 | Field | Value |
 |-------|-------|
 | Package | @aily-project/lib-seeed-tca9548a |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Author | SeeedStudio |
 | Source | https://github.com/Seeed-Studio/Seeed_Arduino_8Channel_I2C_Hub |
 | License | Original license |
 
 ## Supported Boards
 
-Arduino AVR, Arduino SAMD, ESP32, RP2040
+Arduino AVR, Arduino SAMD, ESP32, RP2040, STM32 (OJ Nano F103)
 
 ## Description
 
