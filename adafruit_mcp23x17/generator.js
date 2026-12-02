@@ -73,5 +73,5 @@ Arduino.forBlock['adafruit_mcp23x17_write'] = function(block, generator) {
   var varName = adafruit_mcp23x17Variable(block);
   var index = generator.valueToCode(block, 'INDEX', generator.ORDER_ATOMIC) || '0';
   var value = generator.valueToCode(block, 'VALUE', generator.ORDER_ATOMIC) || '0';
-  return String(varName) + ".pinMode((uint8_t)" + String(index) + ", OUTPUT); " + String(varName) + ".digitalWrite((uint8_t)" + String(index) + ", (bool)" + String(value) + ");" + '\n';
+  return "{ const uint8_t ailyMcpPin = (uint8_t)(" + String(index) + "); " + String(varName) + ".digitalWrite(ailyMcpPin, (bool)(" + String(value) + ")); " + String(varName) + ".pinMode(ailyMcpPin, OUTPUT); }" + '\n';
 };
