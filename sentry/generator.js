@@ -78,3 +78,4 @@ function registerConfiguredSentryUart(prefix, className) {
 
 registerConfiguredSentryUart('sentry1', 'Sentry1');
 registerConfiguredSentryUart('sentry2', 'Sentry2');
+registerConfiguredSentryUart('sentry3', 'Sentry3');
