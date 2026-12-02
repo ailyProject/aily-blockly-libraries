@@ -14,7 +14,7 @@ CHSC6X capacitive touch screen controller driver library supports single touch a
 | `chsc6x_is_pressed` | Value | VAR(field_variable) | `chsc6x_is_pressed($touch)` | `touch.isPressed()` |
 | `chsc6x_get_x` | Value | VAR(field_variable) | `chsc6x_get_x($touch)` | `touch.getX()` |
 | `chsc6x_get_y` | Value | VAR(field_variable) | `chsc6x_get_y($touch)` | `touch.getY()` |
-| `chsc6x_get_xy` | Value | VAR(field_variable), X(input_value), Y(input_value) | `chsc6x_get_xy($touch, math_number(0), math_number(0))` | `touch.getXY(1, 1)` |
+| `chsc6x_get_xy` | Value | VAR(field_variable), X(input_value), Y(input_value) | `chsc6x_get_xy($touch, $x, $y)` | `touch.run() && (x = touch.getX(), y = touch.getY(), true)` |
 | `chsc6x_set_rotation` | Statement | VAR(field_variable), ROTATION(input_value) | `chsc6x_set_rotation($touch, math_number(0))` | `touch.setRotation(1);` |
 | `chsc6x_get_rotation` | Value | VAR(field_variable) | `chsc6x_get_rotation($touch)` | `touch.getRotation()` |
 | `chsc6x_set_screen_size` | Statement | VAR(field_variable), WIDTH(input_value), HEIGHT(input_value) | `chsc6x_set_screen_size($touch, math_number(0), math_number(0))` | `touch.setScreenSize(1, 1);` |

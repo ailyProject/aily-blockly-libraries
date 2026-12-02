@@ -84,13 +84,20 @@ Arduino.forBlock['chsc6x_get_y'] = function(block, generator) {
 Arduino.forBlock['chsc6x_get_xy'] = function(block, generator) {
   const varField = block.getField('VAR');
   const varName = varField ? varField.getText() : 'touch';
-  const xVar = generator.valueToCode(block, 'X', generator.ORDER_ATOMIC) || 'x';
-  const yVar = generator.valueToCode(block, 'Y', generator.ORDER_ATOMIC) || 'y';
-
   generator.addLibrary('CHSC6X', '#include <CHSC6X.h>');
   registerVariableToBlockly(varName, 'CHSC6X');
 
-  return [varName + '.getXY(' + xVar + ', ' + yVar + ')', generator.ORDER_ATOMIC];
+  // Older toolboxes used numeric shadows for these optional output sockets.
+  const assignments = [];
+  for (const axis of ['X', 'Y']) {
+    const target = generator.valueToCode(block, axis, generator.ORDER_ATOMIC);
+    if (target && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(target.trim())) {
+      assignments.push(target + ' = ' + varName + '.get' + axis + '()');
+    }
+  }
+  const read = varName + '.run()';
+  const result = assignments.length ? '(' + read + ' && (' + assignments.join(', ') + ', true))' : read;
+  return [result, generator.ORDER_ATOMIC];
 };
 
 // 设置旋转
