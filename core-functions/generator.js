@@ -141,8 +141,12 @@ function sanitizeName(name) {
 }
 
 function _nextFuncParamVarId(block) {
-  block._nextParamVarSeq = (block._nextParamVarSeq || 0) + 1;
-  return block.id + '::PARAM::' + block._nextParamVarSeq;
+  var id;
+  do {
+    block._nextParamVarSeq = (block._nextParamVarSeq || 0) + 1;
+    id = block.id + '::PARAM::' + block._nextParamVarSeq;
+  } while (block.workspace && block.workspace.getVariableById(id));
+  return id;
 }
 
 function ensureFunctionVariableMetadata(block) {
@@ -183,6 +187,48 @@ function ensureVariableWithId(workspace, varName, varType, varId) {
   return workspace.createVariable(varName, varType !== undefined ? varType : '', varId);
 }
 
+function bindFunctionParameters(block) {
+  var workspace = block.workspace;
+  if (!workspace || workspace.isFlyout) return;
+  var params = block.params_ || [];
+  for (var index = 0; index < params.length; index++) {
+    var name = params[index].name;
+    var id = block.paramVarIds_[index];
+    var model = workspace.getVariableById(id);
+    // Keep an occupied identity intact. Repair a missing identity only
+    // against the exact parameter model, without renaming shared variables.
+    if (!model) {
+      model = workspace.getVariable(name, '');
+      if (!model) model = workspace.createVariable(name, '', id);
+    }
+    if (model.name === name && model.type === '') {
+      block.paramVarIds_[index] = model.getId();
+    }
+  }
+}
+
+function isFunctionParameterNameUsed(block, name, excludedIndex) {
+  var key = name.toLowerCase();
+  return block.params_.some(function(parameter, index) {
+    return index !== excludedIndex && parameter.name.toLowerCase() === key;
+  });
+}
+
+function changeFunctionParameters(block, edit) {
+  var events = Blockly.Events;
+  var group = events.getGroup();
+  if (!group) events.setGroup(true);
+  try {
+    var before = events.isEnabled() ? JSON.stringify(block.saveExtraState()) : null;
+    edit();
+    if (before !== null) {
+      events.fire(new events.BlockChange(block, 'mutation', null, before, JSON.stringify(block.saveExtraState())));
+    }
+  } finally {
+    if (!group) events.setGroup(false);
+  }
+}
+
 function getFunctionSignature(params, returnType) {
   return JSON.stringify({
     params: (params || []).map(function(p) { return { type: p.type, name: p.name }; }),
@@ -193,24 +239,42 @@ function getFunctionSignature(params, returnType) {
 function attachFunctionParamNameMonitor(block, index, paramField) {
   if (!paramField || paramField.__funcParamMonitor__) return;
   paramField.__funcParamMonitor__ = true;
-  block['_paramLastName' + index] = paramField.getValue()
-    || (block.params_ && block.params_[index] && block.params_[index].name)
-    || ('param' + index);
 
   var origParamFinish = paramField.onFinishEditing_;
   paramField.onFinishEditing_ = function(newName) {
     if (typeof origParamFinish === 'function') origParamFinish.call(this, newName);
-    if (!block.workspace || block.workspace.isFlyout) return;
-    var oldName = block['_paramLastName' + index];
-    var cleanName = (newName || '').trim() || 'param' + index;
-    if (cleanName !== oldName) {
-      block.params_[index].name = cleanName;
-      renameVariableInBlockly(block, oldName, cleanName, undefined);
-      block['_paramLastName' + index] = cleanName;
-      var curFuncName = block._funcLastName || block.getFieldValue('FUNC_NAME') || 'myFunction';
-      registerFunction(curFuncName, block.params_ || [], block.getFieldValue('RETURN_TYPE') || 'void', block.funcVarId_, block.paramVarIds_);
-      scheduleSyncFunctionCallsToToolbox();
+    var workspace = block.workspace;
+    var parameter = block.params_[index];
+    if (!workspace || workspace.isFlyout || !parameter) return;
+    var oldName = parameter.name;
+    var cleanName = (newName || '').trim() || oldName;
+    if (cleanName === oldName) {
+      if (this.getValue() !== oldName) this.setValue(oldName, false);
+      return;
     }
+    var oldId = block.paramVarIds_[index];
+    var oldModel = workspace.getVariableById(oldId);
+    var newModel = workspace.getVariable(cleanName, '');
+    if (!oldModel || oldModel.name !== oldName || oldModel.type !== ''
+      || isFunctionParameterNameUsed(block, cleanName, index) || (newModel && newModel.name !== cleanName)) {
+      this.setValue(oldName, false);
+      return;
+    }
+    var field = this;
+    changeFunctionParameters(block, function() {
+      if (!newModel) newModel = workspace.createVariable(cleanName, '', _nextFuncParamVarId(block));
+      var newId = newModel.getId();
+      // A parameter model may also belong to another function, a global
+      // variable or another page. Only this function's references move.
+      block.getDescendants(false).forEach(function(child) {
+        if (child !== block) child.renameVarById(oldId, newId);
+      });
+      parameter.name = cleanName;
+      block.paramVarIds_[index] = newId;
+      if (field.getValue() !== cleanName) field.setValue(cleanName, false);
+    });
+    block.updateFunctionRegistry_();
+    scheduleSyncFunctionCallsToToolbox();
   };
 }
 
@@ -536,16 +600,15 @@ var functionParamsMutator = {
     this.updateShape_();
     if (state.returnType) this.updateReturnInput_(state.returnType);
 
-    // 加载阶段：只创建参数变量。
-    // 不创建/重命名 FUNC 变量！variables 段已创建了所有变量，
-    // 在此调用 ensureVariableWithId 会因 funcVarId 与实际变量 ID 不匹配
-    // 而触发 renameVariableById → Blockly 变量合并 → 导致 FieldVariable 指向错误变量。
-    // FUNC 变量的正确绑定由 FINISHED_LOADING 按名称匹配完成。
-    if (this.workspace && !this.workspace.isFlyout) {
-      for (var pi = 0; pi < this.params_.length; pi++) {
-        var pn = this.params_[pi].name;
-        ensureVariableWithId(this.workspace, pn, '', this.paramVarIds_[pi]);
-      }
+    // Count-only legacy states restore the names from fields after extraState.
+    // Bind those names at FINISHED_LOADING, after the fields have been read.
+    if (state.params && state.params.length > 0 && state.params.every(function(parameter) { return !!parameter.name; })) {
+      bindFunctionParameters(this);
+    }
+    if (Blockly.Events.isEnabled() && !Blockly.Events.getRecordUndo()) {
+      // Undo replays connection moves next, so their call inputs must exist now.
+      this.updateFunctionRegistry_();
+      scheduleSyncFunctionCallsToToolbox();
     }
   },
 
@@ -597,39 +660,53 @@ var functionParamsMutator = {
   },
 
   plus: function() {
-    ensureFunctionVariableMetadata(this);
-    var newParam = { type: 'int', name: 'param' + this.paramCount_ };
-    this.params_.push(newParam);
-    this.paramVarIds_.push(_nextFuncParamVarId(this));
-    this.addParamInput_(this.params_.length - 1, newParam);
-    this.paramCount_++;
-    // 使用 registerVariableToBlockly（与 lib-dht 一致）
-    if (this.workspace && newParam.name) {
-      ensureVariableWithId(this.workspace, newParam.name, '', this.paramVarIds_[this.params_.length - 1]);
-      // 延迟添加到变量工具箱，避免与函数工具箱同步冲突
-      var self = this;
-      var pName = newParam.name;
+    var block = this;
+    var suffix = this.paramCount_;
+    var name, model;
+    do {
+      name = 'param' + suffix++;
+      model = this.workspace && this.workspace.getVariable(name, '');
+    } while (isFunctionParameterNameUsed(this, name) || (model && model.name !== name));
+    var newParam = { type: 'int', name: name };
+    changeFunctionParameters(this, function() {
+      ensureFunctionVariableMetadata(block);
+      block.params_.push(newParam);
+      block.paramVarIds_.push(model ? model.getId() : _nextFuncParamVarId(block));
+      bindFunctionParameters(block);
+      block.addParamInput_(block.params_.length - 1, newParam);
+      block.paramCount_ = block.params_.length;
+      block.updateFunctionRegistry_();
+    });
+    if (this.workspace) {
+      // 延迟添加到变量工具箱，避免与函数工具箱同步冲突。
+      var paramId = this.paramVarIds_[this.params_.length - 1];
       setTimeout(function() {
-        if (typeof addVariableToToolbox === 'function') {
-          addVariableToToolbox(self, pName);
+        var workspace = block.workspace;
+        var activeModel = workspace && workspace.getVariableById(paramId);
+        if (activeModel && activeModel.name === name && (block.paramVarIds_ || []).includes(paramId)
+          && typeof addVariableToToolbox === 'function') {
+          addVariableToToolbox(block, name);
         }
       }, 100);
     }
-    scheduleFunctionDefinitionSync(this);
+    scheduleSyncFunctionCallsToToolbox();
   },
 
   minus: function(index) {
     if (this.params_.length <= 0) return;
-    var deleted = this.params_[index];
-    this.params_.splice(index, 1);
-    if (this.paramVarIds_) this.paramVarIds_.splice(index, 1);
-    this.paramCount_ = this.params_.length;
-    this.updateShape_();
-    scheduleFunctionDefinitionSync(this);
+    var block = this;
+    changeFunctionParameters(this, function() {
+      block.params_.splice(index, 1);
+      if (block.paramVarIds_) block.paramVarIds_.splice(index, 1);
+      block.paramCount_ = block.params_.length;
+      block.updateShape_();
+      block.updateFunctionRegistry_();
+    });
+    scheduleSyncFunctionCallsToToolbox();
   },
 
   // 从字段读取最新值并注册到 registry
-  updateFunctionRegistry_: function() {
+  updateFunctionRegistry_: function(bindLoadedParameters) {
     if (!this.workspace || this.workspace.isFlyout) return;
     ensureFunctionVariableMetadata(this);
     // 只使用已提交的函数名，避免 TextInput 编辑过程中的中间值注册成幽灵变量。
@@ -640,10 +717,11 @@ var functionParamsMutator = {
     var params = this.params_ || [];
     for (var i = 0; i < params.length; i++) {
       var nf = this.getField('PARAM_NAME' + i);
-      if (nf) { var v = nf.getValue(); if (v) params[i].name = v; }
+      if (nf && bindLoadedParameters) { var v = nf.getValue(); if (v) params[i].name = v; }
       var tf = this.getField('PARAM_TYPE' + i);
       if (tf) { var t = tf.getValue(); if (t) params[i].type = t; }
     }
+    if (bindLoadedParameters) bindFunctionParameters(this);
     registerFunction(funcName, params, returnType, this.funcVarId_, this.paramVarIds_);
   }
 };
@@ -909,14 +987,8 @@ function _initFunctionLibOnLoad(workspace) {
     defBlock.funcVarId_ = funcVar.getId();
     funcNameToVarId[fn] = funcVar.getId();
 
-    // 注册到 registry
-    if (defBlock.updateFunctionRegistry_) defBlock.updateFunctionRegistry_();
-
-    // 注册参数变量
-    var params = defBlock.params_ || [];
-    for (var pi = 0; pi < params.length; pi++) {
-      ensureVariableWithId(workspace, params[pi].name, '', defBlock.paramVarIds_ && defBlock.paramVarIds_[pi]);
-    }
+    // 注册签名前恢复参数的实际变量 ID。
+    if (defBlock.updateFunctionRegistry_) defBlock.updateFunctionRegistry_(true);
   }
 
   // === Phase 2: 按函数名称重新绑定调用块（不依赖可能损坏的 funcVarId） ===
@@ -1012,9 +1084,8 @@ if (typeof window !== 'undefined' && window.__customFunctionChangeListener__) {
             var curName = block.getFieldValue('FUNC_NAME') || 'myFunction';
             var unique = generateUniqueFunctionName(workspace, curName, block.id);
             if (unique !== curName) block.getField('FUNC_NAME').setValue(unique);
-            // 复制/粘贴时 loadExtraState 会继承旧块的 funcVarId_/paramVarIds_,
-            // 必须重置为基于新块 ID 的值，否则 ensureVariableWithId 会按旧 ID
-            // 找到原变量并重命名，导致原函数名从下拉列表中消失。
+            // 复制块使用新的函数 ID。参数变量按名称复用，
+            // 注册签名前将实际参数 ID 写回复制块。
             block.funcVarId_ = block.id + '::FUNC';
             block._nextParamVarSeq = 0;
             block.paramVarIds_ = (block.params_ || []).map(function() {
@@ -1022,16 +1093,11 @@ if (typeof window !== 'undefined' && window.__customFunctionChangeListener__) {
             });
             block._funcLastName = block.getFieldValue('FUNC_NAME') || 'myFunction';
             if (block.updateFunctionRegistry_) {
-              block.updateFunctionRegistry_();
+              block.updateFunctionRegistry_(true);
               scheduleSyncFunctionCallsToToolbox();
             }
             // 注册函数名为 FUNC 类型变量（与 lib-dht 的 DHT 类型一致）
             ensureVariableWithId(workspace, block._funcLastName, 'FUNC', block.funcVarId_);
-            // 为参数创建新变量（使用新 paramVarIds，不会覆盖已有参数变量）
-            var params = block.params_ || [];
-            for (var pi = 0; pi < params.length; pi++) {
-              ensureVariableWithId(workspace, params[pi].name, '', block.paramVarIds_[pi]);
-            }
           }
 
           if (block.type === 'custom_function_call_advance' || block.type === 'custom_function_call_return_advance') {
