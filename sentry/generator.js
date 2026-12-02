@@ -64,12 +64,17 @@ Arduino.forBlock['sentry3_llm_thinking']=function(block,generator){const n=sentr
 Arduino.forBlock['sentry3_llm_chat']=function(block,generator){const n=sentryFieldVariable(block),v=sentryValue(generator,block,'TEXT','""');sentryEnsureLibrary(generator);generator.addFunction('aily_sentry3_chat','String ailySentry3Chat(Sentry3 &sensor, const String &text) {\n  static char response[1024];\n  if (!sensor.LLM()) return String("");\n  if (SENTRY_OK == sensor.LLM()->ChatCompletions(text.c_str(), response, sizeof(response))) return String(response);\n  return String(sensor.LLM()->Error());\n}');return ['ailySentry3Chat('+n+', String('+v+'))',generator.ORDER_ATOMIC];};
 Arduino.forBlock['sentry3_llm_tts']=function(block,generator){const n=sentryFieldVariable(block),v=sentryValue(generator,block,'TEXT','""');sentryEnsureLibrary(generator);return 'if ('+n+'.LLM()) { '+n+'.LLM()->TextToSpeech(String('+v+').c_str()); }\n';};
 
-Arduino.forBlock['sentry1_init_configured_uart'] = function (block, generator) {
-  const name = block.getFieldValue('VAR') || 'sentry1';
-  const port = block.getField('PORT').getText();
-  sentryEnsureLibrary(generator);
-  sentryMonitor(block, name, 'Sentry1Device');
-  generator.addObject('sentry1_' + name, 'Sentry1 ' + name + ';');
-  generator.addSetupBegin('sentry1_begin_' + name, 'while (SENTRY_OK != ' + name + '.begin(&' + port + ')) { yield(); }');
-  return '';
-};
+function registerConfiguredSentryUart(prefix, className) {
+  Arduino.forBlock[prefix + '_init_configured_uart'] = function (block, generator) {
+    const name = block.getFieldValue('VAR') || prefix;
+    const port = block.getField('PORT').getText();
+    sentryEnsureLibrary(generator);
+    sentryMonitor(block, name, className + 'Device');
+    generator.addObject(prefix + '_' + name, className + ' ' + name + ';');
+    generator.addSetupBegin(prefix + '_begin_' + name, 'while (SENTRY_OK != ' + name + '.begin(&' + port + ')) { yield(); }');
+    return '';
+  };
+}
+
+registerConfiguredSentryUart('sentry1', 'Sentry1');
+registerConfiguredSentryUart('sentry2', 'Sentry2');
