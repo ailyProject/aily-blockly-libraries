@@ -1,26 +1,19 @@
-Arduino.forBlock['keypad_initialize'] = function(block, generator) {
+Arduino.forBlock['keypad_initialize'] = function (block, generator) {
   generator.addLibrary('KEYPAD_H', '#include "keypad.h"');
-  
-  var row1 = generator.valueToCode(block, 'ROW1', Arduino.ORDER_ATOMIC);
-  var row2 = generator.valueToCode(block, 'ROW2', Arduino.ORDER_ATOMIC);
-  var row3 = generator.valueToCode(block, 'ROW3', Arduino.ORDER_ATOMIC);
-  var row4 = generator.valueToCode(block, 'ROW4', Arduino.ORDER_ATOMIC);
-  var col1 = generator.valueToCode(block, 'COL1', Arduino.ORDER_ATOMIC);
-  var col2 = generator.valueToCode(block, 'COL2', Arduino.ORDER_ATOMIC);
-  var col3 = generator.valueToCode(block, 'COL3', Arduino.ORDER_ATOMIC);
-  var col4 = generator.valueToCode(block, 'COL4', Arduino.ORDER_ATOMIC);
-  
-  generator.addVariable('KEYPAD_PINS', 'gpio_num_t keypad_pins[8] = {' + 
-    row1 + ', ' + row2 + ', ' + row3 + ', ' + row4 + ', ' + 
-    col1 + ', ' + col2 + ', ' + col3 + ', ' + col4 + '};');
-
-  return 'keypad_initalize(keypad_pins);\n';
+  const inputs = ['ROW1', 'ROW2', 'ROW3', 'ROW4', 'COL1', 'COL2', 'COL3', 'COL4'];
+  const pins = inputs.map(name => {
+    const value = generator.valueToCode(block, name, generator.ORDER_ATOMIC) || '-1';
+    return 'static_cast<long>(' + value + ')';
+  });
+  return '{\n  const long keypadPins[8] = {' + pins.join(', ') + '};\n  keypad_initalize(keypadPins);\n}\n';
 };
 
-Arduino.forBlock['keypad_getkey'] = function(block, generator) {
-  return ['keypad_getkey()', Arduino.ORDER_FUNCTION_CALL];
+Arduino.forBlock['keypad_getkey'] = function (block, generator) {
+  generator.addLibrary('KEYPAD_H', '#include "keypad.h"');
+  return ['keypad_getkey()', generator.ORDER_FUNCTION_CALL];
 };
 
-Arduino.forBlock['keypad_delete'] = function(block, generator) {
+Arduino.forBlock['keypad_delete'] = function (block, generator) {
+  generator.addLibrary('KEYPAD_H', '#include "keypad.h"');
   return 'keypad_delete();\n';
 };
