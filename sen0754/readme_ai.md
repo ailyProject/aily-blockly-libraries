@@ -5,7 +5,7 @@ Drive a DFRobot SEN0754 ultrasonic liquid-level sensor over UART Modbus RTU at a
 ## Library Info
 
 - **Name**: @aily-project/lib-sen0754
-- **Version**: 0.1.0
+- **Version**: 0.1.1
 
 ## Block Definitions
 
@@ -47,7 +47,7 @@ arduino_loop()
         variables_set($level, sen0754_get_water_level($liquidLevelSensor))
 ```
 
-Use the processed value when the liquid surface is moving (response is at least 2 seconds; do not poll faster than that):
+Use the processed value when the liquid surface is moving (a Modbus read typically returns within 100–230 ms; the filtering itself can span multiple seconds):
 
 ```abs
 arduino_loop()
@@ -58,11 +58,11 @@ arduino_loop()
 ## Notes
 
 1. **Variable**: `sen0754_init($liquidLevelSensor, ...)` creates `$liquidLevelSensor` (C++ type `SEN0754`). Pass `$liquidLevelSensor` to every field_variable slot in this library.
-2. Init also creates a global `HardwareSerial <object>Serial(1 or 2);` and starts it in setup with `begin(115200, SERIAL_8N1, RX, TX)`. Baud is fixed at 115200.
+2. Select an available hardware UART. On STM32 the generator sets RX/TX before beginning at 115200 baud; on ESP32 it passes the pins to begin().
 3. One UART can attach one sensor. At most two sensors are supported (Serial1 and Serial2).
-4. Wiring: board RX pin to the sensor green TX wire; board TX pin to the sensor blue RX wire. Defaults 16/17 come from the official ESP32 sample; change them to free pins on the target board.
-5. Read blocks may block up to about 1 second (retry every 100ms until timeout). Realtime response is about 100ms; processed response is at least 2 seconds.
-6. Liquid level = install height − empty height. Default install height is 2000 mm; change it with `sen0754_set_install_height`. Empty height `-3` mm means no liquid was detected.
-7. Temperature is the sensor compensation output at 0.1°C resolution.
-8. Generated code uses ESP32 `HardwareSerial` custom pins. It targets ESP32-series boards (for example UniHiker K10 / ESP32-S3) and does not support AVR software serial.
+4. Board RX connects to the white sensor TX wire. Board TX connects to the yellow sensor RX wire.
+5. Modbus command latency is about 15–40 ms for realtime and 100–230 ms for processed data. One library call shares a single timeout budget, default 1000 ms.
+6. Water level is the installation height minus the selected empty distance. A CRC-valid frame can report −3 (no target) or −2 (interference). isValid() reports CRC/frame validity.
+7. Temperature is signed, in degrees Celsius, with a register scale of 0.1 °C and a sensor resolution of 0.5 °C.
+8. Use a free UART with pins mapped to that peripheral on STM32 or valid UART matrix pins on ESP32.
 9. Range, signal level, denoise level, and algorithm mode must be set with Modbus write commands from the DFRobot protocol PDF. This library only covers the public realtime and processed read commands.

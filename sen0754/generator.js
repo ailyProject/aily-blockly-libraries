@@ -1,6 +1,6 @@
 // Aily Blockly generator for @aily-project/lib-sen0754
 // DFRobot SEN0754 Ultrasonic Liquid Level Sensor (UART Modbus RTU, fixed 115200 baud)
-// Target: ESP32-series boards (HardwareSerial UART1/UART2 with custom RX/TX pins)
+// Route the selected hardware UART through the ESP32 or STM32 Arduino core.
 
 Arduino.forBlock['sen0754_init'] = function (block, generator) {
   const objectName = generator.getValue(block, 'VAR', 'field_variable')
@@ -11,9 +11,17 @@ Arduino.forBlock['sen0754_init'] = function (block, generator) {
   const serialObj = objectName + 'Serial'
 
   generator.addLibrary('sen0754_include', '#include "SEN0754.h"')
-  generator.addObject('sen0754_serial_' + objectName, 'HardwareSerial ' + serialObj + '(' + uartIndex + ');')
+  const stmPort = 'ailySen0754Uart' + uartIndex
+  const needsStmPort = 'defined(ARDUINO_ARCH_STM32) && !defined(HAVE_HWSERIAL' + uartIndex + ') && defined(USART' + uartIndex + ')'
+  generator.addObject(stmPort, ['#if ' + needsStmPort, 'Uart ' + stmPort + '(USART' + uartIndex + ');', '#endif'].join('\n'))
+  const portDeclaration = ['#if ' + needsStmPort, 'auto &' + serialObj + ' = ' + stmPort + ';',
+    '#else', 'auto &' + serialObj + ' = ' + serialPort + ';', '#endif'].join('\n')
+  generator.addObject('sen0754_serial_' + objectName, portDeclaration)
   generator.addObject('sen0754_object_' + objectName, 'SEN0754 ' + objectName + '(' + serialObj + ');')
-  generator.addSetupBegin('sen0754_begin_' + objectName, serialObj + '.begin(115200, SERIAL_8N1, ' + rxPin + ', ' + txPin + ');\n')
+  const begin = ['#if defined(ARDUINO_ARCH_STM32)', serialObj + '.setRx(' + rxPin + ');',
+    serialObj + '.setTx(' + txPin + ');', serialObj + '.begin(115200);',
+    '#else', serialObj + '.begin(115200, SERIAL_8N1, ' + rxPin + ', ' + txPin + ');', '#endif'].join('\n')
+  generator.addSetupBegin('sen0754_begin_' + objectName, begin)
   return ''
 }
 
