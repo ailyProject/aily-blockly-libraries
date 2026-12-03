@@ -9,17 +9,34 @@ Arduino.forBlock['tgam_init'] = function (block, generator) {
   const baud = block.getFieldValue('BAUD') || '57600'
 
   generator.addLibrary('TGAM', '#include "TGAM.h"')
-  generator.addObject('tgam_object_' + objectName, 'TGAM ' + objectName + '(' + serialPort + ');')
 
   // 板卡自适应：ESP32 系列的外设串口（Serial1/Serial2）可指定 RX/TX 引脚；
   // 其它板卡（含 Arduino UNO 的 Serial）生成普通 begin(baud)
   const boardConfig = (typeof window !== 'undefined' && window['boardConfig']) || null
   const core = (boardConfig && boardConfig.core) || ''
+  let port = serialPort
+  const number = /^Serial([1-9][0-9]*)$/.exec(serialPort)?.[1]
+  const pins = boardConfig?.serialPins?.[serialPort]
+  if (core.includes('stm32') && number && Array.isArray(pins)) {
+    const receive = pins.find(pin => pin[0] === 'RX')?.[1]
+    const transmit = pins.find(pin => pin[0] === 'TX')?.[1]
+    if (/^P[A-K][0-9]{1,2}$/.test(receive) && /^P[A-K][0-9]{1,2}$/.test(transmit)) {
+      port = 'tgamSerial' + number
+      generator.addObject('tgam_uart_' + number, [
+        '#if defined(ARDUINO_ARCH_STM32) && !defined(HAVE_HWSERIAL' + number + ')',
+        'static Uart ' + port + '(' + receive + ', ' + transmit + ');',
+        '#else',
+        'static auto& ' + port + ' = ' + serialPort + ';',
+        '#endif',
+      ].join('\n'))
+    }
+  }
+  generator.addObject('tgam_object_' + objectName, 'TGAM ' + objectName + '(' + port + ');')
   let beginCode
   if (core.indexOf('esp32') > -1 && serialPort !== 'Serial') {
-    beginCode = serialPort + '.begin(' + baud + ', SERIAL_8N1, ' + rx + ', ' + tx + ');\n'
+    beginCode = port + '.begin(' + baud + ', SERIAL_8N1, ' + rx + ', ' + tx + ');\n'
   } else {
-    beginCode = serialPort + '.begin(' + baud + ');\n'
+    beginCode = port + '.begin(' + baud + ');\n'
   }
   generator.addSetupBegin('tgam_begin_' + objectName, beginCode)
   // 与核心串口库联动：登记串口已初始化，避免 serial_print/println 自动注入 begin(9600) 覆盖波特率

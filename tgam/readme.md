@@ -8,7 +8,7 @@ and meditation without blocking the main loop.
 | Field | Value |
 | --- | --- |
 | Package | @aily-project/lib-tgam |
-| Version | 1.2.0 |
+| Version | 1.2.1 |
 | License | UNLICENSED |
 
 ## Supported Boards
@@ -18,7 +18,7 @@ supported serial port.
 
 ## Description
 
-The driver validates TGAM packets and updates the latest available metrics.
+The driver checks each packet checksum before publishing recognized data rows. Packets can contain any subset of the three metrics in any order. Missing metrics retain their previous values.
 
 ## Quick Start
 

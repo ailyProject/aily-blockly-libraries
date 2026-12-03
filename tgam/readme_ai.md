@@ -6,7 +6,7 @@ attention, and meditation from validated 32-byte packets.
 ## Library Info
 
 - **Name**: @aily-project/lib-tgam
-- **Version**: 1.2.0
+- **Version**: 1.2.1
 
 ## Block Definitions
 
@@ -55,7 +55,8 @@ arduino_loop()
 
 1. `$tgam` is a `field_variable`; pass it directly to the other TGAM blocks.
 2. On ESP32, selecting Serial1 or Serial2 applies the RX and TX inputs. Other
-   ports use `begin(baud)` and ignore those inputs.
+   ports use `begin(baud)`. On STM32, a numbered UART uses the RX/TX mapping
+   declared by the selected board when its core omits the global serial instance.
 3. Do not use `serial_begin` for the same port because it can replace the TGAM
    baud rate.
 4. `tgam_has_new_data($tgam)` is true only in the loop iteration that finishes a
