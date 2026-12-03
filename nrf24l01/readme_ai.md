@@ -4,7 +4,7 @@ RF24-based nRF24L01(+) 2.4 GHz radio blocks for configuration, addressing, trans
 
 ## Library Info
 - **Name**: @aily-project/lib-nrf24l01
-- **Version**: 0.1.0
+- **Version**: 0.1.1
 - **Author**: TMRh20 / Aily Project
 - **Source**: https://github.com/nRF24/RF24
 - **License**: GPL-2.0

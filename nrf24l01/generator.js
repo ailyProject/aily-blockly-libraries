@@ -182,7 +182,7 @@ Arduino.forBlock['nrf24l01_open_reading_pipe'] = function(block, generator) {
   nrf24l01EnsureLibrary(generator);
   nrf24l01EnsureAddressHelpers(generator);
   var varName = nrf24l01Variable(block);
-  var pipe = block.getFieldValue('PIPE') || '1';
+  var pipe = block.getFieldValue('PIPE') ?? 1;
   var address = generator.valueToCode(block, 'ADDRESS', generator.ORDER_ATOMIC) || '"2Node"';
   return '_nrf24l01_set_rx_address(' + varName + ', ' + pipe + ', String(' + address + '));\n';
 };
