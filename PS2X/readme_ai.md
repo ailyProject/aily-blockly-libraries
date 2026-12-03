@@ -4,7 +4,7 @@ Library for reading PlayStation 2 controller input, supporting analog sticks, bu
 
 ## Library Info
 - **Name**: @aily-project/lib-ps2x
-- **Version**: 1.1.0
+- **Version**: 1.1.1
 
 ## Block Definitions
 

@@ -7,7 +7,7 @@ Library for reading PlayStation 2 controller input, supporting analog sticks, bu
 | Field | Value |
 |-------|-------|
 | Package | @aily-project/lib-ps2x |
-| Version | 1.1.0 |
+| Version | 1.1.1 |
 | Author | Bill Porter |
 | Source | N/A |
 | License | Original license |
