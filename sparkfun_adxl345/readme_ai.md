@@ -58,3 +58,5 @@ arduino_loop()
 - `adxl345_set_interrupt_polarity` takes VAR and LEVEL (HIGH/LOW). Both pins use this polarity. Configure the MCU edge detector accordingly.
 
 Use adxl345_set_tap_threshold with adxl345_configure_single_tap (VAR, ENABLE, X, Y, Z, DURATION). The duration input is in units of 625 µs. Read the interrupt source once and check ADXL345_SINGLE_TAP after the pulse falls.
+
+Use adxl345_configure_double_tap with ENABLE, X/Y/Z, DURATION (625 µs), LATENCY and WINDOW (1.25 ms), and SUPPRESS. Both tap modes share threshold, axes and duration. Both timing intervals must be positive. Read INT_SOURCE once to inspect both tap bits.
