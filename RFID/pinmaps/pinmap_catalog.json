@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "library": "@aily-project/lib-mfrc522",
   "displayName": "MFRC522 RFID 读卡器",
   "type": "library",
@@ -7,18 +7,41 @@
     {
       "id": "rc522",
       "name": "RC522",
-      "description": "SPI接口13.56MHz RFID读写模块，兼容MIFARE卡，读写距离约5cm，工作电压3.3V。",
-      "defaultVariant": "module",
+      "description": "Emakefun 四针 I²C 读卡板，另保留七针 SPI 模组接线图。",
+      "defaultVariant": "emakefun-i2c",
       "variants": [
         {
+          "id": "emakefun-i2c",
+          "name": "Emakefun PH2.0 四针 I²C",
+          "fullId": "lib-mfrc522:rc522:emakefun-i2c",
+          "pinmapFile": "pinmaps/emakefun_mfrc522_i2c.json",
+          "protocol": "i2c",
+          "status": "available",
+          "isDefault": true,
+          "previewPins": [
+            "SCL",
+            "SDA",
+            "V",
+            "G"
+          ]
+        },
+        {
           "id": "module",
-          "name": "读卡器模块",
+          "name": "七针 SPI 模组（接线图）",
           "fullId": "lib-mfrc522:rc522:module",
           "pinmapFile": "pinmaps/rc522_module.json",
           "protocol": "spi",
           "status": "available",
-          "isDefault": true,
-          "previewPins": ["3V3", "GND", "SCK", "MOSI", "MISO", "SDA", "RST"]
+          "isDefault": false,
+          "previewPins": [
+            "3V3",
+            "GND",
+            "SCK",
+            "MOSI",
+            "MISO",
+            "SDA",
+            "RST"
+          ]
         }
       ]
     }

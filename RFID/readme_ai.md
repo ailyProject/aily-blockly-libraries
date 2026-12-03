@@ -4,13 +4,13 @@ MFRC522 RFID reader/writer library supports I2C communication protocol and can r
 
 ## Library Info
 - **Name**: @aily-project/lib-mfrc522
-- **Version**: 1.0.0
+- **Version**: 1.0.1
 
 ## Block Definitions
 
 | Block Type | Connection | Parameters (block.json order) | ABS Format | Generated Code |
 |------------|------------|--------------------------|------------|----------------|
-| `mfrc522_setup` | Statement | VAR(field_input), ADDRESS(field_number); runtime variants: fixed-board-i2c-pins: (none); esp32-custom-i2c-pins: SDA_PIN(dropdown), SCL_PIN(dropdown) | `mfrc522_setup("rfid", 0x2F)` | `Serial.begin(115200); ↵ MFRC522 rfid(0x2F); ↵ Wire.begin(); ↵ rfid.PCD_Init(); ↵ // MFRC522 I2C连接 (Arduino UNO): SDA->A4, SCL->A5` |
+| `mfrc522_setup` | Statement | VAR(field_input), ADDRESS(field_number); runtime variants: fixed-board-i2c-pins: (none); esp32-custom-i2c-pins: SDA_PIN(dropdown), SCL_PIN(dropdown) | `mfrc522_setup("rfid", 0x28)` | `Serial.begin(115200); ↵ MFRC522 rfid(0x28); ↵ Wire.begin(); ↵ rfid.PCD_Init(); ↵ // MFRC522 I2C连接 (Arduino UNO): SDA->A4, SCL->A5` |
 | `mfrc522_is_new_card_present` | Value | VAR(field_variable) | `mfrc522_is_new_card_present($rfid)` | `rfid.PICC_IsNewCardPresent()` |
 | `mfrc522_read_card_serial` | Value | VAR(field_variable) | `mfrc522_read_card_serial($rfid)` | `rfid.PICC_ReadCardSerial()` |
 | `mfrc522_read_uid` | Value | VAR(field_variable) | `mfrc522_read_uid($rfid)` | `rfid.Read_Uid()` |
@@ -32,7 +32,7 @@ MFRC522 RFID reader/writer library supports I2C communication protocol and can r
 ### Basic Usage
 ```
 arduino_setup()
-    mfrc522_setup("rfid", 0x2F)
+    mfrc522_setup("rfid", 0x28)
     serial_begin(Serial, 9600)
 
 arduino_loop()
@@ -52,5 +52,5 @@ arduino_loop()
 ### Runtime Variant: mfrc522_setup/esp32-custom-i2c-pins
 ```abs
 arduino_setup()
-    mfrc522_setup("rfid", 0x2F, 21, 22)
+    mfrc522_setup("rfid", 0x28, 21, 22)
 ```

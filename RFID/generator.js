@@ -47,7 +47,7 @@ Blockly.Extensions.register('mfrc522_board_extension', function() {
                   boardName.indexOf('2560') > -1;
   
   // 保存板卡类型到块实例
-  this.boardType_ = isESP32 ? 'ESP32' : (isMega2560 ? 'MEGA' : 'UNO');
+  this.boardType_ = isESP32 ? 'ESP32' : (isMega2560 ? 'MEGA' : (/uno/.test(boardName + ' ' + boardType) ? 'UNO' : 'DEFAULT'));
   
   if (isESP32) {
     // ESP32需要添加SDA和SCL引脚选择
@@ -67,8 +67,10 @@ Blockly.Extensions.register('mfrc522_board_extension', function() {
     // Arduino UNO和Mega2560不需要引脚选择（引脚固定）
     if (isMega2560) {
       this.setTooltip('初始化MFRC522 RFID读写器（Mega2560 I2C引脚固定: SDA->20, SCL->21）');
-    } else {
+    } else if (this.boardType_ === 'UNO') {
       this.setTooltip('初始化MFRC522 RFID读写器（Arduino UNO I2C引脚固定: SDA->A4, SCL->A5）');
+    } else {
+      this.setTooltip('初始化MFRC522 RFID读写器，使用开发板默认 Wire SDA/SCL 引脚。');
     }
   }
   
@@ -94,7 +96,7 @@ Blockly.Extensions.register('mfrc522_board_extension', function() {
 // 初始化块
 Arduino.forBlock['mfrc522_setup'] = function(block, generator) {
   const varName = block.getFieldValue('VAR') || 'rfid';
-  const address = block.getFieldValue('ADDRESS') || '0x2F';
+  const address = block.getFieldValue('ADDRESS') || '0x28';
   const sdaPin = block.getFieldValue('SDA_PIN') || 'A4';
   const sclPin = block.getFieldValue('SCL_PIN') || 'A5';
 
@@ -116,8 +118,7 @@ Arduino.forBlock['mfrc522_setup'] = function(block, generator) {
                      name.indexOf('mega') > -1 || 
                      name.indexOf('2560') > -1;
   const isArduinoUno = (core === 'arduino:avr' && type.indexOf('uno') > -1) ||
-                       name.indexOf('uno') > -1 ||
-                       (!isESP32 && !isMega2560); // 如果不是ESP32和Mega，默认为Arduino UNO
+                       name.indexOf('uno') > -1;
 
   generator.addLibrary('MFRC522', '#include <Emakefun_RFID.h>');
   generator.addLibrary('Wire', '#include <Wire.h>');
@@ -147,8 +148,10 @@ Arduino.forBlock['mfrc522_setup'] = function(block, generator) {
     setupCode = 'Wire.begin();\n' + varName + '.PCD_Init();\n';
     if (isMega2560) {
       pinComment = '// MFRC522 I2C连接 (Mega2560): SDA->20, SCL->21';
-    } else {
+    } else if (isArduinoUno) {
       pinComment = '// MFRC522 I2C连接 (Arduino UNO): SDA->A4, SCL->A5';
+    } else {
+      pinComment = '// MFRC522: board default Wire SDA/SCL';
     }
   }
   
