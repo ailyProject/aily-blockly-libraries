@@ -350,7 +350,7 @@ Arduino.forBlock['pn532_mifare_ultralight_write_page'] = function(block, generat
   const writeFunc = `bool writeMifareUltralightPage(Adafruit_PN532& nfc, uint8_t page, String data) {
   uint8_t buffer[4];
   memset(buffer, 0, 4);
-  for (int i = 0; i < min(4, data.length()); i++) {
+  for (unsigned i = 0; i < sizeof(buffer) && i < data.length(); ++i) {
     buffer[i] = data[i];
   }
   return nfc.mifareultralight_WritePage(page, buffer);
@@ -406,7 +406,7 @@ Arduino.forBlock['pn532_ntag2xx_write_page'] = function(block, generator) {
   const writeFunc = `bool writeNTAG2xxPage(Adafruit_PN532& nfc, uint8_t page, String data) {
   uint8_t buffer[4];
   memset(buffer, 0, 4);
-  for (int i = 0; i < min(4, data.length()); i++) {
+  for (unsigned i = 0; i < sizeof(buffer) && i < data.length(); ++i) {
     buffer[i] = data[i];
   }
   return nfc.ntag2xx_WritePage(page, buffer);
