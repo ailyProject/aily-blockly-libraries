@@ -4,13 +4,14 @@
 
 ## Library Info
 - **Name**: @aily-project/lib-remotecontrol-2g4
-- **Version**: 1.0.0
+- **Version**: 1.0.1
 
 ## Block Definitions
 
 | Block Type | Connection | Parameters (block.json order) | ABS Format | Generated Code |
 |------------|------------|--------------------------|------------|----------------|
 | `RemoteControl2g4_init` | Statement | (none) | `RemoteControl2g4_init()` | `OJPAD MyCar = OJPAD();` |
+| `RemoteControl2g4_init_uart1` | Statement | RX, TX (board pin dropdowns) | `RemoteControl2g4_init_uart1(RX,TX)` | Initialize a dedicated 115200-baud hardware UART1 and bind MyCar to its Stream. |
 | `RemoteControl2g4_run` | Statement | (none) | `RemoteControl2g4_run()` | `MyCar.OpenJumper_RemoteControl_run();` |
 | `RemoteControl2g4_RD` | Value | (none) | `RemoteControl2g4_RD()` | `MyCar.SerialState()` |
 | `RemoteControl_btn` | Value | BUTTON(dropdown) | `RemoteControl_btn(PAD_UP)` | `MyCar.Button(PAD_UP)` |
