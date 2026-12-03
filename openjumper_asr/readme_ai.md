@@ -38,3 +38,7 @@ arduino_loop()
 
 1. **Parameter order**: ABS parameters follow `block.json` args order.
 2. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(TRUE/FALSE)`, variables, or nested value blocks.
+
+## ESP32 UART1 (0.0.3)
+
+Select **ESP32 UART1 / AVR GPIO** on the initialization block to receive results at 115200 baud. Reserve UART1 and the selected pins on ESP32. Existing two-pin sketches and blocks saved without a port selection use software serial. On AVR both settings use the selected software serial pins. In Coder on ESP32, use `OJASRHardware asr(Serial1, rxPin, txPin);`, then `asr.begin(115200);` and `asr.asrRun();`.

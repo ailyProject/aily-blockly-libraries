@@ -1,12 +1,12 @@
 [
   {
     "type": "openjumper_asr_init",
-    "message0": "语音识别软串口初始化 RX引脚：%1 TX引脚：%2",
+    "message0": "语音识别初始化 RX %1 TX %2 %3",
     "inputsInline": true,
     "previousStatement": null,
     "nextStatement": null,
     "colour": "#03a9f4",
-    "tooltip": "初始化OpenJumper离线语音识别模块，设置软串口通信引脚",
+    "tooltip": "选择 ESP32 UART1 时请将此硬件串口留给模组。AVR 使用软件串口。",
     "args0": [
       {
         "type": "field_dropdown",
@@ -17,6 +17,11 @@
         "type": "field_dropdown",
         "name": "TX_PIN",
         "options": "${board.digitalPins}"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "PORT",
+        "options": [["GPIO (SoftwareSerial)", "SOFTWARE"], ["ESP32 UART1 / AVR GPIO", "ESP32_UART1"]]
       }
     ],
     "icon": "fa-regular fa-microphone"

@@ -18,7 +18,11 @@ Arduino.forBlock['openjumper_asr_init'] = function(block, generator) {
   generator.addLibrary('OpenJumperASR', '#include <OJASR.h>');
   
   // 创建全局ASR对象
-  generator.addObject('ASR_Object', 'OJASR asr(' + rxPin + ', ' + txPin + ');');
+  const board = typeof window !== 'undefined' && window.boardConfig;
+  const hardware = block.getFieldValue('PORT') === 'ESP32_UART1'
+    && board && typeof board.core === 'string' && board.core.startsWith('esp32:');
+  const receiver = hardware ? 'OJASRHardware asr(Serial1, ' : 'OJASR asr(';
+  generator.addObject('ASR_Object', receiver + rxPin + ', ' + txPin + ');');
   
   // 在setup开始处初始化ASR模块（波特率115200）
   generator.addSetupBegin('ASR_Init', '  asr.begin(115200);');
