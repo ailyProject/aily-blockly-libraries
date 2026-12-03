@@ -264,18 +264,8 @@ Arduino.forBlock['pn532_mifare_classic_authenticate'] = function(block, generato
   generator.addVariable('pn532_uid', 'uint8_t pn532_uid[7];');
   generator.addVariable('pn532_uid_length', 'uint8_t pn532_uid_length;');
   
-  // 添加密钥转换函数
-  const keyConvertFunc = `uint8_t* convertKey(const char* keyStr) {
-  static uint8_t key[6];
-  for (int i = 0; i < 6; i++) {
-    char hexByte[3] = {keyStr[i*2], keyStr[i*2+1], '\\0'};
-    key[i] = strtol(hexByte, NULL, 16);
-  }
-  return key;
-}`;
-  generator.addFunction('convertKey', keyConvertFunc);
-  
-  const code = varName + '.mifareclassic_AuthenticateBlock(pn532_uid, pn532_uid_length, ' + sector + ', ' + keyType + ', convertKey(' + key + '))';
+  generator.addLibrary('AilyPn532Classic', '#include <AilyPn532Classic.h>');
+  const code = 'aily_pn532::authenticateSector(' + varName + ', pn532_uid, pn532_uid_length, ' + sector + ', ' + keyType + ', ' + key + ')';
   return [code, Arduino.ORDER_ATOMIC];
 };
 
@@ -362,7 +352,7 @@ Arduino.forBlock['pn532_mifare_classic_write_block'] = function(block, generator
   const writeFunc = `bool writeMifareClassicBlock(Adafruit_PN532& nfc, uint8_t blockNum, String data) {
   uint8_t buffer[16];
   memset(buffer, 0, 16);
-  for (int i = 0; i < min(16, data.length()); i++) {
+  for (unsigned i = 0; i < sizeof(buffer) && i < data.length(); ++i) {
     buffer[i] = data[i];
   }
   return nfc.mifareclassic_WriteDataBlock(blockNum, buffer);

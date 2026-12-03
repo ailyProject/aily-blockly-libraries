@@ -21,7 +21,7 @@ PN532 NFC/RFID module library, supports SPI/I2C/UART interface, can read and wri
 | `pn532_read_passive_target` | Value | VAR(field_variable), CARDTYPE(dropdown), TIMEOUT(field_number) | `pn532_read_passive_target($nfc, PN532_MIFARE_ISO14443A, 1000)` | `nfc.readPassiveTargetID(PN532_MIFARE_ISO14443A, pn532_uid, &pn532_uid_length, 1000)` |
 | `pn532_get_uid_length` | Value | (none) | `pn532_get_uid_length()` | `pn532_uid_length` |
 | `pn532_get_uid_byte` | Value | INDEX(input_value) | `pn532_get_uid_byte(math_number(0))` | `pn532_uid[1]` |
-| `pn532_mifare_classic_authenticate` | Value | VAR(field_variable), SECTOR(field_number), KEYTYPE(dropdown), KEY(input_value) | `pn532_mifare_classic_authenticate($nfc, 1, MIFARE_CMD_AUTH_A, text("value"))` | `nfc.mifareclassic_AuthenticateBlock(pn532_uid, pn532_uid_length, 1, MIFARE_CMD_AUTH_A, convertKey("value"))` |
+| `pn532_mifare_classic_authenticate` | Value | VAR(field_variable), SECTOR(field_number), KEYTYPE(dropdown), KEY(input_value) | `pn532_mifare_classic_authenticate($nfc, 1, MIFARE_CMD_AUTH_A, text("value"))` | `aily_pn532::authenticateSector(nfc, pn532_uid, pn532_uid_length, 1, MIFARE_CMD_AUTH_A, "FFFFFFFFFFFF")` |
 | `pn532_mifare_classic_read_block` | Value | VAR(field_variable), BLOCK(field_number) | `pn532_mifare_classic_read_block($nfc, 4)` | `parseNDEFURI(nfc, 4)` |
 | `pn532_mifare_classic_write_block` | Value | VAR(field_variable), BLOCK(field_number), DATA(input_value) | `pn532_mifare_classic_write_block($nfc, 4, text("value"))` | `writeMifareClassicBlock(nfc, 4, "value")` |
 | `pn532_mifare_ultralight_read_page` | Value | VAR(field_variable), PAGE(field_number) | `pn532_mifare_ultralight_read_page($nfc, 4)` | `readMifareUltralightPage(nfc, 4)` |

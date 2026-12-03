@@ -24,3 +24,5 @@ PN532 NFC/RFID module library, supports SPI/I2C/UART interface, can read and wri
 
 1. Enable `@aily-project/lib-adafruit-PN532` in Aily Blockly.
 2. Add the library blocks, initialize hardware in `arduino_setup()`, then use read/write blocks in `arduino_loop()`.
+
+Classic authentication in 1.0.1 uses a sector number and twelve hexadecimal digits. Sector 1 begins at block 4. Existing projects that entered a block number as a workaround should use its sector number. Write success requires a successful controller response. Writes use up to 16 bytes from the current input and zero-pad short strings.
