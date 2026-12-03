@@ -42,42 +42,33 @@ Arduino.forBlock['rfid_setup'] = function(block, generator) {
   generator.addVariable('String ' + varName + '_currentTag', 'String ' + varName + '_currentTag = "";');
   generator.addVariable('String ' + varName + '_lastTag', 'String ' + varName + '_lastTag = "";');
 
-  // 6. 添加读取标签的函数
+  // Keep the partial frame between loop iterations. Consume at most one complete
+  // frame per call so back-to-back tags are delivered in arrival order.
+  generator.addVariable('bool ' + varName + '_received', 'bool ' + varName + '_received = false;');
   const readFunctionName = varName + '_readTag';
-  const readFunction = `void ${readFunctionName}(String &tagString) {
-  int bytesread = 0;
-  int val = 0;
-  char code[10];
-  String tagCode = "";
-  
-  if (${varName}.available() > 0) {
-    if ((val = ${varName}.read()) == 10) {
-      bytesread = 0;
-      while (bytesread < 10) {
-        if (${varName}.available() > 0) {
-          val = ${varName}.read();
-          if ((val == 10) || (val == 13)) {
-            break;
-          }
-          code[bytesread] = val;
-          bytesread++;
-        }
+  generator.addFunction(readFunctionName, `bool ${readFunctionName}(String &tagString) {
+  static char code[11];
+  static int8_t length = -1;
+  int remaining = ${varName}.available();
+  while (remaining-- > 0) {
+    int value = ${varName}.read();
+    if (value == '\\n') {
+      length = 0;
+    } else if (value == '\\r') {
+      bool complete = length == 10;
+      length = -1;
+      if (complete) {
+        code[10] = 0;
+        tagString = code;
+        return true;
       }
-      if (bytesread == 10) {
-        for (int x = 0; x < 10; x++) {
-          tagCode += code[x];
-        }
-        tagString = tagCode;
-        while (${varName}.available() > 0) {
-          ${varName}.read();
-        }
-      }
-      bytesread = 0;
-      tagCode = "";
+    } else if (length >= 0) {
+      if (value >= 0x20 && value <= 0x7e && length < 10) code[length++] = (char)value;
+      else length = -1;
     }
   }
-}`;
-  generator.addFunction(readFunctionName, readFunction);
+  return false;
+}`);
 
   // 7. 生成初始化代码
   let setupCode = '';
@@ -103,10 +94,8 @@ Arduino.forBlock['rfid_on_tag_read'] = function(block, generator) {
   generator.addVariable('String ' + tagVarName, 'String ' + tagVarName + ' = "";');
 
   // 在loop中添加读取和回调逻辑
-  const loopCode = `if (${varName}.available() > 0) {
-  ${varName}_readTag(${varName}_currentTag);
-}
-if (${varName}_currentTag != ${varName}_lastTag && ${varName}_currentTag != "") {
+  registerRfidPolling(generator, varName);
+  const loopCode = `if (${varName}_received && ${varName}_currentTag != ${varName}_lastTag) {
   ${varName}_lastTag = ${varName}_currentTag;
   ${tagVarName} = ${varName}_currentTag;
 ${handlerCode}
@@ -123,7 +112,7 @@ Arduino.forBlock['rfid_available'] = function(block, generator) {
   const varField = block.getField('VAR');
   const varName = varField ? varField.getText() : 'rfidReader';
 
-  const code = varName + '.available() > 0';
+  const code = '(' + varName + '_received || ' + varName + '.available() > 0)';
   return [code, generator.ORDER_RELATIONAL];
 };
 
@@ -132,7 +121,7 @@ Arduino.forBlock['rfid_read_tag'] = function(block, generator) {
   const varField = block.getField('VAR');
   const varName = varField ? varField.getText() : 'rfidReader';
 
-  // 调用读取函数
+  registerRfidPolling(generator, varName);
   const code = varName + '_currentTag';
   return [code, generator.ORDER_ATOMIC];
 };
@@ -146,3 +135,7 @@ Arduino.forBlock['rfid_enable'] = function(block, generator) {
   const code = 'digitalWrite(' + varName + '_enablePin, ' + state + ');\n';
   return code;
 };
+
+function registerRfidPolling(generator, name) {
+  generator.addLoopBegin(name + '_poll', name + '_received = ' + name + '_readTag(' + name + '_currentTag);');
+}
