@@ -95,18 +95,6 @@ const unsigned char su03t_send_foot[] = {0x55, 0xaa};
 #define SU03T_MSG_SPEAK_TEXT33       35
 #define SU03T_MSG_SPEAK_TEXT34       36
 
-// SU-03T串口消息参数类型
-typedef union {
-  double d_double;
-  int d_int;
-  unsigned char d_ucs[8];
-  char d_char;
-  unsigned char d_uchar;
-  unsigned long d_long;
-  short d_short;
-  float d_float;
-} su03t_uart_param_t;
-
 // SU-03T串口发送函数实现
 void su03t_uart_send_impl(unsigned char* buff, int len) {
   for(int i = 0; i < len; i++) {
@@ -114,39 +102,6 @@ void su03t_uart_send_impl(unsigned char* buff, int len) {
   }
 }
 
-// SU-03T十六位整数转32位整数
-void su03t_int16_to_int32(su03t_uart_param_t* param) {
-  if (sizeof(int) >= 4) return;
-  unsigned long value = param->d_long;
-  unsigned long sign = (value >> 15) & 1;
-  unsigned long v = value;
-  if (sign) v = 0xFFFF0000 | value;
-  su03t_uart_param_t p;
-  p.d_long = v;
-  param->d_ucs[0] = p.d_ucs[0];
-  param->d_ucs[1] = p.d_ucs[1];
-  param->d_ucs[2] = p.d_ucs[2];
-  param->d_ucs[3] = p.d_ucs[3];
-}
-
-// SU-03T浮点数转双精度
-void su03t_float_to_double(su03t_uart_param_t* param) {
-  if (sizeof(int) >= 4) return;
-  unsigned long value = param->d_long;
-  unsigned long sign = value >> 31;
-  unsigned long M = value & 0x007FFFFF;
-  unsigned long e = ((value >> 23) & 0xFF) - 127 + 1023;
-  su03t_uart_param_t p0, p1;
-  p1.d_long = ((sign & 1) << 31) | ((e & 0x7FF) << 20) | (M >> 3);
-  param->d_ucs[0] = p0.d_ucs[0];
-  param->d_ucs[1] = p0.d_ucs[1];
-  param->d_ucs[2] = p0.d_ucs[2];
-  param->d_ucs[3] = p0.d_ucs[3];
-  param->d_ucs[4] = p1.d_ucs[0];
-  param->d_ucs[5] = p1.d_ucs[1];
-  param->d_ucs[6] = p1.d_ucs[2];
-  param->d_ucs[7] = p1.d_ucs[3];
-}
 `);
 
   return '';
@@ -189,26 +144,11 @@ Arduino.forBlock['su03t_speak_integer'] = function(block, generator) {
   const value = generator.valueToCode(block, 'VALUE', generator.ORDER_ATOMIC) || '0';
   
   generator.addFunction('su03t_speak_integer', `
-void su03t_speak_integer(int integer) {
-  su03t_uart_param_t param;
-  int i = 0;
-  unsigned char buff[SU03T_UART_SEND_MAX] = {0};
-  
-  for (i = 0; i < SU03T_UART_MSG_HEAD_LEN; i++) {
-    buff[i + 0] = su03t_send_head[i];
-  }
-  buff[2] = SU03T_MSG_SPEAK_INTEGER;
-  param.d_int = integer;
-  su03t_int16_to_int32(&param);
-  buff[3] = param.d_ucs[0];
-  buff[4] = param.d_ucs[1];
-  buff[5] = 0;
-  buff[6] = 0;
-  
-  for (i = 0; i < SU03T_UART_MSG_FOOT_LEN; i++) {
-    buff[i + 7] = su03t_send_foot[i];
-  }
-  su03t_uart_send_impl(buff, 9);
+void su03t_speak_integer(int32_t value) {
+  const uint32_t bits = static_cast<uint32_t>(value);
+  uint8_t frame[] = {0xaa, 0x55, SU03T_MSG_SPEAK_INTEGER, 0, 0, 0, 0, 0x55, 0xaa};
+  for (unsigned i = 0; i < 4; ++i) frame[3 + i] = static_cast<uint8_t>(bits >> (8 * i));
+  su03t_uart_send_impl(frame, sizeof(frame));
 }
 `);
   
@@ -220,30 +160,42 @@ Arduino.forBlock['su03t_speak_decimal'] = function(block, generator) {
   const value = generator.valueToCode(block, 'VALUE', generator.ORDER_ATOMIC) || '0';
   
   generator.addFunction('su03t_speak_decimal', `
-void su03t_speak_decimal(float decimal) {
-  su03t_uart_param_t param;
-  int i = 0;
-  unsigned char buff[SU03T_UART_SEND_MAX] = {0};
-  
-  for (i = 0; i < SU03T_UART_MSG_HEAD_LEN; i++) {
-    buff[i + 0] = su03t_send_head[i];
+// The module always expects IEEE binary64, including on AVR where double is binary32.
+static uint64_t su03t_decimal_bits(double value) {
+#if __DBL_MANT_DIG__ == 53
+  static_assert(sizeof(double) == 8, "SU-03T requires an IEEE floating-point type");
+  uint64_t bits;
+  memcpy(&bits, &value, sizeof(bits));
+  return bits;
+#elif __DBL_MANT_DIG__ == 24
+  static_assert(sizeof(double) == 4, "SU-03T requires an IEEE floating-point type");
+  uint32_t bits;
+  memcpy(&bits, &value, sizeof(bits));
+  const uint64_t sign = static_cast<uint64_t>(bits >> 31) << 63;
+  const uint32_t exponent = (bits >> 23) & 0xff;
+  uint32_t fraction = bits & 0x7fffff;
+  if (exponent == 0xff) return sign | (UINT64_C(0x7ff) << 52) | (static_cast<uint64_t>(fraction) << 29);
+  if (exponent == 0 && fraction == 0) return sign;
+  int exponent64 = static_cast<int>(exponent) + (1023 - 127);
+  if (exponent == 0) {
+    exponent64 = 1023 - 126;
+    while ((fraction & 0x800000UL) == 0) {
+      fraction <<= 1;
+      --exponent64;
+    }
+    fraction &= 0x7fffff;
   }
-  buff[2] = SU03T_MSG_SPEAK_DECIMAL;
-  param.d_double = decimal;
-  su03t_float_to_double(&param);
-  buff[3] = param.d_ucs[0];
-  buff[4] = param.d_ucs[1];
-  buff[5] = param.d_ucs[2];
-  buff[6] = param.d_ucs[3];
-  buff[7] = param.d_ucs[4];
-  buff[8] = param.d_ucs[5];
-  buff[9] = param.d_ucs[6];
-  buff[10] = param.d_ucs[7];
-  
-  for (i = 0; i < SU03T_UART_MSG_FOOT_LEN; i++) {
-    buff[i + 11] = su03t_send_foot[i];
-  }
-  su03t_uart_send_impl(buff, 13);
+  return sign | (static_cast<uint64_t>(exponent64) << 52) | (static_cast<uint64_t>(fraction) << 29);
+#else
+#error Unsupported floating-point format for SU-03T
+#endif
+}
+
+void su03t_speak_decimal(double value) {
+  const uint64_t bits = su03t_decimal_bits(value);
+  uint8_t frame[] = {0xaa, 0x55, SU03T_MSG_SPEAK_DECIMAL, 0, 0, 0, 0, 0, 0, 0, 0, 0x55, 0xaa};
+  for (unsigned i = 0; i < 8; ++i) frame[3 + i] = static_cast<uint8_t>(bits >> (8 * i));
+  su03t_uart_send_impl(frame, sizeof(frame));
 }
 `);
   
@@ -256,7 +208,6 @@ Arduino.forBlock['su03t_speak_text'] = function(block, generator) {
   
   generator.addFunction('su03t_speak_text_' + textId, `
 void su03t_speak_text_${textId}() {
-  su03t_uart_param_t param;
   int i = 0;
   unsigned char buff[SU03T_UART_SEND_MAX] = {0};
   
