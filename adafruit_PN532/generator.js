@@ -438,24 +438,8 @@ Arduino.forBlock['pn532_ntag2xx_write_ndef_uri'] = function(block, generator) {
   const prefix = block.getFieldValue('PREFIX');
   const url = generator.valueToCode(block, 'URL', generator.ORDER_ATOMIC) || '""';
 
-  // 添加库引用
   generator.addLibrary('PN532', '#include <Adafruit_PN532.h>');
-  
-  // 添加字符串转换函数
-  const convertFunc = `char* stringToCharArray(String str) {
-  static char buffer[256];
-  str.toCharArray(buffer, 256);
-  return buffer;
-}`;
-  generator.addFunction('stringToCharArray', convertFunc);
-  
-  // 添加长度计算函数
-  const lengthFunc = `int getStringLength(String str) {
-  return str.length();
-}`;
-  generator.addFunction('getStringLength', lengthFunc);
-  
-  const code = varName + '.ntag2xx_WriteNDEFURI(' + prefix + ', stringToCharArray(' + url + '), getStringLength(' + url + '))';
+  const code = varName + '.ntag2xx_WriteNDEFURI(' + prefix + ', String(' + url + ').c_str())';
   return [code, Arduino.ORDER_ATOMIC];
 };
 

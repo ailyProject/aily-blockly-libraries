@@ -29,7 +29,7 @@ PN532 NFC/RFID module library, supports SPI/I2C/UART interface, can read and wri
 | `pn532_ntag2xx_read_page` | Value | VAR(field_variable), PAGE(field_number) | `pn532_ntag2xx_read_page($nfc, 4)` | `readNTAG2xxPage(nfc, 4)` |
 | `pn532_ntag2xx_write_page` | Value | VAR(field_variable), PAGE(field_number), DATA(input_value) | `pn532_ntag2xx_write_page($nfc, 4, text("value"))` | `writeNTAG2xxPage(nfc, 4, "value")` |
 | `pn532_mifare_classic_write_ndef_uri` | Value | VAR(field_variable), SECTOR(field_number), PREFIX(dropdown), URL(input_value) | `pn532_mifare_classic_write_ndef_uri($nfc, 1, NDEF_URIPREFIX_NONE, text("value"))` | `aily_pn532::writeClassicUri(nfc, pn532_uid, pn532_uid_length, 1, NDEF_URIPREFIX_NONE, "value")` |
-| `pn532_ntag2xx_write_ndef_uri` | Value | VAR(field_variable), PREFIX(dropdown), URL(input_value) | `pn532_ntag2xx_write_ndef_uri($nfc, NDEF_URIPREFIX_NONE, text("value"))` | `nfc.ntag2xx_WriteNDEFURI(NDEF_URIPREFIX_NONE, stringToCharArray("value"), getStringLength("value"))` |
+| `pn532_ntag2xx_write_ndef_uri` | Value | VAR(field_variable), PREFIX(dropdown), URL(input_value) | `pn532_ntag2xx_write_ndef_uri($nfc, NDEF_URIPREFIX_NONE, text("value"))` | `nfc.ntag2xx_WriteNDEFURI(NDEF_URIPREFIX_NONE, String("value").c_str())` |
 | `pn532_mifare_classic_format_ndef` | Value | VAR(field_variable) | `pn532_mifare_classic_format_ndef($nfc)` | `nfc.mifareclassic_FormatNDEF()` |
 
 ## Parameter Options
