@@ -5,7 +5,7 @@ Read PS2 (DualShock 2) gamepad buttons and sticks, check the connection, and con
 ## Library Info
 
 - **Name**: @aily-project/lib-ps2xmbit
-- **Version**: 1.3.23
+- **Version**: 1.3.24
 
 ## Block Definitions
 
@@ -64,3 +64,5 @@ arduino_loop()
 - **Connection and arming:** `ps2x_connected` is true only when the link is valid and controls are armed. The driver validates and filters incoming data, suppresses controls when the link is invalid, and retries configuration after disconnection. Arming requires at least four good polls, more than 1.2 seconds without rejected data, and 250 ms with every button released and every stick centered within 24 raw counts of 128. A disconnected pad returns zero stick values and no pressed buttons.
 - **Vibration:** The driver checks the previous-map response to a repeated 0x4D command and sends motor values in the confirmed order. An unconfirmed mapping keeps both motor bytes zero while input polling continues. A lost frame invalidates the slots; a newly connected receiver renegotiates even if it already answers digital polls. Numeric GPIO values and board pin identifiers such as D3 are supported.
 - **Diagnostics:** Serial messages report wiring, connection/control state, rejected frames, and rumble configuration. Diagnostic bytes help distinguish a wiring problem from a receiver that responds but does not accept configuration. The ABS example starts Serial at 115200 baud.
+
+Arduino UNO uses hardware SPI mode 2 and native LSB-first on D11 (CMD), D12 (DAT) and D13 (CLK). For a 3.3 V receiver, level-shift the 5 V CMD, CLK and ATT outputs. The ESP32 GPIO path and micro:bit fixed-pad settings are retained.
