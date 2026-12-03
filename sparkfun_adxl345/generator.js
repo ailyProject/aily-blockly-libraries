@@ -111,6 +111,18 @@ Arduino.forBlock['adxl345_configure_double_tap'] = function(block, generator) {
     + sensor + '.setSuppressBit(' + suppress + ');\n' + sensor + '.doubleTapINT(true);\n';
 };
 
+Arduino.forBlock['adxl345_configure_inactivity'] = function(block, generator) {
+  var sensor = adxl345GetVar(block);
+  var mode = block.getFieldValue('MODE');
+  var disable = sensor + '.InactivityINT(false);\n';
+  if (mode === 'OFF') return disable;
+  var axes = ['X', 'Y', 'Z'].map(function(axis) { return block.getFieldValue(axis) === 'TRUE'; });
+  return disable + sensor + '.setInactivityThreshold(' + adxl345Value(block, generator, 'THRESHOLD', '12') + ');\n'
+    + sensor + '.setTimeInactivity(' + adxl345Value(block, generator, 'SECONDS', '2') + ');\n'
+    + sensor + '.setInactivityAc(' + (mode === 'AC') + ');\n'
+    + sensor + '.setInactivityXYZ(' + axes.join(', ') + ');\n' + sensor + '.InactivityINT(true);\n';
+};
+
 Arduino.forBlock['adxl345_route_interrupt'] = function(block, generator) {
   adxl345EnsureLibrary(generator);
   generator.addFunction('adxl345_route_interrupt_helper', [

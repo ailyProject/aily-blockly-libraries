@@ -228,6 +228,68 @@
     "tooltip": "间隔和窗口均须大于零。第二个脉冲必须在窗口内开始。"
   },
   {
+    "type": "adxl345_configure_inactivity",
+    "message0": "ADXL345 %1 静止检测 %2 X %3 Y %4 Z %5 阈值 %6 × 62.5 mg 持续时间 %7 s",
+    "args0": [
+      {
+        "type": "field_variable",
+        "name": "VAR",
+        "variable": "adxl345",
+        "variableTypes": [
+          "ADXL345"
+        ],
+        "defaultType": "ADXL345"
+      },
+      {
+        "type": "field_dropdown",
+        "name": "MODE",
+        "options": [
+          [
+            "DC",
+            "DC"
+          ],
+          [
+            "AC",
+            "AC"
+          ],
+          [
+            "关闭",
+            "OFF"
+          ]
+        ]
+      },
+      {
+        "type": "field_checkbox",
+        "name": "X",
+        "checked": true
+      },
+      {
+        "type": "field_checkbox",
+        "name": "Y",
+        "checked": true
+      },
+      {
+        "type": "field_checkbox",
+        "name": "Z",
+        "checked": true
+      },
+      {
+        "type": "input_value",
+        "name": "THRESHOLD",
+        "check": "Number"
+      },
+      {
+        "type": "input_value",
+        "name": "SECONDS",
+        "check": "Number"
+      }
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 200,
+    "tooltip": "所有选中的轴须持续低于阈值。AC 模式在运动越过阈值后更新参考值。"
+  },
+  {
     "type": "adxl345_get_interrupt_source",
     "message0": "ADXL345 %1 中断源",
     "args0": [
