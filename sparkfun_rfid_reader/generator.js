@@ -30,7 +30,27 @@ Arduino.forBlock['rfid_reader_init'] = function(block, generator) {
   var varName = block.getFieldValue('VAR') || 'rfid';
   var port = block.getFieldValue('PORT') || 'Serial1';
   generator.addVariable(varName, 'RFID ' + varName + ';');
-  return port + '.begin(115200);\n' + varName + '.begin(' + port + ');\n';
+  var index = /^Serial([123])$/.exec(port);
+  if (!index) return port + '.begin(115200);\n' + varName + '.begin(' + port + ');\n';
+  var number = index[1];
+  var boundPort = 'ailySparkFunRfidSerial' + number;
+  var fallback = 'defined(ARDUINO_ARCH_STM32) && defined(USART' + number + ') && !defined(HAVE_HWSERIAL' + number + ')';
+  generator.addObject(boundPort,
+    '#if ' + fallback + '\nstatic Uart ' + boundPort + '(USART' + number + ');\n' +
+    '#else\nstatic auto &' + boundPort + ' = ' + port + ';\n#endif');
+  var rx = generator.valueToCode(block, 'RX', generator.ORDER_NONE);
+  var tx = generator.valueToCode(block, 'TX', generator.ORDER_NONE);
+  var beginPort = boundPort + '.begin(115200);\n';
+  if (rx || tx) {
+    var configure = ['#if defined(ARDUINO_ARCH_ESP32)',
+      boundPort + '.begin(115200, SERIAL_8N1, ' + (rx || '-1') + ', ' + (tx || '-1') + ');',
+      '#else', '#if defined(ARDUINO_ARCH_STM32)'];
+    if (rx) configure.push(boundPort + '.setRx(' + rx + ');');
+    if (tx) configure.push(boundPort + '.setTx(' + tx + ');');
+    configure.push('#endif', beginPort.trimEnd(), '#endif');
+    beginPort = configure.join('\n') + '\n';
+  }
+  return beginPort + varName + '.begin(' + boundPort + ');\n';
 };
 
 Arduino.forBlock['rfid_reader_start'] = function(block, generator) {
@@ -45,5 +65,19 @@ Arduino.forBlock['rfid_reader_stop'] = function(block, generator) {
 
 Arduino.forBlock['rfid_reader_check_tag'] = function(block, generator) {
   rfidReaderEnsureLib(generator);
-  return [rfidReaderGetVar(block) + '.check()', generator.ORDER_FUNCTION_CALL];
+  generator.addFunction('ailySparkFunRfidTagAvailable', `bool ailySparkFunRfidTagAvailable(RFID &reader) {
+  if (!reader.check()) return false;
+  // A successful inventory record contains metadata, an optional data field, then PC, EPC and CRC.
+  const uint8_t *msg = reader.msg;
+  const unsigned end = 5u + msg[1];
+  if (msg[2] != TMR_SR_OPCODE_READ_TAG_ID_MULTIPLE || msg[3] || msg[4] || end < 29 || end + 2 > sizeof(reader.msg)) return false;
+  if (reader.parseResponse() != RESPONSE_IS_TAGFOUND) return false;
+  const unsigned dataBits = (unsigned(msg[24]) << 8) | msg[25];
+  if (dataBits > (end - 29u) * 8u) return false;
+  const unsigned lengthAt = 27u + (dataBits + 7u) / 8u;
+  if (lengthAt + 2 > end) return false;
+  const unsigned epcBits = (unsigned(msg[lengthAt]) << 8) | msg[lengthAt + 1];
+  return epcBits > 32 && epcBits <= (end - lengthAt - 2u) * 8u;
+}`);
+  return ['ailySparkFunRfidTagAvailable(' + rfidReaderGetVar(block) + ')', generator.ORDER_FUNCTION_CALL];
 };
