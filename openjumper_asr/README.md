@@ -27,4 +27,4 @@ Adapted to the OpenJumper offline speech recognition module, it uses the serial 
 
 ### 0.0.2 · AVR 调试构建
 
-UNO 软件串口按 115200 波特工作。接收采样循环沿用 AVR 驱动校准所用的大小优化，避免调试工程将命令误读为其他值。积木接口和命令编号与 0.0.1 相同。
+UNO 软件串口按 115200 波特工作。接收采样循环沿用 AVR 驱动校准所用的大小优化，避免调试工程将命令误读为其他值。ESP32 等待串口数据期间每次让出一个系统 tick，GPIO 中断仍持续接收。积木接口和命令编号与 0.0.1 相同。
