@@ -6,11 +6,12 @@
 // for the Chuanglebo MakeBit PS2 socket: ATT=12, CMD=15, DAT=14, CLK=13.
 // Read field_variable only with generator.getValue(block, 'VAR', 'field_variable').
 
-// Dropdown values come from board digital-pin data and are numeric strings
-// (e.g. "12"); fall back to the MakeBit reference wiring when unset.
+// Board dropdowns may store either a GPIO number or an Arduino pin identifier (e.g. D3).
 function ps2xPinNumber(token, fallback) {
-  const n = parseInt(token, 10)
-  return Number.isFinite(n) ? String(n) : fallback
+  const pin = String(token == null ? '' : token).trim()
+  if (/^[0-9]+$/.test(pin)) return String(Number(pin))
+  if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(pin)) return pin
+  return fallback
 }
 
 var PS2X_BUTTON_CPP = {

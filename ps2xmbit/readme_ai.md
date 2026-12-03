@@ -5,7 +5,7 @@ Read PS2 (DualShock 2) gamepad buttons and sticks, check the connection, and con
 ## Library Info
 
 - **Name**: @aily-project/lib-ps2xmbit
-- **Version**: 1.3.21
+- **Version**: 1.3.22
 
 ## Block Definitions
 
@@ -62,5 +62,5 @@ arduino_loop()
 - **Other cores:** The driver uses hardware SPI at 100 kHz, SPI_MODE3, with bit-order reversal around MSBFIRST transfers. CMD, DAT, and CLK must use the board's MOSI, MISO, and SCK pins on cores with fixed SPI pads; selecting different dropdown values does not remap those pads. For micro:bit V2 / MakeBit, use ATT=P12, CMD=P15, DAT=P14, CLK=P13, represented as `12, 15, 14, 13` in ABS. Use 3.3 V logic and a shared ground.
 - **Buttons and sticks:** `button_pressed` stays true while held; `button_newpress` and `button_released` report edges in the current loop. Stick values range from `-100` to `100`, with `0` at the center. Digital-only pads provide buttons but no analog stick movement.
 - **Connection and arming:** `ps2x_connected` is true only when the link is valid and controls are armed. The driver validates and filters incoming data, suppresses controls when the link is invalid, and retries configuration after disconnection. Arming requires at least four good polls, more than 1.2 seconds without rejected data, and 250 ms with every button released and every stick centered within 24 raw counts of 128. A disconnected pad returns zero stick values and no pressed buttons.
-- **Vibration:** The block stores motor settings for the next automatic poll. A compatible gamepad and receiver must accept the rumble configuration for vibration to work. Use false and zero to request stopping both motors. The driver sends the standard rumble mapping followed by a mirrored mapping, but poll data remains in standard order. If a receiver accepts the mirrored mapping, motor controls may be swapped and enabling the small motor may run the large motor at full strength; this version does not adapt poll byte order to the accepted mapping.
+- **Vibration:** The driver checks the previous-map response to a repeated 0x4D command and sends motor values in the confirmed order. An unconfirmed mapping keeps both motor bytes zero while input polling continues. Numeric GPIO values and board pin identifiers such as D3 are supported.
 - **Diagnostics:** Serial messages report wiring, connection/control state, rejected frames, and rumble configuration. Diagnostic bytes help distinguish a wiring problem from a receiver that responds but does not accept configuration. The ABS example starts Serial at 115200 baud.
