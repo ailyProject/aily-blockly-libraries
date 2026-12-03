@@ -7,9 +7,9 @@ DFRobot_ASR_M speech recognition module control library, suitable for Arduino, E
 | Field | Value |
 |-------|-------|
 | Package | @aily-project/lib-dfrobot-asr-m |
-| Version | 0.0.1 |
+| Version | 0.0.2 |
 | Author | Vonweller |
-| Source | https://github.com/DFRobot/DFRobot_ASR_M |
+| Source | https://github.com/DFRobot/DFRobot_ASR |
 | License | Original license |
 
 ## Supported Boards
@@ -24,3 +24,5 @@ DFRobot_ASR_M speech recognition module control library, suitable for Arduino, E
 
 1. Enable `@aily-project/lib-dfrobot-asr-m` in Aily Blockly.
 2. Add the library blocks, initialize hardware in `arduino_setup()`, then use read/write blocks in `arduino_loop()`.
+
+The DFR0715 uses address 0x4F by default. The library accepts up to 72 bytes of pinyin per entry and uploads at most 28 data bytes per I²C transfer. Check the return value of `begin()` and `addCommand()` before starting recognition. Address changes take effect after the module is power-cycled.
