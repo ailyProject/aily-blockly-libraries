@@ -47,12 +47,8 @@ Arduino.forBlock['tca8418_begin'] = function(block, generator) {
   generator.addLibrary('Adafruit_TCA8418', '#include <Adafruit_TCA8418.h>');
   generator.addLibrary('Wire', '#include <Wire.h>');
   
-  // 将十进制地址转换为十六进制字符串
-  const addressNum = parseInt(address);
-  const addressHex = isNaN(addressNum) ? address : '0x' + addressNum.toString(16);
-  
   // 生成初始化代码
-  const code = 'if (!' + varName + '.begin(' + addressHex + ', &Wire)) {\n' +
+  const code = 'if (!' + varName + '.begin(' + address + ', &Wire)) {\n' +
     '  Serial.println("' + varName + ' not found, check wiring & pullups!");\n' +
     '  while (1);\n' +
     '}\n';
@@ -202,27 +198,27 @@ Arduino.forBlock['tca8418_current_event'] = function(block, generator) {
   return [eventVarName, Arduino.ORDER_ATOMIC];
 };
 
-// TCA8418 获取事件行号
+// Matrix event IDs are 1–80. A GPIO event or an empty FIFO has no row or column.
+function tca8418Coordinate(block, generator, coordinate) {
+  const event = generator.valueToCode(block, 'EVENT', generator.ORDER_NONE) || '0';
+  const name = coordinate === 'row' ? 'tca8418EventRow' : 'tca8418EventColumn';
+  const operator = coordinate === 'row' ? '/' : '%';
+  generator.addFunction(name, 'static int ' + name + '(uint8_t event) {\n' +
+    '  const int key = event & 0x7f;\n' +
+    '  return key >= 1 && key <= 80 ? (key - 1) ' + operator + ' 10 : -1;\n' +
+    '}', true);
+  return [name + '((' + event + '))', generator.ORDER_FUNCTION_CALL];
+}
+
 Arduino.forBlock['tca8418_get_event_row'] = function(block, generator) {
-  // 优先获取连接的输入，如果没有或者是当前事件块，则使用保存的变量
-  let event = generator.valueToCode(block, 'EVENT', generator.ORDER_ATOMIC);
-  
-  const code = '(((' + event + ' & 0x7F) - 1) / 10)';
-  return [code, generator.ORDER_FUNCTION_CALL];
+  return tca8418Coordinate(block, generator, 'row');
 };
 
-// TCA8418 获取事件列号
 Arduino.forBlock['tca8418_get_event_col'] = function(block, generator) {
-  let event = generator.valueToCode(block, 'EVENT', generator.ORDER_ATOMIC);
-  
-  const code = '(((' + event + ' & 0x7F) - 1) % 10)';
-  return [code, generator.ORDER_FUNCTION_CALL];
+  return tca8418Coordinate(block, generator, 'column');
 };
 
-// TCA8418 获取事件按下状态
 Arduino.forBlock['tca8418_get_event_pressed'] = function(block, generator) {
-  let event = generator.valueToCode(block, 'EVENT', generator.ORDER_ATOMIC);
-  
-  const code = '(!(' + event + ' & 0x80))';
-  return [code, generator.ORDER_FUNCTION_CALL];
+  const event = generator.valueToCode(block, 'EVENT', generator.ORDER_NONE) || '0';
+  return ['(((' + event + ') & 0x80) != 0)', generator.ORDER_ATOMIC];
 };
