@@ -56,3 +56,5 @@ arduino_loop()
 
 - `adxl345_route_interrupt` takes VAR, SOURCE and PIN (INT1/INT2). It preserves the enable bit for the selected source. Service any pending event before changing its route.
 - `adxl345_set_interrupt_polarity` takes VAR and LEVEL (HIGH/LOW). Both pins use this polarity. Configure the MCU edge detector accordingly.
+
+Use adxl345_set_tap_threshold with adxl345_configure_single_tap (VAR, ENABLE, X, Y, Z, DURATION). The duration input is in units of 625 µs. Read the interrupt source once and check ADXL345_SINGLE_TAP after the pulse falls.

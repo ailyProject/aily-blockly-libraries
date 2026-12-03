@@ -88,6 +88,16 @@ Arduino.forBlock['adxl345_set_tap_threshold'] = function(block, generator) {
   return adxl345GetVar(block) + '.setTapThreshold(' + adxl345Value(block, generator, 'THRESHOLD', '50') + ');\n';
 };
 
+Arduino.forBlock['adxl345_configure_single_tap'] = function(block, generator) {
+  var sensor = adxl345GetVar(block);
+  var disable = sensor + '.singleTapINT(false);\n';
+  if (block.getFieldValue('ENABLE') !== 'TRUE') return disable;
+  var axes = ['X', 'Y', 'Z'].map(function(axis) { return block.getFieldValue(axis) === 'TRUE'; });
+  var duration = adxl345Value(block, generator, 'DURATION', '32');
+  return disable + sensor + '.setTapDetectionOnXYZ(' + axes.join(', ') + ');\n'
+    + sensor + '.setTapDuration(' + duration + ');\n' + sensor + '.singleTapINT(true);\n';
+};
+
 Arduino.forBlock['adxl345_route_interrupt'] = function(block, generator) {
   adxl345EnsureLibrary(generator);
   generator.addFunction('adxl345_route_interrupt_helper', [

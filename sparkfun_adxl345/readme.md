@@ -39,3 +39,5 @@ After initialization, set the activity threshold in units of 62.5 mg and select 
 ## 中断输出
 
 选择中断源和 INT1 或 INT2 即可设置路由。路由积木会保留该中断源的启用状态。更改正在使用的路由时，先完成当前事件的处理。有效电平积木同时控制两根引脚，适用于 I²C 和四线 SPI。
+
+设置敲击阈值后，使用单击配置积木选择参与的轴和最大脉宽。时长每档 625 µs，阈值每档 62.5 mg。脉冲回落后读取并保存中断源，再检查 SINGLE_TAP。
