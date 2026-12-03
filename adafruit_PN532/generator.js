@@ -275,66 +275,8 @@ Arduino.forBlock['pn532_mifare_classic_read_block'] = function(block, generator)
   const varName = varField ? varField.getText() : 'nfc';
   const blockNum = block.getFieldValue('BLOCK');
 
-  // 添加库引用
-  generator.addLibrary('PN532', '#include <Adafruit_PN532.h>');
-  
-  // 添加数据缓冲区
-  generator.addVariable('pn532_data_buffer', 'uint8_t pn532_data_buffer[16];');
-  
-  // 添加NDEF解析函数
-  const parseNdefFunc = `String parseNDEFURI(Adafruit_PN532& nfc, uint8_t blockNum) {
-  uint8_t data[16];
-  if (!nfc.mifareclassic_ReadDataBlock(blockNum, data)) return "读取失败";
-  
-  // 检查是否是NDEF格式
-  if (data[0] == 0x03 && data[5] == 'U') {
-    // 获取URI前缀
-    uint8_t prefixCode = data[6];
-    String prefix = "";
-    switch(prefixCode) {
-      case 0x00: prefix = ""; break;
-      case 0x01: prefix = "http://www."; break;
-      case 0x02: prefix = "https://www."; break;
-      case 0x03: prefix = "http://"; break;
-      case 0x04: prefix = "https://"; break;
-      case 0x05: prefix = "tel:"; break;
-      case 0x06: prefix = "mailto:"; break;
-      default: prefix = ""; break;
-    }
-    
-    // 读取URL
-    String url = prefix;
-    for (int i = 7; i < 16; i++) {
-      if (data[i] >= 32 && data[i] <= 126) {
-        url += (char)data[i];
-      } else if (data[i] == 0xFE || data[i] == 0x00) break;
-    }
-    
-    // 继续读取下一块
-    if (nfc.mifareclassic_ReadDataBlock(blockNum + 1, data)) {
-      for (int i = 0; i < 16; i++) {
-        if (data[i] >= 32 && data[i] <= 126) {
-          url += (char)data[i];
-        } else if (data[i] == 0xFE || data[i] == 0x00) break;
-      }
-    }
-    return url;
-  }
-  
-  // 非NDEF格式，返回原始数据
-  String result = "";
-  for (int i = 0; i < 16; i++) {
-    if (data[i] >= 32 && data[i] <= 126) {
-      result += (char)data[i];
-    } else {
-      result += ".";
-    }
-  }
-  return result;
-}`;
-  generator.addFunction('parseNDEFURI', parseNdefFunc);
-  
-  const code = 'parseNDEFURI(' + varName + ', ' + blockNum + ')';
+  generator.addLibrary('AilyPn532Classic', '#include <AilyPn532Classic.h>');
+  const code = 'aily_pn532::readClassicBlock(' + varName + ', ' + blockNum + ')';
   return [code, Arduino.ORDER_ATOMIC];
 };
 
@@ -475,60 +417,17 @@ Arduino.forBlock['pn532_ntag2xx_write_page'] = function(block, generator) {
   return [code, Arduino.ORDER_ATOMIC];
 };
 
-// Mifare Classic写入NDEF URI（使用手动写入方式，100%可靠）
+// Mifare Classic写入NDEF URI
 Arduino.forBlock['pn532_mifare_classic_write_ndef_uri'] = function(block, generator) {
   const varField = block.getField('VAR');
   const varName = varField ? varField.getText() : 'nfc';
   const sector = block.getFieldValue('SECTOR');
   const prefix = block.getFieldValue('PREFIX');
-  const url = Arduino.valueToCode(block, 'URL', Arduino.ORDER_ATOMIC) || '""';
-
-  // 添加库引用
-  generator.addLibrary('PN532', '#include <Adafruit_PN532.h>');
-  
-  // 添加UID全局变量
+  const url = generator.valueToCode(block, 'URL', generator.ORDER_ATOMIC) || '""';
+  generator.addLibrary('AilyPn532Classic', '#include <AilyPn532Classic.h>');
   generator.addVariable('pn532_uid', 'uint8_t pn532_uid[7];');
   generator.addVariable('pn532_uid_length', 'uint8_t pn532_uid_length;');
-  
-  // 添加手动写入NDEF的函数
-  const writeNdefFunc = `bool writeNDEFURI_Manual(Adafruit_PN532& nfc, uint8_t sector, uint8_t prefix, const char* url) {
-  uint8_t blockNum = sector * 4;  // 扇区转块号
-  uint8_t key[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
-  
-  // 认证
-  if (!nfc.mifareclassic_AuthenticateBlock(pn532_uid, pn532_uid_length, blockNum, MIFARE_CMD_AUTH_A, key)) {
-    return false;
-  }
-  
-  // 构造NDEF消息
-  uint8_t urlLen = strlen(url);
-  uint8_t totalLen = 7 + urlLen;  // 头7字节 + URL长度
-  
-  uint8_t block1[16] = {0x03, totalLen, 0xD1, 0x01, urlLen + 1, 'U', prefix};
-  uint8_t block2[16] = {0xFE};
-  
-  // 复制URL到block1和block2
-  for (int i = 0; i < urlLen && i < 9; i++) {
-    block1[7 + i] = url[i];
-  }
-  for (int i = 9; i < urlLen; i++) {
-    block2[i - 9] = url[i];
-  }
-  
-  // 写入数据块
-  if (!nfc.mifareclassic_WriteDataBlock(blockNum, block1)) return false;
-  if (urlLen > 9) {
-    if (!nfc.mifareclassic_WriteDataBlock(blockNum + 1, block2)) return false;
-  } else {
-    block2[0] = 0xFE;
-    if (!nfc.mifareclassic_WriteDataBlock(blockNum + 1, block2)) return false;
-  }
-  
-  return true;
-}`;
-  generator.addFunction('writeNDEFURI_Manual', writeNdefFunc);
-  
-  const code = 'writeNDEFURI_Manual(' + varName + ', ' + sector + ', ' + prefix + ', ' + url + ')';
+  const code = 'aily_pn532::writeClassicUri(' + varName + ', pn532_uid, pn532_uid_length, ' + sector + ', ' + prefix + ', ' + url + ')';
   return [code, Arduino.ORDER_ATOMIC];
 };
 
