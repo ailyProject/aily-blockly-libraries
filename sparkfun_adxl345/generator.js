@@ -88,6 +88,28 @@ Arduino.forBlock['adxl345_set_tap_threshold'] = function(block, generator) {
   return adxl345GetVar(block) + '.setTapThreshold(' + adxl345Value(block, generator, 'THRESHOLD', '50') + ');\n';
 };
 
+Arduino.forBlock['adxl345_route_interrupt'] = function(block, generator) {
+  adxl345EnsureLibrary(generator);
+  generator.addFunction('adxl345_route_interrupt_helper', [
+    'void adxl345RouteInterrupt(ADXL345 &device, byte source, bool int2) {',
+    '  if (device.getInterruptMapping(source) == int2) return;',
+    '  const bool enabled = device.isInterruptEnabled(source);',
+    '  if (enabled) device.setInterrupt(source, false);',
+    '  device.setInterruptMapping(source, int2);',
+    '  if (enabled) device.setInterrupt(source, true);',
+    '}',
+  ].join('\n') + '\n');
+  var source = block.getFieldValue('SOURCE') || 'ADXL345_ACTIVITY';
+  var pin = block.getFieldValue('PIN') === 'INT2' ? 'ADXL345_INT2_PIN' : 'ADXL345_INT1_PIN';
+  return 'adxl345RouteInterrupt(' + adxl345GetVar(block) + ', ' + source + ', ' + pin + ');\n';
+};
+
+Arduino.forBlock['adxl345_set_interrupt_polarity'] = function(block, generator) {
+  adxl345EnsureLibrary(generator);
+  var inverted = block.getFieldValue('LEVEL') === 'LOW';
+  return adxl345GetVar(block) + '.setInterruptLevelBit(' + inverted + ');\n';
+};
+
 Arduino.forBlock['adxl345_get_interrupt_source'] = function(block, generator) {
   return [adxl345GetVar(block) + '.getInterruptSource()', generator.ORDER_FUNCTION_CALL];
 };

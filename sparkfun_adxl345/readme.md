@@ -35,3 +35,7 @@ The SPI constructor takes a chip-select pin. The driver selects 4 MHz, MSB first
 ## Activity detection
 
 After initialization, set the activity threshold in units of 62.5 mg and select the axes in the activity configuration block. DC measures acceleration including gravity. AC measures change from the starting acceleration. Read the interrupt source once and pass the saved byte to the triggered block. Reading the source clears the pending activity event.
+
+## 中断输出
+
+选择中断源和 INT1 或 INT2 即可设置路由。路由积木会保留该中断源的启用状态。更改正在使用的路由时，先完成当前事件的处理。有效电平积木同时控制两根引脚，适用于 I²C 和四线 SPI。

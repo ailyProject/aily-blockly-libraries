@@ -51,3 +51,8 @@ arduino_loop()
 1. **Variable**: `adxl345_init("varName", ...)` creates variable `$varName`; pass `$varName` directly to `field_variable` slots; use `variables_get($varName)` only for `input_value` slots.
 2. **Parameter order**: ABS parameters follow `block.json` args order.
 3. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(TRUE/FALSE)`, variables, or nested value blocks.
+
+## Interrupt output blocks
+
+- `adxl345_route_interrupt` takes VAR, SOURCE and PIN (INT1/INT2). It preserves the enable bit for the selected source. Service any pending event before changing its route.
+- `adxl345_set_interrupt_polarity` takes VAR and LEVEL (HIGH/LOW). Both pins use this polarity. Configure the MCU edge detector accordingly.
