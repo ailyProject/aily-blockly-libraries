@@ -56,3 +56,7 @@ arduino_loop()
 1. **Variable**: `emakefun_gamepad_initialize("varName", ...)` creates variable `$varName`; pass `$varName` directly to `field_variable` slots; use `variables_get($varName)` only for `input_value` slots.
 2. **Parameter order**: ABS parameters follow `block.json` args order.
 3. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(TRUE/FALSE)`, variables, or nested value blocks.
+
+### Stream receiver on Arduino UNO and XIAO ESP32-S3
+
+Use `<gamepad_model.h>` and `<gamepad_subscriber_ble.h>` in a receiver sketch. Initialize a hardware serial port at the external module's baud rate, pass it to `GamepadSubscriberBle::Initialize(Stream&)`, attach the model, and call `Tick()` in the loop. The receiver accepts framed button, joystick and acceleration messages. The BLE carrier supplies the stream. The RF24 transport and the controller body's fixed A6/A7 inputs are separate features.

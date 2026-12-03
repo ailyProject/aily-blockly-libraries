@@ -87,7 +87,7 @@ Arduino.forBlock['emakefun_gamepad_model_create'] = function(block, generator) {
   const varName = block.getFieldValue('VAR') || 'gamepadModel';
 
   // 添加库和变量
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(varName, 'emakefun::GamepadModel ' + varName + ';');
   registerVariableToBlockly(varName, 'GamepadModel');
 
@@ -114,7 +114,7 @@ Arduino.forBlock['emakefun_gamepad_model_add_observer'] = function(block, genera
   const observerField = block.getField('OBSERVER');
   const observerName = observerField ? observerField.getText() : 'publisher';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return modelName + '.AddObserver(&' + observerName + ');\n';
@@ -129,7 +129,7 @@ Arduino.forBlock['emakefun_gamepad_button_pressed'] = function(block, generator)
   const buttonType = ButtonTypeMap[button];
   const tag = 'gamepad_button_pressed_' + modelName + '_' + button;
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   // 在loop中添加按键检查代码
@@ -148,7 +148,7 @@ Arduino.forBlock['emakefun_gamepad_button_released'] = function(block, generator
   const buttonType = ButtonTypeMap[button];
   const tag = 'gamepad_button_released_' + modelName + '_' + button;
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   // 在loop中添加按键检查代码
@@ -165,7 +165,7 @@ Arduino.forBlock['emakefun_gamepad_get_button_state'] = function(block, generato
   const button = block.getFieldValue('BUTTON');
   const buttonType = ButtonTypeMap[button];
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return [modelName + '.GetButtonState(' + buttonType + ')', generator.ORDER_ATOMIC];
@@ -176,7 +176,7 @@ Arduino.forBlock['emakefun_gamepad_get_joystick_x'] = function(block, generator)
   const modelField = block.getField('MODEL');
   const modelName = modelField ? modelField.getText() : 'gamepadModel';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return [modelName + '.GetJoystickCoordinate().x', generator.ORDER_ATOMIC];
@@ -187,7 +187,7 @@ Arduino.forBlock['emakefun_gamepad_get_joystick_y'] = function(block, generator)
   const modelField = block.getField('MODEL');
   const modelName = modelField ? modelField.getText() : 'gamepadModel';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return [modelName + '.GetJoystickCoordinate().y', generator.ORDER_ATOMIC];
@@ -198,7 +198,7 @@ Arduino.forBlock['emakefun_gamepad_get_gravity_x'] = function(block, generator) 
   const modelField = block.getField('MODEL');
   const modelName = modelField ? modelField.getText() : 'gamepadModel';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return [modelName + '.GetGravityAcceleration().x', generator.ORDER_ATOMIC];
@@ -209,7 +209,7 @@ Arduino.forBlock['emakefun_gamepad_get_gravity_y'] = function(block, generator) 
   const modelField = block.getField('MODEL');
   const modelName = modelField ? modelField.getText() : 'gamepadModel';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return [modelName + '.GetGravityAcceleration().y', generator.ORDER_ATOMIC];
@@ -220,7 +220,7 @@ Arduino.forBlock['emakefun_gamepad_get_gravity_z'] = function(block, generator) 
   const modelField = block.getField('MODEL');
   const modelName = modelField ? modelField.getText() : 'gamepadModel';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return [modelName + '.GetGravityAcceleration().z', generator.ORDER_ATOMIC];
@@ -231,7 +231,7 @@ Arduino.forBlock['emakefun_gamepad_new_joystick_coordinate'] = function(block, g
   const modelField = block.getField('MODEL');
   const modelName = modelField ? modelField.getText() : 'gamepadModel';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return [modelName + '.NewJoystickCoordinate()', generator.ORDER_ATOMIC];
@@ -242,7 +242,7 @@ Arduino.forBlock['emakefun_gamepad_new_gravity_acceleration'] = function(block, 
   const modelField = block.getField('MODEL');
   const modelName = modelField ? modelField.getText() : 'gamepadModel';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return [modelName + '.NewGravityAcceleration()', generator.ORDER_ATOMIC];
@@ -280,7 +280,7 @@ Arduino.forBlock['emakefun_gamepad_publisher_rf24_create'] = function(block, gen
   const address = generator.valueToCode(block, 'ADDRESS', generator.ORDER_ATOMIC) || '0x0011000011LL';
 
   // 添加库和变量
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addLibrary('emakefun_gamepad_publisher_rf24', '#include <gamepad_publisher_rf24.h>');
   generator.addVariable(varName, 'emakefun::GamepadPublisherRf24 ' + varName + '(' + cePin + ', ' + csPin + ');');
   registerVariableToBlockly(varName, 'GamepadPublisherRf24');
@@ -320,7 +320,7 @@ Arduino.forBlock['emakefun_gamepad_subscriber_rf24_create'] = function(block, ge
   const address = generator.valueToCode(block, 'ADDRESS', generator.ORDER_ATOMIC) || '0x0011000011LL';
 
   // 添加库和变量
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addLibrary('emakefun_gamepad_subscriber_rf24', '#include <gamepad_subscriber_rf24.h>');
   generator.addVariable(varName, 'emakefun::GamepadSubscriberRf24 ' + varName + '(' + cePin + ', ' + csPin + ');');
   registerVariableToBlockly(varName, 'GamepadSubscriberRf24');
@@ -338,7 +338,7 @@ Arduino.forBlock['emakefun_gamepad_subscriber_rf24_attach_model'] = function(blo
   const modelField = block.getField('MODEL');
   const modelName = modelField ? modelField.getText() : 'gamepadModel';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return subscriberName + '.AttachModel(&' + modelName + ');\n';
@@ -372,7 +372,7 @@ Arduino.forBlock['emakefun_gamepad_publisher_ble_create'] = function(block, gene
   const serialPort = block.getFieldValue('SERIAL') || 'Serial';
 
   // 添加库和变量
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addLibrary('emakefun_gamepad_publisher_ble', '#include <gamepad_publisher_ble.h>');
   generator.addVariable(varName, 'emakefun::GamepadPublisherBle ' + varName + ';');
   registerVariableToBlockly(varName, 'GamepadPublisherBle');
@@ -408,7 +408,7 @@ Arduino.forBlock['emakefun_gamepad_subscriber_ble_create'] = function(block, gen
   const serialPort = block.getFieldValue('SERIAL') || 'Serial';
 
   // 添加库和变量
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addLibrary('emakefun_gamepad_subscriber_ble', '#include <gamepad_subscriber_ble.h>');
   generator.addVariable(varName, 'emakefun::GamepadSubscriberBle ' + varName + ';');
   registerVariableToBlockly(varName, 'GamepadSubscriberBle');
@@ -426,7 +426,7 @@ Arduino.forBlock['emakefun_gamepad_subscriber_ble_attach_model'] = function(bloc
   const modelField = block.getField('MODEL');
   const modelName = modelField ? modelField.getText() : 'gamepadModel';
 
-  generator.addLibrary('emakefun_gamepad', '#include <gamepad.h>');
+  generator.addLibrary('emakefun_gamepad_model', '#include <gamepad_model.h>');
   generator.addVariable(modelName, 'emakefun::GamepadModel ' + modelName + ';');
 
   return subscriberName + '.AttachModel(&' + modelName + ');\n';
