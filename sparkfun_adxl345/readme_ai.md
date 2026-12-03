@@ -62,3 +62,5 @@ Use adxl345_set_tap_threshold with adxl345_configure_single_tap (VAR, ENABLE, X,
 Use adxl345_configure_double_tap with ENABLE, X/Y/Z, DURATION (625 µs), LATENCY and WINDOW (1.25 ms), and SUPPRESS. Both tap modes share threshold, axes and duration. Both timing intervals must be positive. Read INT_SOURCE once to inspect both tap bits.
 
 Use adxl345_configure_inactivity (MODE = AC/DC/OFF, X/Y/Z, THRESHOLD in 62.5 mg units, SECONDS). All selected axes must qualify. Read the interrupt source once before testing ADXL345_INACTIVITY.
+
+Use adxl345_configure_free_fall with ENABLE, THRESHOLD (62.5 mg per step) and DURATION (5 ms per step). All three axes must qualify. Route ADXL345_FREE_FALL and read the interrupt source once before checking the event bits.

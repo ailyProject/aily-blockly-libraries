@@ -123,6 +123,15 @@ Arduino.forBlock['adxl345_configure_inactivity'] = function(block, generator) {
     + sensor + '.setInactivityXYZ(' + axes.join(', ') + ');\n' + sensor + '.InactivityINT(true);\n';
 };
 
+Arduino.forBlock['adxl345_configure_free_fall'] = function(block, generator) {
+  var sensor = adxl345GetVar(block);
+  var disable = sensor + '.FreeFallINT(false);\n';
+  if (block.getFieldValue('ENABLE') !== 'TRUE') return disable;
+  return disable + sensor + '.setFreeFallThreshold(' + adxl345Value(block, generator, 'THRESHOLD', '8') + ');\n'
+    + sensor + '.setFreeFallDuration(' + adxl345Value(block, generator, 'DURATION', '20') + ');\n'
+    + sensor + '.FreeFallINT(true);\n';
+};
+
 Arduino.forBlock['adxl345_route_interrupt'] = function(block, generator) {
   adxl345EnsureLibrary(generator);
   generator.addFunction('adxl345_route_interrupt_helper', [
