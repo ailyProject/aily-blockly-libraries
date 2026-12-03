@@ -4,7 +4,7 @@ Blockly wrapper for the SparkFun ADXL345 triple-axis accelerometer.
 
 ## Library Info
 - **Name**: @aily-project/lib-sparkfun-adxl345
-- **Version**: 0.0.2
+- **Version**: 0.0.3
 
 ## Block Definitions
 
@@ -19,6 +19,8 @@ Blockly wrapper for the SparkFun ADXL345 triple-axis accelerometer.
 | `adxl345_set_tap_threshold` | Statement | VAR(field_variable), THRESHOLD(input_value) | `adxl345_set_tap_threshold($adxl345, math_number(0))` | `adxl345.setTapThreshold(1);` |
 | `adxl345_get_interrupt_source` | Value | VAR(field_variable) | `adxl345_get_interrupt_source($adxl345)` | `adxl345.getInterruptSource()` |
 | `adxl345_interrupt_triggered` | Value | VAR(field_variable), INTERRUPTS(input_value), SOURCE(dropdown) | `adxl345_interrupt_triggered($adxl345, math_number(0), ADXL345_ACTIVITY)` | `adxl345.triggered(1, ADXL345_ACTIVITY)` |
+
+Use `adxl345_configure_activity` after setting the threshold. Select `DC`, `AC`, or `OFF` and the participating X, Y, Z axes.
 
 ## Parameter Options
 

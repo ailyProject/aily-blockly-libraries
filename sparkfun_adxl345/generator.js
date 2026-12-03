@@ -69,6 +69,17 @@ Arduino.forBlock['adxl345_set_rate'] = function(block) {
   return adxl345GetVar(block) + '.setRate(' + (block.getFieldValue('RATE') || '100.0') + ');\n';
 };
 
+Arduino.forBlock['adxl345_configure_activity'] = function(block) {
+  var sensor = adxl345GetVar(block);
+  var mode = block.getFieldValue('MODE');
+  var code = sensor + '.ActivityINT(false);\n';
+  if (mode === 'OFF') return code;
+  var axes = ['X', 'Y', 'Z'].map(function(axis) { return block.getFieldValue(axis) === 'TRUE'; });
+  return code + sensor + '.setActivityAc(' + (mode === 'AC') + ');\n'
+    + sensor + '.setActivityXYZ(' + axes.join(', ') + ');\n'
+    + sensor + '.ActivityINT(true);\n';
+};
+
 Arduino.forBlock['adxl345_set_activity_threshold'] = function(block, generator) {
   return adxl345GetVar(block) + '.setActivityThreshold(' + adxl345Value(block, generator, 'THRESHOLD', '75') + ');\n';
 };
