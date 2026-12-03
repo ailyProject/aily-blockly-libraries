@@ -209,28 +209,10 @@ Arduino.forBlock['mfrc522_authenticate'] = function(block, generator) {
   const varName = varField ? varField.getText() : 'rfid';
   const sector = generator.valueToCode(block, 'SECTOR', generator.ORDER_ATOMIC) || '1';
   const keyType = block.getFieldValue('KEY_TYPE') || 'A';
-  let key = generator.valueToCode(block, 'KEY', generator.ORDER_ATOMIC) || '"0xFF,0xFF,0xFF,0xFF,0xFF,0xFF"';
-  
-  if (typeof key === 'string') {
-    key = key.replace(/"/g, '').trim();
-  }
-  
-  generator.addLibrary('MFRC522', '#include <Emakefun_RFID.h>');
-  
-  const keyVarName = 'authKey_' + varName + '_' + sector;
-  // 只在全局区声明MIFARE_Key结构体实例
-  generator.addVariable(keyVarName, 'MFRC522::MIFARE_Key ' + keyVarName + ';');
-  
-  // 在setup中初始化密钥
-  let initCode = 'for (byte i = 0; i < 6; i++) {\n';
-  initCode += '  ' + keyVarName + '.keyByte[i] = 0xFF;\n';
-  initCode += '}\n';
-  generator.addSetupEnd(initCode, initCode);
-  
-  // 使用数值常量而不是符号名，避免编译器找不到定义
-  const command = keyType === 'A' ? '0x60' : '0x61';  // 0x60=PICC_CMD_MF_AUTH_KEY_A, 0x61=PICC_CMD_MF_AUTH_KEY_B
-  const code = varName + '.PCD_Authenticate(' + command + ', ' + sector + ', &' + keyVarName + ', &' + varName + '.uid);\n';
-  return code;
+  const key = generator.valueToCode(block, 'KEY', generator.ORDER_ATOMIC) || '"0xFF,0xFF,0xFF,0xFF,0xFF,0xFF"';
+  const command = keyType === 'B' ? 'MFRC522::PICC_CMD_MF_AUTH_KEY_B' : 'MFRC522::PICC_CMD_MF_AUTH_KEY_A';
+  generator.addLibrary('AilyMfrc522Blocks', '#include <AilyMfrc522Blocks.h>');
+  return 'aily_mfrc522::authenticateSector(' + varName + ', ' + sector + ', ' + command + ', ' + key + ');\n';
 };
 
 // 读取块数据
@@ -248,9 +230,8 @@ Arduino.forBlock['mfrc522_read_block'] = function(block, generator) {
                         'byte ' + bufferName + 'Size = sizeof(' + bufferName + ');';
   generator.addVariable(bufferName, bufferVarCode);
   
-  // 简单读取数据
-  const code = varName + '.MIFARE_Read(' + blockAddr + ', ' + bufferName + ', &' + bufferName + 'Size);\n';
-  return code;
+  generator.addLibrary('AilyMfrc522Blocks', '#include <AilyMfrc522Blocks.h>');
+  return 'aily_mfrc522::readBlock(' + varName + ', ' + blockAddr + ', ' + bufferName + ', ' + bufferName + 'Size);\n';
 };
 
 // 写入块数据
@@ -262,23 +243,8 @@ Arduino.forBlock['mfrc522_write_block'] = function(block, generator) {
   
   generator.addLibrary('MFRC522', '#include <Emakefun_RFID.h>');
   
-  const bufferName = 'writeBuffer_' + varName + '_' + blockAddr;
-  
-  // 只添加变量声明到全局区域
-  const bufferVarCode = 'byte ' + bufferName + '[16];\nString ' + bufferName + 'Str = ' + data + ';';
-  generator.addVariable(bufferName, bufferVarCode);
-  
-  // 将初始化代码添加到setup中
-  let initCode = 'for(int j = 0; j < 16 && j < ' + bufferName + 'Str.length(); j++) {\n';
-  initCode += '  ' + bufferName + '[j] = ' + bufferName + 'Str.charAt(j);\n';
-  initCode += '}\n';
-  initCode += 'for(int j = ' + bufferName + 'Str.length(); j < 16; j++) {\n';
-  initCode += '  ' + bufferName + '[j] = 0;\n';
-  initCode += '}\n';
-  generator.addSetupEnd(initCode, initCode);
-  
-  const code = varName + '.MIFARE_Write(' + blockAddr + ', ' + bufferName + ', 16);\n';
-  return code;
+  generator.addLibrary('AilyMfrc522Blocks', '#include <AilyMfrc522Blocks.h>');
+  return 'aily_mfrc522::writeBlock(' + varName + ', ' + blockAddr + ', ' + data + ');\n';
 };
 
 // 停止卡片通信
