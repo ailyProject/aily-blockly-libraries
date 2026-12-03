@@ -1,4 +1,4 @@
-Arduino.forBlock['optical_mouse_init'] = function(block, generator) {
+function generateOpticalMouseInit(block, generator, csPin) {
   // Variable rename listener
   if (!block._opticalMouseVarMonitorAttached) {
     block._opticalMouseVarMonitorAttached = true;
@@ -24,14 +24,25 @@ Arduino.forBlock['optical_mouse_init'] = function(block, generator) {
   const varName = block.getFieldValue('VAR') || 'mouse';
   const sclkPin = block.getFieldValue('SCLK');
   const dioPin = block.getFieldValue('DIO');
-  const csPin = block.getFieldValue('CS');
-  const resolution = block.getFieldValue('RESOLUTION') || '0.0405';
+  const raw = String(block.getFieldValue('RESOLUTION') || '0.0405').trim();
+  const numeric = Number(raw);
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw) || !Number.isFinite(numeric) || !Number.isFinite(Math.fround(numeric))) {
+    throw new Error('Optical mouse resolution must be a finite number in mm/LSB.');
+  }
+  const resolution = numeric.toExponential();
 
-  generator.addLibrary('optical_mouse', '#include "optical_mouse.h"');
-  generator.addObject(varName, 'OpticalMouse ' + varName + '(' + sclkPin + ', ' + dioPin + ', ' + csPin + ', ' + resolution + 'f);');
+  if (csPin === '-1') {
+    generator.addLibrary('paw3204_trackball', '#include "paw3204_trackball.h"');
+    generator.addObject(varName, 'Paw3204Trackball ' + varName + '(' + sclkPin + ', ' + dioPin + ', ' + resolution + 'f);');
+  } else {
+    generator.addLibrary('optical_mouse', '#include "optical_mouse.h"');
+    generator.addObject(varName, 'OpticalMouse ' + varName + '(' + sclkPin + ', ' + dioPin + ', ' + csPin + ', ' + resolution + 'f);');
+  }
 
   return varName + '.begin();\n';
-};
+}
+Arduino.forBlock['optical_mouse_init'] = (block, generator) => generateOpticalMouseInit(block, generator, block.getFieldValue('CS'));
+Arduino.forBlock['optical_mouse_init_two_wire'] = (block, generator) => generateOpticalMouseInit(block, generator, '-1');
 
 Arduino.forBlock['optical_mouse_update'] = function(block, generator) {
   const varField = block.getField('VAR');
