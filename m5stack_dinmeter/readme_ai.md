@@ -4,7 +4,7 @@ Blockly bindings for the official M5DinMeter encoder API with fixed onboard pins
 
 ## Library Info
 - **Name**: @aily-project/lib-m5stack-dinmeter
-- **Version**: 0.1.0
+- **Version**: 0.1.1
 
 ## Block Definitions
 
@@ -32,3 +32,5 @@ arduino_loop()
 
 1. **Parameter order**: ABS parameters follow `block.json` args order.
 2. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(TRUE/FALSE)`, variables, or nested value blocks.
+
+The onboard A and B phases use GPIO41 and GPIO40. Version 0.1.1 captures both CHANGE interrupts on ESP32-S3 so a full detent between two reads is counted. Each full quadrature cycle produces four signed counts.
