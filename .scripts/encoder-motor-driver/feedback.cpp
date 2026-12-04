@@ -23,6 +23,8 @@ int gpio_get_level(int pin) {
 }
 
 int main() {
+  static_assert(em::Motor::kPwmFrequency == 250);
+  static_assert(em::Motor::kPwmResolution == 10);
   em::EncoderMotor motor(4, 5, 6, 7, 12, 90, em::EncoderMotor::kBPhaseLeads);
   motor.Init();
   // Let the real 50 ms speed sampler establish a stationary baseline.

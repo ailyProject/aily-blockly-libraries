@@ -4,7 +4,7 @@ ESP32 coding motor driver library supports PWM control and speed loop PID contro
 
 ## Library Info
 - **Name**: @aily-project/lib-encoder-motor
-- **Version**: 1.1.2
+- **Version**: 1.1.3
 
 ## Block Definitions
 
