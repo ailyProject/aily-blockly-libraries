@@ -4,7 +4,11 @@ Blockly wrapper for the SparkFun BMV080 PM1/PM2.5/PM10 particulate matter sensor
 
 ## Library Info
 - **Name**: @aily-project/lib-sparkfun-bmv080
-- **Version**: 0.0.1
+- **Version**: 0.0.2
+
+## XIAO ESP32-S3 dependencies
+
+Toolkit 1.2.1 installs with the wrapper. For the Bosch SDK, follow the two setup options in [the package guide](readme.md#xiao-esp32-s3-setup). Use one SDK provider per project. Check the ready block before reading PM values.
 
 ## Block Definitions
 
