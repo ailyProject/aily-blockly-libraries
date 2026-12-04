@@ -7,7 +7,7 @@ Blockly library for Seekfree B1 Controller.
 | Field | Value |
 |-------|-------|
 | Package | @aily-project/lib-seekfree-b1-controller |
-| Version | 0.0.1 |
+| Version | 0.0.2 |
 | Author | 逐飞科技 |
 | Source | N/A |
 | License | Original license |

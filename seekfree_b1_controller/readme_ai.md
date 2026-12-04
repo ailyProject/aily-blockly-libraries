@@ -4,7 +4,7 @@ Blockly library for Seekfree B1 Controller.
 
 ## Library Info
 - **Name**: @aily-project/lib-seekfree-b1-controller
-- **Version**: 0.0.1
+- **Version**: 0.0.2
 
 ## Block Definitions
 
