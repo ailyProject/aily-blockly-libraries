@@ -2,9 +2,12 @@
 
 // 创建编码电机
 Arduino.forBlock['encoder_motor_create'] = function(block, generator) {
+  const varName = block.getFieldValue('VAR') || 'motor';
   if (!block._encoderMotorVarMonitorAttached) {
     // 初次注册变量到 Blockly 系统（仅执行一次）
-    registerVariableToBlockly(varName, 'EncoderMotor');
+    if (typeof registerVariableToBlockly === 'function') {
+      registerVariableToBlockly(varName, 'EncoderMotor');
+    }
     block._encoderMotorVarMonitorAttached = true;
     const inputField = block.getField('VAR');
     if (inputField) {
@@ -21,7 +24,6 @@ Arduino.forBlock['encoder_motor_create'] = function(block, generator) {
     }
   }
 
-  const varName = block.getFieldValue('VAR') || 'motor';
   const posPin = generator.valueToCode(block, 'POS_PIN', generator.ORDER_ATOMIC) || '0';
   const negPin = generator.valueToCode(block, 'NEG_PIN', generator.ORDER_ATOMIC) || '0';
   const aPin = generator.valueToCode(block, 'A_PIN', generator.ORDER_ATOMIC) || '0';
@@ -33,10 +35,6 @@ Arduino.forBlock['encoder_motor_create'] = function(block, generator) {
   // 添加库引用
   generator.addLibrary('encoder_motor', '#include <encoder_motor.h>');
   generator.addLibrary('encoder_motor_lib', '#include <encoder_motor_lib.h>');
-
-  // 注册变量到Blockly（使用核心库函数）
-  if (typeof registerVariableToBlockly === 'function') {
-  }
 
   const constructCode = `em::EncoderMotor ${varName}(${posPin}, ${negPin}, ${aPin}, ${bPin}, ${ppr}, ${reduction}, ${phase});`
 

@@ -7,14 +7,16 @@ ESP32 coding motor driver library supports PWM control and speed loop PID contro
 | Field | Value |
 |-------|-------|
 | Package | @aily-project/lib-encoder-motor |
-| Version | 1.1.1 |
+| Version | 1.1.2 |
 | Author | Emakefun |
 | Source | https://github.com/emakefun-arduino-library/em_esp32_encoder_motor |
 | License | Original license |
 
 ## Supported Boards
 
-Arduino AVR, ESP32, RP2040, Arduino UNO R4
+ESP32 Arduino. The seven-argument Blockly constructor has been tested on ESP32-S3 with Arduino-ESP32 3.x.
+
+Wire the H-bridge forward and reverse PWM inputs to two MCU output pins and the encoder A/B outputs to two MCU input pins. Set pulses per motor revolution, gearbox ratio, and phase lead for the installed encoder.
 
 ## Description
 
