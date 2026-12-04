@@ -27,6 +27,7 @@ function adafruit_mlx90640AttachVariable(block) {
 
 function adafruit_mlx90640EnsureExtras(generator, varName) {
   generator.addObject('adafruit_mlx90640_extra_0_' + varName, "float " + String(varName) + "Frame[768] = {0};");
+  generator.addObject('adafruit_mlx90640_valid_' + varName, 'bool ' + varName + 'FrameValid = false;');
 }
 
 Arduino.forBlock['adafruit_mlx90640_init'] = function(block, generator) {
@@ -45,17 +46,32 @@ Arduino.forBlock['adafruit_mlx90640_init'] = function(block, generator) {
   return '';
 };
 
+function adafruit_mlx90640UpdateFrame(varName) {
+  return '(' + varName + 'FrameValid = (' + varName + '.getFrame(' + varName + 'Frame) == 0))';
+}
+
+Arduino.forBlock['adafruit_mlx90640_update_frame'] = function(block, generator) {
+  adafruit_mlx90640EnsureLibrary(generator);
+  var varName = adafruit_mlx90640Variable(block);
+  adafruit_mlx90640EnsureExtras(generator, varName);
+  return [adafruit_mlx90640UpdateFrame(varName), generator.ORDER_ATOMIC];
+};
+
 Arduino.forBlock['adafruit_mlx90640_read'] = function(block, generator) {
   adafruit_mlx90640EnsureLibrary(generator);
   var varName = adafruit_mlx90640Variable(block);
   adafruit_mlx90640EnsureExtras(generator, varName);
   var data = block.getFieldValue('DATA') || "pixel";
+  if (data === 'ambient') return [varName + '.getTa(true)', generator.ORDER_FUNCTION_CALL];
   var index = generator.valueToCode(block, 'INDEX', generator.ORDER_ATOMIC) || '0';
-  var expressions = {
-    "pixel": "(" + String(varName) + ".getFrame(" + String(varName) + "Frame), " + String(varName) + "Frame[constrain((int)" + String(index) + ", 0, 767)])",
-    "ambient": String(varName) + ".getTa(true)"
-  };
-  return [expressions[data] || expressions["pixel"], generator.ORDER_FUNCTION_CALL];
+  generator.addFunction('adafruit_mlx90640_frame_pixel', [
+    'static float ailyMlx90640FramePixel(const float *frame, int index) {',
+    '  return frame[constrain(index, 0, 767)];',
+    '}'
+  ].join('\n'));
+  var valid = data === 'cached_pixel' ? varName + 'FrameValid' : adafruit_mlx90640UpdateFrame(varName);
+  var pixel = 'ailyMlx90640FramePixel(' + varName + 'Frame, ' + index + ')';
+  return ['(' + valid + ' ? ' + pixel + ' : NAN)', generator.ORDER_ATOMIC];
 };
 
 Arduino.forBlock['adafruit_mlx90640_set'] = function(block, generator) {
@@ -69,6 +85,6 @@ Arduino.forBlock['adafruit_mlx90640_set'] = function(block, generator) {
     "resolution": String(varName) + ".setResolution((mlx90640_resolution_t)constrain((int)" + String(value) + ", 0, 3));",
     "mode": String(varName) + ".setMode((bool)" + String(value) + " ? MLX90640_CHESS : MLX90640_INTERLEAVED);"
   };
-  return (settings[setting] || settings["refresh_rate"]) + '\n';
+  return varName + 'FrameValid = false;\n' + (settings[setting] || settings["refresh_rate"]) + '\n';
 };
 
