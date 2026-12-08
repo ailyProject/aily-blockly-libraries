@@ -104,7 +104,7 @@ arduino_loop()
 2. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(TRUE/FALSE)`, variables, or nested value blocks.
 3. **I2C address**: `u8g2_set_i2c_address` passes the user-entered value directly to `u8g2.setI2CAddress()` with no automatic shift or conversion. Place it before `u8g2_begin`.
 4. **Runtime shape**: `u8g2_begin` and `u8x8_begin` use protocol-specific pin signatures, while `u8g2_set_font` adds the matching `FONT_TYPE` and `FONT`; use the exact Runtime Variant Examples for the selected mode.
-5. **Animation value reuse**: `u8g2_animation()` is the value block that holds an imported animation. For media files in the current project, use `project_media_import` with the `u8g2_animation` block as the target. Use its `absExpression` unchanged with `u8g2_play_animation`, `u8g2_draw_animation_frame`, or `u8g2_animation_frame_count` as needed.
+5. **Animation value reuse**: When `project_media_import` lists `u8g2_animation` as a supported kind, target that block and reuse the returned `absExpression` unchanged. On older hosts, reuse an existing animation value or import the file through the animation block editor. Pass the value to `u8g2_play_animation`, `u8g2_draw_animation_frame`, or `u8g2_animation_frame_count`.
 
 ## Runtime Variant Examples
 
