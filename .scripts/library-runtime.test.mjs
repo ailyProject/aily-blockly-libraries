@@ -15,7 +15,7 @@ const host = path.resolve(process.env.AILY_BLOCKLY_ROOT || path.join(libraries, 
 const require = createRequire(path.join(host, 'package.json'));
 const { buildSync } = require('esbuild');
 const { chromium } = require('@playwright/test');
-const names = ['core-variables', 'core-loop', 'core-math', 'core-text', 'core-logic', 'core-serial', 'core-time', 'adafruit_DHT', 'async-esp-fs-webserver'];
+const names = ['core-variables', 'core-loop', 'core-math', 'core-text', 'core-logic', 'core-serial', 'core-time', 'adafruit_DHT', 'async-esp-fs-webserver', 'u8g2'];
 const fixtures = names.map(name => ({ name,
   source: fs.readFileSync(path.join(libraries, name, 'generator.js'), 'utf8'),
   blocks: JSON.parse(fs.readFileSync(path.join(libraries, name, 'block.json'), 'utf8')),
@@ -35,6 +35,7 @@ before(async () => {
     export { createAbsProjection } from './src/app/integrations/blockly/abs/abs-identity-map';
     export { reconcileAbsDraft } from './src/app/integrations/blockly/abs/abs-reconciler';
     export { prepareAbsNativeReconciliation } from './src/app/integrations/blockly/abs/abs-native-reconciliation';
+    export { createAbsReconciler } from './src/app/integrations/blockly/abs/abs-reconciler';
     export { assertAbsReadback } from './src/app/integrations/blockly/abs/abs-readback';
     export { projectDataRuntime } from '@domain/project/public-api';
     export async function prepareMutators() {
@@ -93,6 +94,35 @@ before(async () => {
 after(async () => {
   await browser?.close();
   if (server) await new Promise(resolve => server.close(resolve));
+});
+
+test('U8g2 playback accepts a prepared animation and changes mode in the native candidate', async () => {
+  const result = await page.evaluate(async () => {
+    const { evaluateNativeCandidate } = window.host;
+    const { steps } = window.fixture;
+    const frames = { $ailyData: { schemaVersion: 1, id: `sha256:${'b'.repeat(64)}`, logicalType: 'binary',
+      codec: 'u8g2-xbm-frames-v1', storage: 'raw-v1', rawLength: 2, storedLength: 2 } };
+    const field = { schemaVersion: 1, encoding: 'xbm-lsb-row-v1', width: 8, height: 1, fps: 10,
+      maxFrames: 30, dither: false, threshold: 127, frameCount: 2, frames };
+    const request = { steps, blocks: [], values: [{ ref: frames, value: new Uint8Array([129, 2]) }] };
+    const candidate = mode => evaluateNativeCandidate({ ...request, abs: `# ABS Schema: 2\narduino_loop()\n    u8g2_play_animation(0, 0, u8g2_animation(${JSON.stringify(field)}), ${mode}, TRUE)` }, { assertCurrent() {} });
+    const summaries = {};
+    for (const mode of ['BLOCKING', 'NON_BLOCKING']) {
+      const bound = await candidate(mode);
+      const contracts = { fields: Object.fromEntries(bound.binding.instances.map(item => [item.id, item.shape.fields])),
+        syntax: Object.fromEntries(bound.binding.instances.map(item => [item.id, item.shape.argumentOrder])) };
+      const verified = await evaluateNativeCandidate({ ...request, verify: { state: bound.state, contracts } }, { assertCurrent() {} });
+      const block = bound.binding.instances.find(item => item.type === 'u8g2_play_animation');
+      const playback = Object.values(verified.state.blocks.blocks[0].inputs).find(input => input.block?.id === block.id)?.block;
+      summaries[mode] = { mode: playback.fields.PLAY_MODE, retainsLoop: !!playback.fields.LOOP,
+        hasLoopArgument: block.shape.argumentOrder.some(argument => argument.name === 'LOOP') };
+    }
+    return summaries;
+  });
+  assert.deepEqual(result, {
+    BLOCKING: { mode: 'BLOCKING', retainsLoop: true, hasLoopArgument: true },
+    NON_BLOCKING: { mode: 'NON_BLOCKING', retainsLoop: true, hasLoopArgument: true },
+  });
 });
 
 for (const pin of ['0', '4']) test(`DHT same-shape edits keep field identity and GPIO${pin}`, async () => {
@@ -337,7 +367,7 @@ arduino_setup()
     variable_define("b", int, $a)
     controls_for($i, 0, $b, 1)
         serial_println(Serial, $i)`;
-    const prepared = await h.prepareAbsNativeReconciliation(baseline, source, {},
+    const prepared = await h.prepareAbsNativeReconciliation(h.createAbsReconciler(baseline, source), {},
       request => h.evaluateNativeCandidate({ ...request, steps }, { assertCurrent() {} }), () => {});
     h.withNativeStateLoading(h.Blockly, workspace, prepared.materialized,
       () => h.Blockly.serialization.workspaces.load(prepared.materialized, workspace));
