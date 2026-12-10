@@ -242,11 +242,16 @@ Arduino.forBlock['wire_begin_with_settings'] = function(block, generator) {
     ];
     window['customI2CWires'][wire] = true;
     
-    // 延迟更新UI确保立即生效
-    setTimeout(() => {
-      updateI2CBlocksWithPinInfo();
-      updateAllWireBlocksInWorkspace(wire);
-    }, 50);
+    // Only refresh fields on the live editor canvas that generated this code.
+    const workspace = block.workspace;
+    const editorWindow = workspace?.getParentSvg?.()?.ownerDocument.defaultView;
+    if (workspace && editorWindow?.blocklyWorkspace === workspace) {
+      setTimeout(() => {
+        if (editorWindow.blocklyWorkspace !== workspace || Blockly.getMainWorkspace()?.id !== workspace.id) return;
+        updateI2CBlocksWithPinInfo();
+        updateAllWireBlocksInWorkspace(wire);
+      }, 50);
+    }
   } catch (e) {
     // 静默处理错误
   }
