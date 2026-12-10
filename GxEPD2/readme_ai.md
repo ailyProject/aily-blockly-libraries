@@ -10,7 +10,7 @@ GxEPD2 Blockly blocks for SPI e-paper displays from Good Display and Waveshare.
 
 | Block Type | Connection | Parameters (block.json order) | ABS Format | Generated Code |
 |------------|------------|--------------------------|------------|----------------|
-| `gxepd2_setup` | Statement | VAR(field_input), PANEL(dropdown), CS(input_value), DC(input_value), RST(input_value), BUSY(input_value), BAUD(dropdown), RESET_DURATION(dropdown), INITIAL(dropdown), PULLDOWN(dropdown) | `gxepd2_setup("display", BW_GDEH0154D67, math_number(5), math_number(17), math_number(16), math_number(4), 0, 2, TRUE, FALSE)` | `display.init(0, true, 2, false);` |
+| `gxepd2_setup` | Statement | VAR(field_input), PANEL(dropdown), CS(input_value), DC(input_value), RST(input_value), BUSY(input_value), SCK(input_value), MISO(input_value), MOSI(input_value), BAUD(dropdown), RESET_DURATION(dropdown), INITIAL(dropdown), PULLDOWN(dropdown) | `gxepd2_setup("display", BW_GDEH0154D67, math_number(5), math_number(17), math_number(16), math_number(4), math_number(-1), math_number(-1), math_number(-1), 0, 2, TRUE, FALSE)` | `display.init(0, true, 2, false);` |
 | `gxepd2_page_update` | Statement | VAR(field_variable), WINDOW(dropdown), DRAW(input_statement) | `gxepd2_page_update($display, FULL)` | `display.setFullWindow(); ↵ display.firstPage(); ↵ do { ↵ } while (display.nextPage());` |
 | `gxepd2_clear_display` | Statement | VAR(field_variable), COLOR(input_value) | `gxepd2_clear_display($display, gxepd2_color(GxEPD_WHITE))` | `display.setFullWindow(); ↵ display.firstPage(); ↵ do { ↵ display.fillScreen(1); ↵ } while (display.nextPage());` |
 | `gxepd2_set_partial_window` | Statement | VAR(field_variable), X(input_value), Y(input_value), W(input_value), H(input_value) | `gxepd2_set_partial_window($display, math_number(0), math_number(0), math_number(128), math_number(64))` | `display.setPartialWindow(1, 1, 1, 1);` |
@@ -30,7 +30,6 @@ GxEPD2 Blockly blocks for SPI e-paper displays from Good Display and Waveshare.
 | `gxepd2_width` | Value | VAR(field_variable) | `gxepd2_width($display)` | `display.width()` |
 | `gxepd2_height` | Value | VAR(field_variable) | `gxepd2_height($display)` | `display.height()` |
 | `gxepd2_color` | Value | COLOR(dropdown) | `gxepd2_color(GxEPD_BLACK)` | `GxEPD_BLACK` |
-| `gxepd2_spi_pins` | Statement | SCK(input_value), MISO(input_value), MOSI(input_value), CS(input_value) | `gxepd2_spi_pins(math_number(6), math_number(5), math_number(7), math_number(10))` | `SPI.end(); ↵ SPI.begin(1, 1, 1, 1);` |
 | `gxepd2_u8g2_begin` | Statement | VAR(field_variable) | `gxepd2_u8g2_begin($display)` | `u8g2Fonts.begin(display); ↵ u8g2Fonts.setFontMode(1); ↵ u8g2Fonts.setFontDirection(0);` |
 | `gxepd2_u8g2_font` | Statement | FONT(dropdown) | `gxepd2_u8g2_font(u8g2_font_wqy12_t_gb2312a)` | `u8g2Fonts.setFont(u8g2_font_wqy12_t_gb2312a);` |
 | `gxepd2_u8g2_color` | Statement | FG(dropdown), BG(dropdown) | `gxepd2_u8g2_color(GxEPD_BLACK, GxEPD_WHITE)` | `u8g2Fonts.setForegroundColor(GxEPD_BLACK); ↵ u8g2Fonts.setBackgroundColor(GxEPD_WHITE);` |
@@ -52,7 +51,7 @@ GxEPD2 Blockly blocks for SPI e-paper displays from Good Display and Waveshare.
 ### Hello World
 ```abs
 arduino_setup()
-    gxepd2_setup("display", BW_GDEH0154D67, math_number(5), math_number(17), math_number(16), math_number(4), 0, 2, TRUE, FALSE)
+    gxepd2_setup("display", BW_GDEH0154D67, math_number(5), math_number(17), math_number(16), math_number(4), math_number(-1), math_number(-1), math_number(-1), 0, 2, TRUE, FALSE)
     gxepd2_set_rotation($display, 1)
 
 arduino_loop()
@@ -69,8 +68,7 @@ arduino_loop()
 ### linkbit: onboard 2.13" 3-color panel
 ```abs
 arduino_setup()
-    gxepd2_setup("display", C3_GDEY0213Z98, math_number(2), math_number(3), math_number(1), math_number(0), 0, 2, TRUE, FALSE)
-    gxepd2_spi_pins(math_number(6), math_number(-1), math_number(7), math_number(2))
+    gxepd2_setup("display", C3_GDEY0213Z98, math_number(2), math_number(3), math_number(1), math_number(0), math_number(6), math_number(-1), math_number(7), 0, 2, TRUE, FALSE)
     gxepd2_set_rotation($display, 1)
     gxepd2_page_update($display, FULL)
         @DRAW:
@@ -87,4 +85,4 @@ arduino_setup()
 2. Put drawing blocks inside `gxepd2_page_update`; GxEPD2 may call the body multiple times while paging.
 3. Use `gxepd2_set_partial_window` before `gxepd2_page_update(..., CURRENT)` for partial refresh areas.
 4. E-paper modules need correct voltage and wiring. Most bare panels require 3.3V power and 3.3V logic.
-5. **Board defaults**: when the board’s `board.json` `displayConfig` has `interface` `spi` and a `model` that matches a PANEL value without its color prefix (linkbit: `gdey0213z98` → `C3_GDEY0213Z98`), a `gxepd2_setup` taken from the toolbox starts with that panel and the `cs`/`dc`/`rst`/`busy` pins, and `gxepd2_spi_pins` with `sclk`, `miso` (or -1), `mosi` and `cs`. Other boards keep the defaults; saved programs keep their values. On ESP32 boards, when `gxepd2_setup` uses exactly the board’s panel and pins, the board gives `sclk`/`mosi`, and the workspace has no `gxepd2_spi_pins`, the generated code adds `SPI.end(); SPI.begin(sclk, miso, mosi, cs);` after `init`. In ABS, write `gxepd2_spi_pins` explicitly, as in the linkbit example.
+5. **Board defaults**: when the board’s `board.json` `displayConfig` has `interface` `spi` and a `model` that matches a PANEL value without its color prefix (linkbit: `gdey0213z98` → `C3_GDEY0213Z98`), a `gxepd2_setup` taken from the toolbox prefills that panel and `cs`/`dc`/`rst`/`busy`/`sclk`/`miso`/`mosi` (`miso` falls back to `spiPins.SPI` or `-1`). Leaving `SCK`/`MOSI` as `-1` keeps the default SPI pins; setting non-`-1` `SCK` and `MOSI` on ESP32 calls `SPI.begin(SCK, MISO, MOSI, CS);` before `init` without `SPI.end()`, preserving any already-initialized SPI bus and allowing shared SPI devices (such as SD cards) to coexist when `MISO` is set.

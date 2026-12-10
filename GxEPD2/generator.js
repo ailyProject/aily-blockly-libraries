@@ -119,10 +119,21 @@ function gxepd2BoardDisplay() {
   function pin(name) {
     return pins[name] != null && pins[name] !== '' ? String(pins[name]) : null;
   }
+  // 优先读 displayConfig.pins.miso，未配置时再从板卡默认 spiPins.SPI 读取 MISO
+  var miso = pin('miso');
+  if (miso == null && board && board.spiPins && Array.isArray(board.spiPins.SPI)) {
+    for (var i = 0; i < board.spiPins.SPI.length; i++) {
+      var entry = board.spiPins.SPI[i];
+      if (Array.isArray(entry) && String(entry[0] || '').toUpperCase() === 'MISO' && entry[1] != null && entry[1] !== '') {
+        miso = String(entry[1]);
+        break;
+      }
+    }
+  }
   return {
     panel: panelKey,
     cs: pin('cs'), dc: pin('dc'), rst: pin('rst'), busy: pin('busy'),
-    sclk: pin('sclk'), mosi: pin('mosi'), miso: pin('miso')
+    sclk: pin('sclk'), mosi: pin('mosi'), miso: miso
   };
 }
 
@@ -154,35 +165,13 @@ Blockly.Extensions.register('gxepd2_board_display', function() {
       gxepd2SetShadowNumber(block, 'DC', config.dc);
       gxepd2SetShadowNumber(block, 'RST', config.rst);
       gxepd2SetShadowNumber(block, 'BUSY', config.busy);
-    } else if (block.type === 'gxepd2_spi_pins') {
-      if (!config.sclk || !config.mosi) return;
       gxepd2SetShadowNumber(block, 'SCK', config.sclk);
       gxepd2SetShadowNumber(block, 'MISO', config.miso != null ? config.miso : '-1');
       gxepd2SetShadowNumber(block, 'MOSI', config.mosi);
-      gxepd2SetShadowNumber(block, 'CS', config.cs);
     }
     if (block.rendered && typeof block.render === 'function') block.render();
   }, 0);
 });
-
-// 初始化积木的面板和 4 个引脚跟板卡 displayConfig 完全一致（用的就是板载屏），板卡又写了 sclk/mosi，
-// 并且工作区里没有“重映射 SPI 引脚”积木时，自动把 SPI 接到板载屏的脚上（ESP32 内核）
-function gxepd2BoardSpiRemap(block, panelKey, cs, dc, rst, busy) {
-  if (gxepd2GetBoardCore().indexOf('esp32') < 0) return null;
-  var config = gxepd2BoardDisplay();
-  if (!config || !config.sclk || !config.mosi) return null;
-  if (panelKey !== config.panel || cs !== config.cs || dc !== config.dc || rst !== config.rst || busy !== config.busy) {
-    return null;
-  }
-  var workspace = block.workspace;
-  if (workspace && typeof workspace.getAllBlocks === 'function') {
-    var hasSpiBlock = workspace.getAllBlocks(false).some(function(other) {
-      return other.type === 'gxepd2_spi_pins' && (typeof other.isEnabled !== 'function' || other.isEnabled());
-    });
-    if (hasSpiBlock) return null;
-  }
-  return config;
-}
 
 function gxepd2AttachVarMonitor(block) {
   if (block._gxepd2VarMonitorAttached) {
@@ -226,6 +215,9 @@ Arduino.forBlock['gxepd2_setup'] = function(block, generator) {
   var dc = gxepd2ValueToCode(block, generator, 'DC', '17');
   var rst = gxepd2ValueToCode(block, generator, 'RST', '16');
   var busy = gxepd2ValueToCode(block, generator, 'BUSY', '4');
+  var sck = gxepd2ValueToCode(block, generator, 'SCK', '-1');
+  var miso = gxepd2ValueToCode(block, generator, 'MISO', '-1');
+  var mosi = gxepd2ValueToCode(block, generator, 'MOSI', '-1');
   var baud = block.getFieldValue('BAUD') || '0';
   var resetDuration = block.getFieldValue('RESET_DURATION') || '2';
   var initial = gxepd2Bool(block.getFieldValue('INITIAL'));
@@ -243,14 +235,15 @@ Arduino.forBlock['gxepd2_setup'] = function(block, generator) {
     varName + '(' + panel.driver + '(' + cs + ', ' + dc + ', ' + rst + ', ' + busy + '));';
   generator.addVariable(varName, declaration);
 
-  var code = varName + '.init(' + baud + ', ' + initial + ', ' + resetDuration + ', ' + pulldown + ');\n';
-  var boardSpi = gxepd2BoardSpiRemap(block, panelKey, cs, dc, rst, busy);
-  if (boardSpi) {
+  var code = '';
+  // 在 init 之前调用 SPI.begin 且不调用 SPI.end：
+  // 若 SD 卡等外设已先初始化全局 SPI，ESP32 的 SPIClass::begin 会直接跳过，不破坏已有总线和 MISO；
+  // 若墨水屏先初始化，显式传入 MISO 即可与后续共享总线的 SD 卡等外设共存。
+  if (gxepd2GetBoardCore().indexOf('esp32') >= 0 && sck !== '-1' && mosi !== '-1') {
     generator.addLibrary('SPI', '#include <SPI.h>');
-    code += 'SPI.end();\n' +
-      'SPI.begin(' + boardSpi.sclk + ', ' + (boardSpi.miso != null ? boardSpi.miso : '-1') + ', ' +
-      boardSpi.mosi + ', ' + boardSpi.cs + '); // 板载墨水屏的 SPI 引脚（开发板 displayConfig）\n';
+    code += 'SPI.begin(' + sck + ', ' + miso + ', ' + mosi + ', ' + cs + ');\n';
   }
+  code += varName + '.init(' + baud + ', ' + initial + ', ' + resetDuration + ', ' + pulldown + ');\n';
   return code;
 };
 
@@ -452,15 +445,4 @@ Arduino.forBlock['gxepd2_u8g2_text'] = function(block, generator) {
   var text = generator.valueToCode(block, 'TEXT', generator.ORDER_ATOMIC) || '""';
   return 'u8g2Fonts.setCursor(' + x + ', ' + y + ');\n' +
          'u8g2Fonts.print(' + text + ');\n';
-};
-
-// 重映射 SPI 引脚（ESP32/ESP32-C3 自定义 SCK/MOSI/MISO/CS）
-Arduino.forBlock['gxepd2_spi_pins'] = function(block, generator) {
-  generator.addLibrary('SPI', '#include <SPI.h>');
-  var sck = gxepd2ValueToCode(block, generator, 'SCK', '-1');
-  var miso = gxepd2ValueToCode(block, generator, 'MISO', '-1');
-  var mosi = gxepd2ValueToCode(block, generator, 'MOSI', '-1');
-  var cs = gxepd2ValueToCode(block, generator, 'CS', '-1');
-  return 'SPI.end();\n' +
-         'SPI.begin(' + sck + ', ' + miso + ', ' + mosi + ', ' + cs + ');\n';
 };

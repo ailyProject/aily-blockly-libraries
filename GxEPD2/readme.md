@@ -16,7 +16,7 @@ GxEPD2 Blockly blocks for SPI e-paper displays from Good Display and Waveshare.
 
 Arduino-compatible boards supported by GxEPD2. E-paper panels require 3.3V supply and 3.3V data lines.
 
-Boards with a matching `displayConfig` (e.g. linkbit) prefill the panel and pins; ESP32 also remaps SPI.
+Boards with matching `displayConfig` (e.g. linkbit) prefill the panel and pins in the toolbox.
 
 ## Description
 
