@@ -28,7 +28,7 @@ Serial communication library, supports serial port sending and receiving
 | Parameter | Values | Description |
 |-----------|--------|-------------|
 | TYPE | read(), peek(), parseInt(), parseFloat(), readString(), readStringUntil('\r'), readStringUntil('\n'), readStringUntil('\0') | serial_read |
-| UART | UART0, UART1 | serial_begin_esp32_custom |
+| UART | Dynamic per MCU. Query block_info for the selected board. | serial_begin_esp32_custom |
 
 ## ABS Examples
 
@@ -51,4 +51,4 @@ arduino_loop()
 3. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(true/false)`, variables, or nested value blocks.
 4. **UI-only extensions**: serial extensions refresh existing serial-port dropdowns and variable metadata; they do not add ABS arguments.
 
-5. **UART restoration (0.0.2)**: UART choices are prepared synchronously before saved fields load. ESP32-S3 supports UART0, UART1 and UART2; the list depends on the selected chip.
+5. **Hardware UARTs (0.0.3)**: Read the UART values from the runtime dropdown. ESP32-C3, S2 and H2 have UART0 and UART1. ESP32-S3 also has UART2. LP UART labels indicate pin restrictions on some chips. Verify board pin routing before selecting one. Use the stored UART value, without the label suffix.

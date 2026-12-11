@@ -245,56 +245,35 @@ function ensureSTM32HardwareSerial(serialPort, generator) {
   return `${serialPort}.setRx(${serialPins.rxPin});\n${serialPort}.setTx(${serialPins.txPin});\n`;
 }
 
-// 从 uploadParam 中获取 ESP32 芯片型号
-function getESP32ChipType() {
-  try {
-    const boardConfig = window['boardConfig'];
-    if (!boardConfig || !boardConfig.uploadParam) {
-      return null;
-    }
-    
-    // 解析 uploadParam，例如: "esptool --chip esp32s3"
-    const match = boardConfig.uploadParam.match(/--chip\s+(esp32\w*)/i);
-    if (match && match[1]) {
-      return match[1].toLowerCase();
-    }
-    
-    return null;
-  } catch (e) {
-    // console.error('获取 ESP32 芯片型号失败:', e);
-    return null;
-  }
-}
-
-// 根据芯片型号获取 UART 数量
-function getUARTCountForChip(chipType) {
-  if (!chipType) return 3; // 默认返回 3 个 UART
-  
-  // ESP32 芯片型号对应的 UART 数量
-  const uartMap = {
-    'esp32': 3,      // ESP32: UART0, UART1, UART2
-    'esp32s2': 2,    // ESP32-S2: UART0, UART1
-    'esp32s3': 3,    // ESP32-S3: UART0, UART1, UART2
-    'esp32c3': 2,    // ESP32-C3: UART0, UART1
-    'esp32c6': 3,    // ESP32-C6: UART0, UART1, UART2
-    'esp32h2': 3,    // ESP32-H2: UART0, UART1, UART2
-    'esp32p4': 6,    // ESP32-P4: UART0-UART5
-  };
-  
-  return uartMap[chipType] || 3; // 默认 3 个
-}
-
-// 生成 UART 选项
+// ESP-IDF soc_caps.h: HardwareSerial uses SOC_UART_NUM, including LP UARTs.
+// serialPort describes named board aliases, not the complete hardware range.
 function generateUARTOptions() {
-  const chipType = getESP32ChipType();
-  const uartCount = getUARTCountForChip(chipType);
-  
-  const options = [];
-  for (let i = 0; i < uartCount; i++) {
-    options.push([`UART${i}`, `UART${i}`]);
-  }
-  
-  return options;
+  const board = window['boardConfig'] || {};
+  const targets = {
+    esp32:   { count: 3 },
+    esp32s2: { count: 2 },
+    esp32s3: { count: 3 },
+    esp32s31: { count: 5, lp: 4 },
+    esp32c2: { count: 2 },
+    esp32c3: { count: 2 },
+    esp32c5: { count: 3, lp: 2 },
+    esp32c6: { count: 3, lp: 2 },
+    esp32c61: { count: 3 },
+    esp32h2: { count: 2 },
+    esp32p4: { count: 6, lp: 5 },
+  };
+  // Only the board id in a FQBN can identify the chip. Its vendor and
+  // architecture often both read "esp32", even on two-port variants.
+  const type = String(board.type || '').split(':');
+  const legacy = String(board.uploadParam || '').match(/(?:^|\s)--chip(?:\s+|=)["']?([\w-]+)/i);
+  const candidates = [board.mcu, type.length === 1 ? type[0] : type[2], legacy && legacy[1]];
+  const chip = candidates.map(value => String(value || '').trim().toLowerCase().replace(/[-_]/g, ''))
+    .find(value => Object.prototype.hasOwnProperty.call(targets, value));
+  const target = targets[chip] || { count: 2 };
+  return Array.from({ length: target.count }, (_, index) => {
+    const port = 'UART' + index;
+    return [index === target.lp ? port + ' (LP UART)' : port, port];
+  });
 }
 
 function loadExistingSerialBlockToToolbox(workspace) {
