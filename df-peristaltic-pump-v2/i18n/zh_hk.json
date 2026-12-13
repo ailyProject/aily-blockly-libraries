@@ -1,0 +1,79 @@
+{
+  "pump_calibrate": {
+    "message0": "校準蠕動泵 %1 實測體積 %2 毫升",
+    "tooltip": "阻塞式校準：以全速運行CALIBRATION_TIME(15秒)後按實測體積計算流量並寫入EEPROM，成功返回true；需先排空/充滿管路",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_init": {
+    "message0": "初始化蠕動泵 %1 信號引腳 %2",
+    "tooltip": "初始化Gravity蠕動泵V2（DFR1261），信號引腳輸出舵機PPM波形；模組需DC12V供電",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_is_finished": {
+    "message0": "蠕動泵 %1 本次任務已完成",
+    "tooltip": "任務開始後為false，正常結束或被停止後為true",
+    "args0": [
+      null
+    ]
+  },
+  "pump_planned_runtime": {
+    "message0": "蠕動泵 %1 預計運行時間(秒)",
+    "tooltip": "定量泵取任務啟動時由目標體積與流量計算出的預計運行時間",
+    "args0": [
+      null
+    ]
+  },
+  "pump_start_run": {
+    "message0": "蠕動泵 %1 速度 %2 運行 %3 毫秒",
+    "tooltip": "非阻塞啟動定速定時任務，速度0~180（0反轉全速，90停止，180正轉全速）；啟動成功返回true，已有任務在跑時返回false",
+    "args0": [
+      null,
+      null,
+      null
+    ]
+  },
+  "pump_start_timer": {
+    "message0": "蠕動泵 %1 定時泵取 %2 毫秒",
+    "tooltip": "非阻塞按時間泵取，預計體積由校準後的流量計算；未校準或已有任務時返回false",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_start_volume": {
+    "message0": "蠕動泵 %1 定量泵取 %2 毫升",
+    "tooltip": "非阻塞按體積泵取，需先用校準積木寫入流量；未校準或已有任務時返回false",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_stop": {
+    "message0": "蠕動泵 %1 立即停止",
+    "tooltip": "立即停止當前任務並輸出停止脈寬，會觸發對應的完成回調",
+    "args0": [
+      null
+    ]
+  },
+  "pump_update": {
+    "message0": "蠕動泵 %1 更新狀態",
+    "tooltip": "非阻塞任務的核心：必須在loop中反覆呼叫，否則泵不會停止也不會產生進度回調",
+    "args0": [
+      null
+    ]
+  },
+  "pump_volume": {
+    "message0": "蠕動泵 %1 已泵取體積(毫升)",
+    "tooltip": "由50ms進度回調更新的累計泵取體積；定時泵取與定量泵取任務均有效",
+    "args0": [
+      null
+    ]
+  },
+  "toolbox_name": "Gravity蠕動泵V2"
+}
