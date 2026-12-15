@@ -1,0 +1,158 @@
+{
+  "fp01_delete_all": {
+    "message0": "FP01 %1 刪除所有使用者",
+    "tooltip": "清空模組內全部人臉與掌紋特徵庫，成功返回true",
+    "args0": [
+      null
+    ]
+  },
+  "fp01_delete_user": {
+    "message0": "FP01 %1 刪除ID為 %2 的使用者",
+    "tooltip": "按ID刪除使用者，ID範圍1-800，刪除成功返回true",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "fp01_enroll": {
+    "message0": "FP01 %1 註冊使用者 類型 %2 名稱 %3 權限 %4",
+    "tooltip": "註冊人臉或掌紋，返回結果碼：1成功 2已存在 3超時 -1無回應 -2參數錯誤；註冊約需10秒",
+    "args0": [
+      null,
+      {
+        "options": [
+          [
+            "人臉",
+            "1"
+          ],
+          [
+            "靜脈掌紋",
+            "2"
+          ]
+        ]
+      },
+      null,
+      {
+        "options": [
+          [
+            "一般使用者",
+            "0"
+          ],
+          [
+            "管理員",
+            "1"
+          ]
+        ]
+      }
+    ]
+  },
+  "fp01_face_count": {
+    "message0": "FP01 %1 人臉使用者數量",
+    "tooltip": "查詢已註冊的人臉使用者數量；無回應返回-1",
+    "args0": [
+      null
+    ]
+  },
+  "fp01_face_ids": {
+    "message0": "FP01 %1 人臉使用者ID列表",
+    "tooltip": "讀取全部人臉使用者ID，返回逗號分隔字串，最多50個",
+    "args0": [
+      null
+    ]
+  },
+  "fp01_init": {
+    "message0": "初始化FP01傳感器 %1 串口 %2 RX引腳 %3 TX引腳 %4",
+    "tooltip": "初始化FP01，波特率固定115200，模組上電後需約2秒啟動",
+    "args0": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "fp01_is_ready": {
+    "message0": "FP01 %1 已就緒",
+    "tooltip": "讀取模組狀態，返回是否處於待機就緒狀態",
+    "args0": [
+      null
+    ]
+  },
+  "fp01_last_enroll_id": {
+    "message0": "上次註冊的使用者ID",
+    "tooltip": "讀取最近一次註冊成功分配的使用者ID；人臉為1-500，掌紋為501-800"
+  },
+  "fp01_palm_count": {
+    "message0": "FP01 %1 掌紋使用者數量",
+    "tooltip": "查詢已註冊的靜脈掌紋使用者數量；無回應返回-1",
+    "args0": [
+      null
+    ]
+  },
+  "fp01_recognize": {
+    "message0": "FP01 %1 識別使用者",
+    "tooltip": "觸發一次識別，返回結果碼：1成功 2超時 3未找到 -1無回應；成功後可用識別資訊積木讀取使用者",
+    "args0": [
+      null
+    ]
+  },
+  "fp01_recognized_id": {
+    "message0": "識別到的使用者ID",
+    "tooltip": "讀取最近一次識別成功使用者的ID"
+  },
+  "fp01_recognized_is_admin": {
+    "message0": "識別到的是管理員",
+    "tooltip": "判斷最近一次識別到的使用者是否為管理員"
+  },
+  "fp01_recognized_is_face": {
+    "message0": "識別到的是人臉使用者",
+    "tooltip": "判斷最近一次識別到的使用者屬於人臉還是靜脈掌紋"
+  },
+  "fp01_recognized_name": {
+    "message0": "識別到的使用者名稱",
+    "tooltip": "讀取最近一次識別成功使用者的名稱"
+  },
+  "fp01_set_led": {
+    "message0": "FP01 %1 指示燈 顏色 %2 狀態 %3",
+    "tooltip": "控制模組指示燈顏色與亮滅，成功返回true",
+    "args0": [
+      null,
+      {
+        "options": [
+          [
+            "綠色",
+            "0"
+          ],
+          [
+            "紅色",
+            "1"
+          ],
+          [
+            "白色",
+            "2"
+          ]
+        ]
+      },
+      {
+        "options": [
+          [
+            "點亮",
+            "0"
+          ],
+          [
+            "熄滅",
+            "1"
+          ]
+        ]
+      }
+    ]
+  },
+  "fp01_wait_ready": {
+    "message0": "等待FP01 %1 就緒 最長 %2 毫秒",
+    "tooltip": "輪詢等待模組就緒，超時返回false；此積木會阻塞程式",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "toolbox_name": "FP01人臉掌紋識別"
+}
