@@ -21,7 +21,7 @@ Allocation-free animated OLED menu framework based on U8g2.
 | `astraui_create_separator` | Statement | VAR(field_input), PAGE(field_variable), LABEL(field_input), ID(field_number) | `astraui_create_separator("separatorItem", $rootPage, "Status", 0)` | `rootPage.add(separatorItem);` |
 | `astraui_set_data_value` | Statement | DATA_VAR(field_variable), VALUE(input_value), VAR(field_variable) | `astraui_set_data_value($statusValue, math_number(0), $ui)` | `statusValue = 1; ↵ ui.invalidate();` |
 | `astraui_data_value` | Value | DATA_VAR(field_variable) | `astraui_data_value($statusValue)` | `statusValue` |
-| `astraui_set_item_state` | Statement | ITEM(field_variable), PROPERTY(dropdown), STATE(input_value), VAR(field_variable) | `astraui_set_item_state($actionItem, setEnabled, logic_boolean(TRUE), $ui)` | `actionItem.setEnabled(true); ↵ ui.invalidate();` |
+| `astraui_set_item_state` | Statement | ITEM(field_variable), PROPERTY(dropdown), STATE(input_value), VAR(field_variable) | `astraui_set_item_state($actionItem, setEnabled, logic_boolean(true), $ui)` | `actionItem.setEnabled(true); ↵ ui.invalidate();` |
 | `astraui_set_item_label` | Statement | ITEM(field_variable), LABEL(field_input), VAR(field_variable) | `astraui_set_item_label($actionItem, "New label", $ui)` | `actionItem.setLabel("New label"); ↵ ui.invalidate();` |
 | `astraui_set_item_icon` | Statement | ITEM(field_variable), BITMAP(field_input), WIDTH(input_value), HEIGHT(input_value), VAR(field_variable) | `astraui_set_item_icon($actionItem, "iconBitmap", math_number(0), math_number(0), $ui)` | `actionItem.setIcon(iconBitmap, 1, 1); ↵ ui.invalidate();` |
 | `astraui_set_page_options` | Statement | PAGE(field_variable), SHOW_TITLE(dropdown), WRAP(dropdown) | `astraui_set_page_options($rootPage, GLOBAL, GLOBAL)` | `rootPage.useGlobalTitleSetting(); ↵ rootPage.useGlobalWrapSetting();` |
@@ -37,7 +37,7 @@ Allocation-free animated OLED menu framework based on U8g2.
 | `astraui_ui_command` | Statement | VAR(field_variable), COMMAND(dropdown) | `astraui_ui_command($ui, invalidate)` | `ui.invalidate();` |
 | `astraui_open_page` | Statement | VAR(field_variable), PAGE(field_variable) | `astraui_open_page($ui, $settingsPage)` | `(void)ui.open(settingsPage);` |
 | `astraui_focus` | Statement | VAR(field_variable), INDEX(input_value), ANIMATE(field_checkbox) | `astraui_focus($ui, math_number(0), TRUE)` | `(void)ui.focus(1, true);` |
-| `astraui_set_power_save` | Statement | VAR(field_variable), ENABLED(input_value) | `astraui_set_power_save($ui, logic_boolean(TRUE))` | `ui.setPowerSave(true);` |
+| `astraui_set_power_save` | Statement | VAR(field_variable), ENABLED(input_value) | `astraui_set_power_save($ui, logic_boolean(true))` | `ui.setPowerSave(true);` |
 | `astraui_status` | Value | VAR(field_variable), STATUS(dropdown) | `astraui_status($ui, isBegun)` | `ui.isBegun()` |
 | `astraui_focus_index` | Value | VAR(field_variable) | `astraui_focus_index($ui)` | `ui.focusIndex()` |
 | `astraui_navigation_depth` | Value | VAR(field_variable) | `astraui_navigation_depth($ui)` | `ui.navigationDepth()` |

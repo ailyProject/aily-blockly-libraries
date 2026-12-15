@@ -33,7 +33,7 @@ ESP32 OpenThread 网络积木，支持数据集、Thread 网络启动、角色�
 
 | Block Type | Connection | Parameters (block.json order) | ABS Format | Generated Code |
 |------------|------------|-------------------------|------------|----------------|
-| `esp32_openthread_begin` | Statement | AUTO(input_value) | `esp32_openthread_begin(logic_boolean(TRUE))` | `OThread.begin(true);` |
+| `esp32_openthread_begin` | Statement | AUTO(input_value) | `esp32_openthread_begin(logic_boolean(true))` | `OThread.begin(true);` |
 | `esp32_openthread_end` | Statement | (none) | `esp32_openthread_end()` | `OThread.end();` |
 | `esp32_openthread_control` | Statement | ACTION(dropdown) | `esp32_openthread_control(start)` | `OThread.start();` |
 | `esp32_openthread_running` | Value | (none) | `esp32_openthread_running()` | `(bool)OThread` |
@@ -56,5 +56,5 @@ ESP32 OpenThread 网络积木，支持数据集、Thread 网络启动、角色�
 
 ```abs
 arduino_setup()
-    esp32_openthread_begin(logic_boolean(TRUE))
+    esp32_openthread_begin(logic_boolean(true))
 ```

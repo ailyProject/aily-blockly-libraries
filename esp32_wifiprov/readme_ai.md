@@ -29,8 +29,8 @@ ESP32 WiFiProv 配网积木，提供 SoftAP/BLE 配网、自动停止控制和�
 
 | Block Type | Connection | Parameters (block.json order) | ABS Format | Generated Code |
 |------------|------------|-------------------------|------------|----------------|
-| `esp32_wifiprov_begin_softap` | Statement | NAME(input_value), POP(input_value), KEY(input_value), RESET(input_value) | `esp32_wifiprov_begin_softap(text("value"), text("value"), text("value"), logic_boolean(TRUE))` | `WiFiProv.beginProvision(NETWORK_PROV_SCHEME_SOFTAP, NETWORK_PROV_SCHEME_HANDLER_NONE, NETWORK_PROV_SECURITY, "value", "value", "value", NULL, true);` |
-| `esp32_wifiprov_begin_ble` | Statement | NAME(input_value), POP(input_value), RESET(input_value) | `esp32_wifiprov_begin_ble(text("value"), text("value"), logic_boolean(TRUE))` | `#if (defined(CONFIG_BLUEDROID_ENABLED) &#124;&#124; defined(CONFIG_NIMBLE_ENABLED)) && __has_include("esp_bt.h") ↵ WiFiProv.beginProvision(NETWORK_PROV_SCHEME_BLE, NETWORK_PROV_SCHEME_HANDLER_FREE_BTDM, NETWORK_PROV_SECURITY, "value", "value", NULL, NULL, true); ↵ #endif` |
+| `esp32_wifiprov_begin_softap` | Statement | NAME(input_value), POP(input_value), KEY(input_value), RESET(input_value) | `esp32_wifiprov_begin_softap(text("value"), text("value"), text("value"), logic_boolean(true))` | `WiFiProv.beginProvision(NETWORK_PROV_SCHEME_SOFTAP, NETWORK_PROV_SCHEME_HANDLER_NONE, NETWORK_PROV_SECURITY, "value", "value", "value", NULL, true);` |
+| `esp32_wifiprov_begin_ble` | Statement | NAME(input_value), POP(input_value), RESET(input_value) | `esp32_wifiprov_begin_ble(text("value"), text("value"), logic_boolean(true))` | `#if (defined(CONFIG_BLUEDROID_ENABLED) &#124;&#124; defined(CONFIG_NIMBLE_ENABLED)) && __has_include("esp_bt.h") ↵ WiFiProv.beginProvision(NETWORK_PROV_SCHEME_BLE, NETWORK_PROV_SCHEME_HANDLER_FREE_BTDM, NETWORK_PROV_SECURITY, "value", "value", NULL, NULL, true); ↵ #endif` |
 | `esp32_wifiprov_end` | Statement | (none) | `esp32_wifiprov_end()` | `WiFiProv.endProvision();` |
 | `esp32_wifiprov_disable_auto_stop` | Value | DELAY(input_value) | `esp32_wifiprov_disable_auto_stop(math_number(1000))` | `WiFiProv.disableAutoStop(1)` |
 | `esp32_wifiprov_print_qr` | Statement | NAME(input_value), POP(input_value), TRANSPORT(dropdown) | `esp32_wifiprov_print_qr(text("value"), text("value"), softap)` | `WiFiProv.printQR("value", "value", "softap", Serial);` |
@@ -46,5 +46,5 @@ ESP32 WiFiProv 配网积木，提供 SoftAP/BLE 配网、自动停止控制和�
 
 ```abs
 arduino_setup()
-    esp32_wifiprov_begin_softap(text("value"), text("value"), text("value"), logic_boolean(TRUE))
+    esp32_wifiprov_begin_softap(text("value"), text("value"), text("value"), logic_boolean(true))
 ```

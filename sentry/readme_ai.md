@@ -29,7 +29,7 @@ Sentry1、Sentry2、Sentry3 三型号独立的 Blockly 代码生成库。
 | `sentry1_camera_awb` | Statement | VAR(field_variable), AWB(dropdown) | `sentry1_camera_awb($sentry1, kAutoWhiteBalance)` | `sentry1.CameraSetAwb(kAutoWhiteBalance);` |
 | `sentry1_vision_default` | Statement | VAR(field_variable), VISION(dropdown) | `sentry1_vision_default($sentry1, 1)` | `static_cast<SentryFactory&>(sentry1).VisionSetDefault(1);` |
 | `sentry1_restart` | Statement | VAR(field_variable) | `sentry1_restart($sentry1)` | `sentry1.SensorSetRestart();` |
-| `sentry1_sensor_default` | Statement | VAR(field_variable), VISION_ONLY(input_value) | `sentry1_sensor_default($sentry1, logic_boolean(TRUE))` | `sentry1.SensorSetDefault(true);` |
+| `sentry1_sensor_default` | Statement | VAR(field_variable), VISION_ONLY(input_value) | `sentry1_sensor_default($sentry1, logic_boolean(true))` | `sentry1.SensorSetDefault(true);` |
 | `sentry1_detected_count` | Value | VAR(field_variable), VISION(dropdown) | `sentry1_detected_count($sentry1, 1)` | `static_cast<SentryFactory&>(sentry1).GetValue(1, kStatus, 1)` |
 | `sentry1_get_value` | Value | VAR(field_variable), VISION(dropdown), ID(input_value), INFO(dropdown) | `sentry1_get_value($sentry1, 1, math_number(0), kXValue)` | `static_cast<SentryFactory&>(sentry1).GetValue(1, kXValue, 1)` |
 | `sentry1_detected_label` | Value | VAR(field_variable), VISION(dropdown), ID(input_value), LABEL(input_value) | `sentry1_detected_label($sentry1, 1, math_number(0), math_number(0))` | `(static_cast<SentryFactory&>(sentry1).GetValue(1, kLabel, 1) == 1)` |
@@ -51,11 +51,11 @@ Sentry1、Sentry2、Sentry3 三型号独立的 Blockly 代码生成库。
 | `sentry2_camera_awb` | Statement | VAR(field_variable), AWB(dropdown) | `sentry2_camera_awb($sentry2, kAutoWhiteBalance)` | `sentry2.CameraSetAwb(kAutoWhiteBalance);` |
 | `sentry2_set_coordinate` | Statement | VAR(field_variable), COORDINATE(dropdown) | `sentry2_set_coordinate($sentry2, kAbsoluteCoordinate)` | `sentry2.SeneorSetCoordinateType(kAbsoluteCoordinate);` |
 | `sentry2_vision_default` | Statement | VAR(field_variable), VISION(dropdown) | `sentry2_vision_default($sentry2, 1)` | `static_cast<SentryFactory&>(sentry2).VisionSetDefault(1);` |
-| `sentry2_screen_config` | Statement | VAR(field_variable), ENABLE(input_value), USER_ONLY(input_value) | `sentry2_screen_config($sentry2, logic_boolean(TRUE), logic_boolean(TRUE))` | `sentry2.ScreenConfig(true, true);` |
+| `sentry2_screen_config` | Statement | VAR(field_variable), ENABLE(input_value), USER_ONLY(input_value) | `sentry2_screen_config($sentry2, logic_boolean(true), logic_boolean(true))` | `sentry2.ScreenConfig(true, true);` |
 | `sentry2_screen_fill` | Statement | VAR(field_variable), IMAGE_ID(input_value), RED(input_value), GREEN(input_value), BLUE(input_value) | `sentry2_screen_fill($sentry2, math_number(0), math_number(0), math_number(0), math_number(0))` | `sentry2.ScreenFill(1, 1, 1, 1);` |
 | `sentry2_snapshot` | Statement | VAR(field_variable), DEST(dropdown), SOURCE(dropdown), FORMAT(dropdown) | `sentry2_snapshot($sentry2, kSnapshot2SD, kSnapshotFromCamera, kSnapshotTypeRGB565)` | `sentry2.Snapshot(kSnapshot2SD, kSnapshotFromCamera, kSnapshotTypeRGB565);` |
 | `sentry2_restart` | Statement | VAR(field_variable) | `sentry2_restart($sentry2)` | `sentry2.SensorSetRestart();` |
-| `sentry2_sensor_default` | Statement | VAR(field_variable), VISION_ONLY(input_value) | `sentry2_sensor_default($sentry2, logic_boolean(TRUE))` | `sentry2.SensorSetDefault(true);` |
+| `sentry2_sensor_default` | Statement | VAR(field_variable), VISION_ONLY(input_value) | `sentry2_sensor_default($sentry2, logic_boolean(true))` | `sentry2.SensorSetDefault(true);` |
 | `sentry2_detected_count` | Value | VAR(field_variable), VISION(dropdown) | `sentry2_detected_count($sentry2, 1)` | `static_cast<SentryFactory&>(sentry2).GetValue(1, kStatus, 1)` |
 | `sentry2_get_value` | Value | VAR(field_variable), VISION(dropdown), ID(input_value), INFO(dropdown) | `sentry2_get_value($sentry2, 1, math_number(0), kXValue)` | `static_cast<SentryFactory&>(sentry2).GetValue(1, kXValue, 1)` |
 | `sentry2_detected_label` | Value | VAR(field_variable), VISION(dropdown), ID(input_value), LABEL(input_value) | `sentry2_detected_label($sentry2, 1, math_number(0), math_number(0))` | `(static_cast<SentryFactory&>(sentry2).GetValue(1, kLabel, 1) == 1)` |
@@ -82,11 +82,11 @@ Sentry1、Sentry2、Sentry3 三型号独立的 Blockly 代码生成库。
 | `sentry3_camera_awb` | Statement | VAR(field_variable), AWB(dropdown) | `sentry3_camera_awb($sentry3, kAutoWhiteBalance)` | `sentry3.CameraSetAwb(kAutoWhiteBalance);` |
 | `sentry3_set_coordinate` | Statement | VAR(field_variable), COORDINATE(dropdown) | `sentry3_set_coordinate($sentry3, kAbsoluteCoordinate)` | `sentry3.SeneorSetCoordinateType(kAbsoluteCoordinate);` |
 | `sentry3_vision_default` | Statement | VAR(field_variable), VISION(dropdown) | `sentry3_vision_default($sentry3, 1)` | `static_cast<SentryFactory&>(sentry3).VisionSetDefault(1);` |
-| `sentry3_screen_config` | Statement | VAR(field_variable), ENABLE(input_value), USER_ONLY(input_value) | `sentry3_screen_config($sentry3, logic_boolean(TRUE), logic_boolean(TRUE))` | `sentry3.ScreenConfig(true, true);` |
+| `sentry3_screen_config` | Statement | VAR(field_variable), ENABLE(input_value), USER_ONLY(input_value) | `sentry3_screen_config($sentry3, logic_boolean(true), logic_boolean(true))` | `sentry3.ScreenConfig(true, true);` |
 | `sentry3_screen_fill` | Statement | VAR(field_variable), IMAGE_ID(input_value), RED(input_value), GREEN(input_value), BLUE(input_value) | `sentry3_screen_fill($sentry3, math_number(0), math_number(0), math_number(0), math_number(0))` | `sentry3.ScreenFill(1, 1, 1, 1);` |
 | `sentry3_snapshot` | Statement | VAR(field_variable), DEST(dropdown), SOURCE(dropdown), FORMAT(dropdown) | `sentry3_snapshot($sentry3, kSnapshot2SD, kSnapshotFromCamera, kSnapshotTypeRGB565)` | `sentry3.Snapshot(kSnapshot2SD, kSnapshotFromCamera, kSnapshotTypeRGB565);` |
 | `sentry3_restart` | Statement | VAR(field_variable) | `sentry3_restart($sentry3)` | `sentry3.SensorSetRestart();` |
-| `sentry3_sensor_default` | Statement | VAR(field_variable), VISION_ONLY(input_value) | `sentry3_sensor_default($sentry3, logic_boolean(TRUE))` | `sentry3.SensorSetDefault(true);` |
+| `sentry3_sensor_default` | Statement | VAR(field_variable), VISION_ONLY(input_value) | `sentry3_sensor_default($sentry3, logic_boolean(true))` | `sentry3.SensorSetDefault(true);` |
 | `sentry3_detected_count` | Value | VAR(field_variable), VISION(dropdown) | `sentry3_detected_count($sentry3, 1)` | `static_cast<SentryFactory&>(sentry3).GetValue(1, kStatus, 1)` |
 | `sentry3_get_value` | Value | VAR(field_variable), VISION(dropdown), ID(input_value), INFO(dropdown) | `sentry3_get_value($sentry3, 1, math_number(0), kXValue)` | `static_cast<SentryFactory&>(sentry3).GetValue(1, kXValue, 1)` |
 | `sentry3_detected_label` | Value | VAR(field_variable), VISION(dropdown), ID(input_value), LABEL(input_value) | `sentry3_detected_label($sentry3, 1, math_number(0), math_number(0))` | `(static_cast<SentryFactory&>(sentry3).GetValue(1, kLabel, 1) == 1)` |
@@ -102,7 +102,7 @@ Sentry1、Sentry2、Sentry3 三型号独立的 Blockly 代码生成库。
 | `sentry3_llm_api_key` | Statement | VAR(field_variable), KEY(input_value) | `sentry3_llm_api_key($sentry3, text("value"))` | `if (sentry3.LLM()) { sentry3.LLM()->SetAPIKey(String("value").c_str()); }` |
 | `sentry3_llm_prompt` | Statement | VAR(field_variable), PROMPT(input_value) | `sentry3_llm_prompt($sentry3, text("value"))` | `if (sentry3.LLM()) { sentry3.LLM()->SetSystemPrompt(String("value").c_str()); }` |
 | `sentry3_llm_voice` | Statement | VAR(field_variable), VOICE(input_value) | `sentry3_llm_voice($sentry3, text("value"))` | `if (sentry3.LLM()) { sentry3.LLM()->SetVoice(String("value").c_str()); }` |
-| `sentry3_llm_thinking` | Statement | VAR(field_variable), ENABLE(input_value) | `sentry3_llm_thinking($sentry3, logic_boolean(TRUE))` | `if (sentry3.LLM()) { sentry3.LLM()->EnableThinking(true); }` |
+| `sentry3_llm_thinking` | Statement | VAR(field_variable), ENABLE(input_value) | `sentry3_llm_thinking($sentry3, logic_boolean(true))` | `if (sentry3.LLM()) { sentry3.LLM()->EnableThinking(true); }` |
 | `sentry3_llm_chat` | Value | VAR(field_variable), TEXT(input_value) | `sentry3_llm_chat($sentry3, text("value"))` | `ailySentry3Chat(sentry3, String("value"))` |
 | `sentry3_llm_tts` | Statement | VAR(field_variable), TEXT(input_value) | `sentry3_llm_tts($sentry3, text("value"))` | `if (sentry3.LLM()) { sentry3.LLM()->TextToSpeech(String("value").c_str()); }` |
 

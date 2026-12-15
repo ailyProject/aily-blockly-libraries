@@ -27,7 +27,7 @@ ESP32 NVS non-volatile storage library aligned with the ESP32 Arduino Preference
 | `esp32_preferences_put_ulong64` | Statement | KEY(input_value), VALUE(input_value) | `esp32_preferences_put_ulong64(text("value"), math_number(0))` | `preferences.putULong64("value", 1);` |
 | `esp32_preferences_put_float` | Statement | KEY(input_value), VALUE(input_value) | `esp32_preferences_put_float(text("value"), math_number(0))` | `preferences.putFloat("value", 1);` |
 | `esp32_preferences_put_double` | Statement | KEY(input_value), VALUE(input_value) | `esp32_preferences_put_double(text("value"), math_number(0))` | `preferences.putDouble("value", 1);` |
-| `esp32_preferences_put_bool` | Statement | KEY(input_value), VALUE(input_value) | `esp32_preferences_put_bool(text("value"), logic_boolean(TRUE))` | `preferences.putBool("value", true);` |
+| `esp32_preferences_put_bool` | Statement | KEY(input_value), VALUE(input_value) | `esp32_preferences_put_bool(text("value"), logic_boolean(true))` | `preferences.putBool("value", true);` |
 | `esp32_preferences_put_string` | Statement | KEY(input_value), VALUE(input_value) | `esp32_preferences_put_string(text("value"), text("value"))` | `preferences.putString("value", "value");` |
 | `esp32_preferences_put_bytes` | Statement | KEY(input_value), BUFFER(field_input), LENGTH(input_value) | `esp32_preferences_put_bytes(text("value"), "buffer", math_number(0))` | `preferences.putBytes("value", buffer, 1);` |
 | `esp32_preferences_get_char` | Value | KEY(input_value), DEFAULT(input_value) | `esp32_preferences_get_char(text("value"), math_number(0))` | `preferences.getChar("value", 1)` |
@@ -42,7 +42,7 @@ ESP32 NVS non-volatile storage library aligned with the ESP32 Arduino Preference
 | `esp32_preferences_get_ulong64` | Value | KEY(input_value), DEFAULT(input_value) | `esp32_preferences_get_ulong64(text("value"), math_number(0))` | `preferences.getULong64("value", 1)` |
 | `esp32_preferences_get_float` | Value | KEY(input_value), DEFAULT(input_value) | `esp32_preferences_get_float(text("value"), math_number(0))` | `preferences.getFloat("value", 1)` |
 | `esp32_preferences_get_double` | Value | KEY(input_value), DEFAULT(input_value) | `esp32_preferences_get_double(text("value"), math_number(0))` | `preferences.getDouble("value", 1)` |
-| `esp32_preferences_get_bool` | Value | KEY(input_value), DEFAULT(input_value) | `esp32_preferences_get_bool(text("value"), logic_boolean(TRUE))` | `preferences.getBool("value", true)` |
+| `esp32_preferences_get_bool` | Value | KEY(input_value), DEFAULT(input_value) | `esp32_preferences_get_bool(text("value"), logic_boolean(true))` | `preferences.getBool("value", true)` |
 | `esp32_preferences_get_string` | Value | KEY(input_value), DEFAULT(input_value) | `esp32_preferences_get_string(text("value"), text("value"))` | `preferences.getString("value", "value")` |
 | `esp32_preferences_get_bytes` | Value | KEY(input_value), BUFFER(field_input), MAX_LENGTH(input_value) | `esp32_preferences_get_bytes(text("value"), "buffer", math_number(0))` | `preferences.getBytes("value", buffer, 1)` |
 | `esp32_preferences_get_string_length` | Value | KEY(input_value) | `esp32_preferences_get_string_length(text("value"))` | `preferences.getStringLength("value")` |
