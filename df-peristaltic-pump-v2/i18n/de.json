@@ -1,0 +1,79 @@
+{
+  "pump_calibrate": {
+    "message0": "Schlauchpumpe %1 kalibrieren, gemessenes Volumen %2 ml",
+    "tooltip": "Blockierende Kalibrierung: läuft CALIBRATION_TIME (15 s) mit voller Geschwindigkeit, berechnet dann die Förderrate aus dem gemessenen Volumen und schreibt sie ins EEPROM; true bei Erfolg. Schlauch vorher füllen",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_init": {
+    "message0": "Schlauchpumpe %1 initialisieren, Signalpin %2",
+    "tooltip": "Initialisiert die Gravity Schlauchpumpe V2 (DFR1261); der Signalpin gibt ein Servo-PPM-Signal aus, das Modul benötigt DC 12 V",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_is_finished": {
+    "message0": "Schlauchpumpe %1 aktuelle Aufgabe abgeschlossen",
+    "tooltip": "false nach dem Start, true nach normalem Ende oder Stopp",
+    "args0": [
+      null
+    ]
+  },
+  "pump_planned_runtime": {
+    "message0": "Schlauchpumpe %1 erwartete Laufzeit (s)",
+    "tooltip": "Erwartete Laufzeit, berechnet aus Zielvolumen und Förderrate beim Start einer volumengesteuerten Aufgabe",
+    "args0": [
+      null
+    ]
+  },
+  "pump_start_run": {
+    "message0": "Schlauchpumpe %1 Geschwindigkeit %2 für %3 ms laufen",
+    "tooltip": "Startet eine nicht blockierende zeitgesteuerte Aufgabe mit fester Geschwindigkeit; Geschwindigkeit 0–180 (0 volle Rückwärtsfahrt, 90 Stopp, 180 volle Vorwärtsfahrt); true bei Erfolg, false wenn bereits eine Aufgabe läuft",
+    "args0": [
+      null,
+      null,
+      null
+    ]
+  },
+  "pump_start_timer": {
+    "message0": "Schlauchpumpe %1 zeitgesteuertes Pumpen %2 ms",
+    "tooltip": "Nicht blockierendes zeitgesteuertes Pumpen; das erwartete Volumen wird aus der kalibrierten Förderrate berechnet; false wenn unkalibriert oder eine Aufgabe läuft",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_start_volume": {
+    "message0": "Schlauchpumpe %1 volumengesteuertes Pumpen %2 ml",
+    "tooltip": "Nicht blockierendes volumengesteuertes Pumpen; die Förderrate muss zuerst mit dem Kalibrierblock geschrieben werden; false wenn unkalibriert oder eine Aufgabe läuft",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_stop": {
+    "message0": "Schlauchpumpe %1 sofort stoppen",
+    "tooltip": "Stoppt die aktuelle Aufgabe sofort und gibt die Stopp-Pulsweite aus; der passende Abschluss-Callback wird ausgelöst",
+    "args0": [
+      null
+    ]
+  },
+  "pump_update": {
+    "message0": "Schlauchpumpe %1 Status aktualisieren",
+    "tooltip": "Kern der nicht blockierenden Aufgabe: muss in loop() wiederholt aufgerufen werden, sonst stoppt die Pumpe nicht und es gibt keine Fortschritts-Callbacks",
+    "args0": [
+      null
+    ]
+  },
+  "pump_volume": {
+    "message0": "Schlauchpumpe %1 gefördertes Volumen (ml)",
+    "tooltip": "Kumuliertes Fördervolumen, aktualisiert durch den 50-ms-Fortschritts-Callback; gilt für zeit- und volumengesteuerte Aufgaben",
+    "args0": [
+      null
+    ]
+  },
+  "toolbox_name": "Gravity Schlauchpumpe V2"
+}

@@ -1,0 +1,79 @@
+{
+  "pump_calibrate": {
+    "message0": "Calibrer la pompe péristaltique %1, volume mesuré %2 ml",
+    "tooltip": "Calibration bloquante : tourne à pleine vitesse pendant CALIBRATION_TIME (15 s), puis calcule le débit à partir du volume mesuré et l'écrit dans l'EEPROM ; true en cas de succès. Amorcer le tube au préalable",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_init": {
+    "message0": "Initialiser la pompe péristaltique %1, broche de signal %2",
+    "tooltip": "Initialise la pompe péristaltique Gravity V2 (DFR1261) ; la broche de signal émet un signal PPM de servo et le module nécessite une alimentation DC 12 V",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_is_finished": {
+    "message0": "Pompe péristaltique %1 tâche terminée",
+    "tooltip": "false après le démarrage, true après une fin normale ou un arrêt",
+    "args0": [
+      null
+    ]
+  },
+  "pump_planned_runtime": {
+    "message0": "Pompe péristaltique %1 durée prévue (s)",
+    "tooltip": "Durée prévue calculée à partir du volume cible et du débit au démarrage d'une tâche volumétrique",
+    "args0": [
+      null
+    ]
+  },
+  "pump_start_run": {
+    "message0": "Pompe péristaltique %1 vitesse %2 pendant %3 ms",
+    "tooltip": "Démarre une tâche minutée non bloquante à vitesse fixe ; vitesse 0–180 (0 marche arrière à fond, 90 arrêt, 180 marche avant à fond) ; true en cas de succès, false si une tâche est déjà en cours",
+    "args0": [
+      null,
+      null,
+      null
+    ]
+  },
+  "pump_start_timer": {
+    "message0": "Pompe péristaltique %1 pompage minuté %2 ms",
+    "tooltip": "Pompage minutée non bloquante ; le volume prévu est calculé à partir du débit calibré ; false si non calibré ou si une tâche est en cours",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_start_volume": {
+    "message0": "Pompe péristaltique %1 pompage volumétrique %2 ml",
+    "tooltip": "Pompage volumétrique non bloquante ; le débit doit d'abord être écrit avec le bloc de calibration ; false si non calibré ou si une tâche est en cours",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_stop": {
+    "message0": "Pompe péristaltique %1 arrêt immédiat",
+    "tooltip": "Arrête immédiatement la tâche en cours et émet la largeur d'impulsion d'arrêt ; le rappel de fin correspondant est déclenché",
+    "args0": [
+      null
+    ]
+  },
+  "pump_update": {
+    "message0": "Pompe péristaltique %1 mettre à jour l'état",
+    "tooltip": "Cœur de la tâche non bloquante : doit être appelé en boucle dans loop(), sinon la pompe ne s'arrête pas et aucun rappel de progression n'est émis",
+    "args0": [
+      null
+    ]
+  },
+  "pump_volume": {
+    "message0": "Pompe péristaltique %1 volume pompé (ml)",
+    "tooltip": "Volume pompé cumulé, mis à jour par le rappel de progression de 50 ms ; valable pour les tâches minutées et volumétriques",
+    "args0": [
+      null
+    ]
+  },
+  "toolbox_name": "Pompe péristaltique Gravity V2"
+}
