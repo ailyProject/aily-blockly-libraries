@@ -1,0 +1,158 @@
+{
+  "fp01_delete_all": {
+    "args0": [
+      null
+    ],
+    "message0": "FP01 %1 delete all users",
+    "tooltip": "Clear every enrolled face and palm template in the module; returns true on success"
+  },
+  "fp01_delete_user": {
+    "args0": [
+      null,
+      null
+    ],
+    "message0": "FP01 %1 delete user with ID %2",
+    "tooltip": "Delete a user by ID (range 1-800); returns true on success"
+  },
+  "fp01_enroll": {
+    "args0": [
+      null,
+      {
+        "options": [
+          [
+            "Face",
+            "1"
+          ],
+          [
+            "Palm vein",
+            "2"
+          ]
+        ]
+      },
+      null,
+      {
+        "options": [
+          [
+            "Normal user",
+            "0"
+          ],
+          [
+            "Administrator",
+            "1"
+          ]
+        ]
+      }
+    ],
+    "message0": "FP01 %1 enroll user kind %2 name %3 role %4",
+    "tooltip": "Enroll a face or palm and return a result code: 1 success, 2 already exists, 3 timeout, -1 no response, -2 invalid parameter; enrollment takes about 10 seconds"
+  },
+  "fp01_face_count": {
+    "args0": [
+      null
+    ],
+    "message0": "FP01 %1 face user count",
+    "tooltip": "Query the number of enrolled face users; returns -1 when there is no response"
+  },
+  "fp01_face_ids": {
+    "args0": [
+      null
+    ],
+    "message0": "FP01 %1 face user ID list",
+    "tooltip": "Read all face user IDs as a comma-separated string, up to 50 entries"
+  },
+  "fp01_init": {
+    "args0": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "message0": "Initialize FP01 sensor %1 serial %2 RX pin %3 TX pin %4",
+    "tooltip": "Initialize FP01 at a fixed 115200 baud; the module needs about 2 seconds to boot after power-up"
+  },
+  "fp01_is_ready": {
+    "args0": [
+      null
+    ],
+    "message0": "FP01 %1 is ready",
+    "tooltip": "Read the module state and return whether it is idle and ready"
+  },
+  "fp01_last_enroll_id": {
+    "message0": "Last enrolled user ID",
+    "tooltip": "Read the ID assigned by the last successful enrollment; face users are 1-500, palm vein users are 501-800"
+  },
+  "fp01_palm_count": {
+    "args0": [
+      null
+    ],
+    "message0": "FP01 %1 palm user count",
+    "tooltip": "Query the number of enrolled palm vein users; returns -1 when there is no response"
+  },
+  "fp01_recognize": {
+    "args0": [
+      null
+    ],
+    "message0": "FP01 %1 recognize user",
+    "tooltip": "Trigger one recognition and return a result code: 1 success, 2 timeout, 3 not found, -1 no response; on success read the user with the recognition info blocks"
+  },
+  "fp01_recognized_id": {
+    "message0": "Recognized user ID",
+    "tooltip": "Read the ID of the last successfully recognized user"
+  },
+  "fp01_recognized_is_admin": {
+    "message0": "Recognized user is an administrator",
+    "tooltip": "Check whether the last recognized user is an administrator"
+  },
+  "fp01_recognized_is_face": {
+    "message0": "Recognized user is a face user",
+    "tooltip": "Check whether the last recognized user is a face user or a palm vein user"
+  },
+  "fp01_recognized_name": {
+    "message0": "Recognized user name",
+    "tooltip": "Read the name of the last successfully recognized user"
+  },
+  "fp01_set_led": {
+    "args0": [
+      null,
+      {
+        "options": [
+          [
+            "Green",
+            "0"
+          ],
+          [
+            "Red",
+            "1"
+          ],
+          [
+            "White",
+            "2"
+          ]
+        ]
+      },
+      {
+        "options": [
+          [
+            "On",
+            "0"
+          ],
+          [
+            "Off",
+            "1"
+          ]
+        ]
+      }
+    ],
+    "message0": "FP01 %1 indicator color %2 state %3",
+    "tooltip": "Set the module indicator color and on/off state; returns true on success"
+  },
+  "fp01_wait_ready": {
+    "args0": [
+      null,
+      null
+    ],
+    "message0": "Wait up to %2 ms for FP01 %1 to be ready",
+    "tooltip": "Poll until the module is ready and return false on timeout; this block blocks the program"
+  },
+  "toolbox_name": "FP01 Face & Palm Vein"
+}

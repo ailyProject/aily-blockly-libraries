@@ -1,0 +1,79 @@
+{
+  "pump_calibrate": {
+    "message0": "연동 펌프 %1 보정 실측 부피 %2 밀리리터",
+    "tooltip": "블로킹 보정: CALIBRATION_TIME(15초) 동안 전속 운전한 뒤 실측 부피로 유량을 계산해 EEPROM에 기록합니다. 성공 시 true. 먼저 튜브를 채워 두세요",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_init": {
+    "message0": "연동 펌프 %1 초기화 신호 핀 %2",
+    "tooltip": "Gravity 연동 펌프 V2(DFR1261)를 초기화합니다. 신호 핀은 서보 PPM 파형을 출력하며 모듈에는 DC12V 전원이 필요합니다",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_is_finished": {
+    "message0": "연동 펌프 %1 이번 작업 완료",
+    "tooltip": "작업 시작 후에는 false, 정상 종료 또는 정지 후에는 true",
+    "args0": [
+      null
+    ]
+  },
+  "pump_planned_runtime": {
+    "message0": "연동 펌프 %1 예상 실행 시간(초)",
+    "tooltip": "부피 지정 작업 시작 시 목표 부피와 유량으로 계산된 예상 실행 시간입니다",
+    "args0": [
+      null
+    ]
+  },
+  "pump_start_run": {
+    "message0": "연동 펌프 %1 속도 %2 로 %3 밀리초 실행",
+    "tooltip": "비차단으로 정속·정시 작업을 시작합니다. 속도 0~180(0은 역회전 전속, 90은 정지, 180은 정회전 전속). 시작되면 true, 이미 작업이 실행 중이면 false를 반환합니다",
+    "args0": [
+      null,
+      null,
+      null
+    ]
+  },
+  "pump_start_timer": {
+    "message0": "연동 펌프 %1 시간 지정 펌핑 %2 밀리초",
+    "tooltip": "비차단 시간 지정 펌핑입니다. 예상 부피는 보정된 유량으로 계산됩니다. 보정되지 않았거나 작업이 실행 중이면 false를 반환합니다",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_start_volume": {
+    "message0": "연동 펌프 %1 정량 펌핑 %2 밀리리터",
+    "tooltip": "비차단 부피 지정 펌핑입니다. 먼저 보정 블록으로 유량을 기록해야 합니다. 보정되지 않았거나 작업이 실행 중이면 false를 반환합니다",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_stop": {
+    "message0": "연동 펌프 %1 즉시 정지",
+    "tooltip": "현재 작업을 즉시 중지하고 정지 펄스 폭을 출력합니다. 해당 완료 콜백이 발생합니다",
+    "args0": [
+      null
+    ]
+  },
+  "pump_update": {
+    "message0": "연동 펌프 %1 상태 업데이트",
+    "tooltip": "비차단 작업의 핵심입니다. loop()에서 반복 호출하지 않으면 펌프가 멈추지 않고 진행 콜백도 발생하지 않습니다",
+    "args0": [
+      null
+    ]
+  },
+  "pump_volume": {
+    "message0": "연동 펌프 %1 펌핑된 부피(밀리리터)",
+    "tooltip": "50ms 진행 콜백으로 갱신되는 누적 펌핑 부피입니다. 시간 지정 및 부피 지정 작업 모두 유효합니다",
+    "args0": [
+      null
+    ]
+  },
+  "toolbox_name": "Gravity 연동 펌프 V2"
+}

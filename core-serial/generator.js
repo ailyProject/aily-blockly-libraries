@@ -47,7 +47,6 @@ function updateAllSerialBlocksInWorkspace(customSerialName) {
       if (b.getField && b.getField('SERIAL')) {
         try {
           updateSerialBlockDropdownWithCustomPorts(b);
-          b.render();
         } catch (e) {
           // 忽略已销毁的块
         }
@@ -209,23 +208,41 @@ function hasSamePinsAsDefaultSerial(serialPort) {
 
 function ensureSTM32HardwareSerial(serialPort, generator) {
   if (!isSTM32Core() || !serialPort || serialPort === 'Serial') {
-    return;
+    return '';
   }
 
   if (hasSamePinsAsDefaultSerial(serialPort)) {
-    return;
+    return '';
   }
 
   const serialPins = getSerialPinsFromBoard(serialPort);
   if (!serialPins) {
-    return;
+    return '';
   }
 
-  generator.addLibrary(`stm32_hardware_serial_${serialPort}`, '#include <HardwareSerial.h>');
+  // Arduino.h supplies the core version and enabled UART instance macros.
+  // STM32 core 3.x renamed its concrete HardwareSerial class to Uart.
+  generator.addLibrary('stm32_hardware_serial', '#include <Arduino.h>');
+  const declaration = [
+    '#if defined(STM32_CORE_VERSION_MAJOR) && STM32_CORE_VERSION_MAJOR >= 3',
+    `Uart ${serialPort}(${serialPins.rxPin}, ${serialPins.txPin});`,
+    '#else',
+    `HardwareSerial ${serialPort}(${serialPins.rxPin}, ${serialPins.txPin});`,
+    '#endif'
+  ];
+  const serialInstance = /^Serial((?:LP)?\d+)$/.exec(serialPort);
+  if (serialInstance) {
+    // Reuse instances supplied by the core instead of defining them twice.
+    declaration.unshift(`#if !defined(HAVE_HWSERIAL${serialInstance[1]})`);
+    declaration.push('#endif');
+  }
   generator.addObject(
     `stm32_hardware_serial_${serialPort}`,
-    `HardwareSerial ${serialPort}(${serialPins.rxPin}, ${serialPins.txPin});`
+    declaration.join('\n')
   );
+
+  // Existing core instances also need the pins from the board configuration.
+  return `${serialPort}.setRx(${serialPins.rxPin});\n${serialPort}.setTx(${serialPins.txPin});\n`;
 }
 
 // 从 uploadParam 中获取 ESP32 芯片型号
@@ -453,6 +470,12 @@ Arduino.forBlock["serial_begin"] = function (block, generator) {
   return ``;
 };
 
+Arduino.forBlock["serial_wait_for_connection"] = function (block, generator) {
+  const obj = block.getFieldValue("SERIAL");
+  ensureSerialBegin(obj, generator);
+  return `while (!${obj}) {\n  delay(10);\n}\n`;
+};
+
 Arduino.forBlock["serial_print"] = function (block, generator) {
   const obj = block.getFieldValue("SERIAL");
   const content = Arduino.valueToCode(block, "VAR", Arduino.ORDER_ATOMIC);
@@ -528,6 +551,21 @@ if (typeof Blockly !== 'undefined' && Blockly.Extensions) {
     
     // 注册扩展
     Blockly.Extensions.register('serial_begin_esp32_custom_extension', function() {
+      // 字段恢复紧接在扩展初始化之后，必须同步准备选项，否则 UART2 等值
+      // 会先被静态下拉框（仅 UART0/UART1）拒绝，回退后再延迟更新也无法恢复。
+      // flyout 同样需要完整选项，确保工具箱创建和工程加载使用相同的端口范围。
+      const uartField = this.getField('UART');
+      if (uartField) {
+        const uartOptions = generateUARTOptions();
+        const currentValue = uartField.getValue();
+        uartField.menuGenerator_ = uartOptions;
+        uartField.getOptions = function() {
+          return uartOptions;
+        };
+        const matchingOption = uartOptions.some(([, value]) => value === currentValue);
+        uartField.setValue(matchingOption ? currentValue : uartOptions[0][1]);
+      }
+
       // 检查块是否在 flyout 中
       if (this.isInFlyout) {
         return;
@@ -561,34 +599,6 @@ if (typeof Blockly !== 'undefined' && Blockly.Extensions) {
       
       setTimeout(() => {
         try {
-          const uartField = this.getField('UART');
-          if (uartField) {
-            // 获取动态 UART 选项
-            const uartOptions = generateUARTOptions();
-
-            // console.log('更新 UART 下拉框选项:', uartOptions);
-            
-            // 更新下拉框选项
-            uartField.menuGenerator_ = uartOptions;
-            uartField.getOptions = function() {
-              return uartOptions;
-            };
-            
-            // 获取当前值
-            const currentValue = uartField.getValue();
-            
-            // 检查当前值是否在新选项中
-            const matchingOption = uartOptions.find(([text, value]) => value === currentValue);
-            
-            if (currentValue && matchingOption) {
-              // 当前值有效，保持不变
-              uartField.setValue(currentValue);
-            } else if (uartOptions.length > 0) {
-              // 当前值无效，设置为第一个选项
-              uartField.setValue(uartOptions[0][1]);
-            }
-          }
-          
           // 更新UI显示
           updateSerialBlocksWithCustomPorts();
           addSerialInputChangeListener(this);
@@ -734,7 +744,8 @@ Arduino.forBlock["serial_begin_software"] = function (block, generator) {
 }
 
 Arduino.forBlock["serial_listen_software"] = function (block, generator) {
-  const varName = block.getFieldValue("VAR") || 'mySerial';
+  const varField = block.getField("SERIAL_VAR");
+  const varName = varField ? varField.getText() : 'mySerial';
   return `${varName}.listen();\n`;
 };
 
@@ -747,13 +758,13 @@ function ensureSerialBegin(serialPort, generator, baudrate = 9600) {
     return;
   }
 
-  ensureSTM32HardwareSerial(serialPort, generator);
+  const pinSetup = ensureSTM32HardwareSerial(serialPort, generator);
   
   // 检查这个串口是否已经添加过初始化代码（无论是用户设置的还是默认的）
   if (!Arduino.addedSerialInitCode.has(serialPort) || baudrate != 9600) {
     // console.log(`Adding default serial initialization for ${serialPort} at ${baudrate} baud.`);
     // 只有在没有添加过任何初始化代码时才添加默认初始化
-    generator.addSetupBegin(`serial_${serialPort}_begin`, `${serialPort}.begin(${baudrate});`, true);
+    generator.addSetupBegin(`serial_${serialPort}_begin`, `${pinSetup}${serialPort}.begin(${baudrate});`, true);
     // 标记为已添加初始化代码
     Arduino.addedSerialInitCode.add(serialPort);
   } else {
@@ -1138,12 +1149,6 @@ function updateSerialBlocksWithCustomPorts() {
       boardConfig.serialPortOriginal = [...originalSerialPorts];
     }
     
-    // 创建临时配置对象，避免修改原始boardConfig
-    const tempConfig = {
-      ...boardConfig,
-      serialPort: serialPortOptionsWithCustom
-    };
-    
     // 更新工作区中所有现有的串口块
     const workspace = Blockly.getMainWorkspace();
     if (workspace) {
@@ -1152,9 +1157,7 @@ function updateSerialBlocksWithCustomPorts() {
         // 扩展到所有包含SERIAL字段的block
         if (block.getField && block.getField('SERIAL')) {
           // 更新下拉菜单选项
-          updateSerialBlockDropdownWithCustomPorts(block, tempConfig);
-          // 强制重绘以确保UI立即更新
-          block.render();
+          updateSerialBlockDropdownWithCustomPorts(block, boardConfig, serialPortOptionsWithCustom);
         }
       });
     }
@@ -1181,7 +1184,7 @@ function generateSerialPortOptionsWithCustom(boardConfig) {
 }
 
 // 更新单个串口块的下拉菜单选项
-function updateSerialBlockDropdownWithCustomPorts(block, config) {
+function updateSerialBlockDropdownWithCustomPorts(block, config, preparedOptions) {
   try {
     // 检查block是否有SERIAL字段
     if (!block || !block.getField || !block.getField('SERIAL')) return;
@@ -1194,8 +1197,15 @@ function updateSerialBlockDropdownWithCustomPorts(block, config) {
     const serialField = block.getField('SERIAL');
     if (!serialField) return;
     
-    const optionsWithCustom = generateSerialPortOptionsWithCustom(boardConfig);
+    const optionsWithCustom = preparedOptions || generateSerialPortOptionsWithCustom(boardConfig);
     const currentValue = serialField.getValue();
+    const previousOptions = serialField.getOptions(false);
+    if (optionsWithCustom.some(([, value]) => value === currentValue) &&
+        previousOptions.length === optionsWithCustom.length &&
+        previousOptions.every((option, index) =>
+          option[0] === optionsWithCustom[index][0] && option[1] === optionsWithCustom[index][1])) {
+      return;
+    }
 
     // 更新下拉菜单选项
     if (optionsWithCustom.length > 0) {
@@ -1209,8 +1219,13 @@ function updateSerialBlockDropdownWithCustomPorts(block, config) {
       const matchingOption = optionsWithCustom.find(([text, value]) => value === currentValue);
 
       if (currentValue && matchingOption) {
-        // 强制调用 setValue 刷新 UI
-        serialField.setValue(currentValue);
+        // 相同值不会触发渲染排队；标签变化需要显式刷新尺寸。
+        // 未选中选项的变化不影响显示，避免把所有字段标记为脏。
+        const previousLabel = previousOptions.find(([, value]) => value === currentValue)?.[0];
+        if (previousLabel !== matchingOption[0]) {
+          serialField.setValue(currentValue);
+          serialField.forceRerender();
+        }
       } else {
         // 当前值无效，设置为第一个选项
         serialField.setValue(optionsWithCustom[0][1]);
@@ -1572,4 +1587,3 @@ window.validateAllCustomSerialPorts = function() {
     // 忽略错误
   }
 };
-

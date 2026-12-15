@@ -1,0 +1,696 @@
+{
+  "toolbox_name": "적외선 송수신",
+  "toolbox_labels": {
+    "原始波形与 NEC": "Raw waveform and NEC",
+    "空调码库": "Air-conditioner database",
+    "空调码搜索": "Air-code search",
+    "诊断": "Diagnostics",
+    "高级初始化": "고급 초기화"
+  },
+  "chipintelli_ir_init_default": {
+    "message0": "보드 기본 핀으로 적외선 초기화 모드 %1",
+    "tooltip": "기본 핀은 PA2/PA4이며 easyVoice는 PA2/PA3입니다. 에어컨 모드는 데이터베이스를 자동으로 활성화합니다. 코어 1.0.17 이상이 필요하며 CI1302 표준 구성은 지원하지 않습니다.",
+    "args0": [
+      {
+        "options": [
+          [
+            "원시 파형 / NEC",
+            "Raw"
+          ],
+          [
+            "에어컨 코드 데이터베이스",
+            "AirConditioner"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_init_raw": {
+    "message0": "initialize CI13XX raw infrared TX %1 RX %2 timer %3",
+    "tooltip": "Initialize fixed-38-kHz raw and NEC I/O; TX needs PWM and RX needs an interrupt.",
+    "args0": [
+      null,
+      null,
+      {
+        "options": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_init_air": {
+    "message0": "initialize CI13XX air-conditioner IR TX %1 RX %2 timer %3 database resource ID %4",
+    "tooltip": "공식 36개 브랜드 에어컨 모드를 초기화하고 데이터베이스를 자동으로 활성화합니다. 기본 리소스 ID는 50000입니다. 코어 1.0.17 이상이 필요하며 CI1302 표준 구성은 지원하지 않습니다.",
+    "args0": [
+      null,
+      null,
+      {
+        "options": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ]
+        ]
+      },
+      null
+    ]
+  },
+  "chipintelli_ir_send_raw": {
+    "message0": "send raw infrared waveform %1",
+    "tooltip": "쉼표, 세미콜론 또는 공백으로 구분된 항목당 200~131070 마이크로초의 지속 시간을 전송합니다. 펄스로 시작하여 펄스와 휴지 구간을 번갈아 지정하며 최대 1024개 항목을 지원합니다."
+  },
+  "chipintelli_ir_send_nec": {
+    "message0": "send NEC address %1 command %2 repeats %3",
+    "tooltip": "Send a standard NEC frame with 8-bit address and command."
+  },
+  "chipintelli_ir_send_extended_nec": {
+    "message0": "send extended NEC address %1 command %2 repeats %3",
+    "tooltip": "Send an extended NEC frame with 16-bit address and 8-bit command."
+  },
+  "chipintelli_ir_start_receive": {
+    "message0": "start raw infrared receive timeout %1 ms",
+    "tooltip": "Start the non-blocking infrared receive state machine."
+  },
+  "chipintelli_ir_stop_receive": {
+    "message0": "stop raw infrared receive",
+    "tooltip": "Stop the current infrared receive operation."
+  },
+  "chipintelli_ir_read_received": {
+    "message0": "when a raw infrared waveform is received",
+    "message1": "run %1",
+    "tooltip": "Read the most recent waveform when ready, then execute child blocks."
+  },
+  "chipintelli_ir_replay_received": {
+    "message0": "replay the most recently received raw waveform",
+    "tooltip": "Replay the most recently read or parsed waveform when data exists."
+  },
+  "chipintelli_ir_received_count": {
+    "message0": "most recent raw waveform entry count",
+    "tooltip": "Return the number of mark and space durations."
+  },
+  "chipintelli_ir_received_text": {
+    "message0": "most recent raw waveform text",
+    "tooltip": "Return comma-separated microsecond durations."
+  },
+  "chipintelli_ir_decode_nec": {
+    "message0": "최근 파형이 허용 오차 %1 %%로 NEC 디코딩에 성공하면",
+    "message1": "실행 %1",
+    "tooltip": "최근에 읽거나 파싱한 파형을 디코딩합니다. 허용 오차는 기본 25%이며 0~40%로 제한됩니다. 표준 NEC, 확장 NEC 및 독립 반복 프레임을 지원합니다."
+  },
+  "chipintelli_ir_nec_field": {
+    "message0": "최근 NEC 디코딩 결과 %1",
+    "tooltip": "독립 반복 프레임의 주소와 명령은 0입니다. 프로그램에서 이전의 완전한 프레임과 직접 연결해야 합니다.",
+    "args0": [
+      {
+        "options": [
+          [
+            "프레임 유형",
+            "type"
+          ],
+          [
+            "주소",
+            "address"
+          ],
+          [
+            "명령",
+            "command"
+          ],
+          [
+            "반복 프레임 수",
+            "repeatCount"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_nec_frame_type": {
+    "message0": "NEC 프레임 유형 %1",
+    "tooltip": "0 = 알 수 없음; 1 = 표준 NEC; 2 = 확장 NEC; 3 = 반복 프레임",
+    "args0": [
+      {
+        "options": [
+          [
+            "알 수 없음",
+            "0"
+          ],
+          [
+            "표준 NEC",
+            "1"
+          ],
+          [
+            "확장 NEC",
+            "2"
+          ],
+          [
+            "반복 프레임",
+            "3"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_receive_status": {
+    "message0": "infrared receive status",
+    "tooltip": "Return 0 idle, 1 receiving, 2 ready, 3 timeout, or 4 error."
+  },
+  "chipintelli_ir_receive_status_value": {
+    "message0": "infrared receive status %1",
+    "tooltip": "A constant for comparison with the receive status.",
+    "args0": [
+      {
+        "options": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "4",
+            "4"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_is_busy": {
+    "message0": "infrared driver is busy",
+    "tooltip": "대기열과 두 프레임 사이의 무신호 구간을 포함하여 드라이버가 전송, 수신 또는 검색 중인지 확인합니다."
+  },
+  "chipintelli_ir_wait_until_idle": {
+    "message0": "적외선 유휴 상태까지 대기 제한 시간 %1 ms",
+    "tooltip": "대기열, 전송 및 두 프레임 사이의 무신호 구간을 포함하여 드라이버가 유휴 상태가 될 때까지 실행을 차단하고 기다립니다. 기본 제한 시간은 30000 ms입니다. 실패하면 최근 오류 코드를 확인하세요."
+  },
+  "chipintelli_ir_wait_until_idle_result": {
+    "message0": "적외선 유휴 상태까지 대기 제한 시간 %1 ms 성공",
+    "tooltip": "대기열, 전송 및 두 프레임 사이의 무신호 구간을 포함하여 드라이버가 유휴 상태가 될 때까지 실행을 차단하고 기다립니다. 기본 제한 시간은 30000 ms입니다. 성공하면 참, 실패하면 거짓을 반환합니다. 실패하면 최근 오류 코드를 확인하세요."
+  },
+  "chipintelli_ir_air_send_status": {
+    "message0": "에어컨 적외선 전송 상태",
+    "tooltip": "0 = 유휴; 1 = 대기열에 있음; 2 = 전송 중; 3 = 다음 프레임 대기 중; 4 = 실패"
+  },
+  "chipintelli_ir_air_send_status_value": {
+    "message0": "에어컨 적외선 전송 상태 %1",
+    "tooltip": "0 = 유휴; 1 = 대기열에 있음; 2 = 전송 중; 3 = 다음 프레임 대기 중; 4 = 실패",
+    "args0": [
+      {
+        "options": [
+          [
+            "유휴",
+            "0"
+          ],
+          [
+            "대기열에 있음",
+            "1"
+          ],
+          [
+            "전송 중",
+            "2"
+          ],
+          [
+            "다음 프레임 대기 중",
+            "3"
+          ],
+          [
+            "실패",
+            "4"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_select_air_brand": {
+    "message0": "select air-conditioner brand %1",
+    "tooltip": "Select the first code for a brand and reset air-conditioner state.",
+    "args0": [
+      {
+        "options": [
+          [
+            "LG",
+            "LG"
+          ],
+          [
+            "Gree",
+            "Gree"
+          ],
+          [
+            "Midea",
+            "Midea"
+          ],
+          [
+            "Aux",
+            "Aux"
+          ],
+          [
+            "Haier",
+            "Haier"
+          ],
+          [
+            "Changhong",
+            "Changhong"
+          ],
+          [
+            "Chigo",
+            "Chigo"
+          ],
+          [
+            "TCL",
+            "TCL"
+          ],
+          [
+            "Hisense",
+            "Hisense"
+          ],
+          [
+            "Panasonic",
+            "Panasonic"
+          ],
+          [
+            "GreeMideaAuxHaierChanghong",
+            "GreeMideaAuxHaierChanghong"
+          ],
+          [
+            "Hitachi",
+            "Hitachi"
+          ],
+          [
+            "Daikin",
+            "Daikin"
+          ],
+          [
+            "Mitsubishi",
+            "Mitsubishi"
+          ],
+          [
+            "Xiaomi",
+            "Xiaomi"
+          ],
+          [
+            "Whirlpool",
+            "Whirlpool"
+          ],
+          [
+            "Galanz",
+            "Galanz"
+          ],
+          [
+            "Fujitsu",
+            "Fujitsu"
+          ],
+          [
+            "Sanshui",
+            "Sanshui"
+          ],
+          [
+            "York",
+            "York"
+          ],
+          [
+            "Skyworth",
+            "Skyworth"
+          ],
+          [
+            "Shinco",
+            "Shinco"
+          ],
+          [
+            "Chunlan",
+            "Chunlan"
+          ],
+          [
+            "Cheblo",
+            "Cheblo"
+          ],
+          [
+            "Samsung",
+            "Samsung"
+          ],
+          [
+            "Aucma",
+            "Aucma"
+          ],
+          [
+            "Xinfei",
+            "Xinfei"
+          ],
+          [
+            "Toshiba",
+            "Toshiba"
+          ],
+          [
+            "Sampo",
+            "Sampo"
+          ],
+          [
+            "Yuetu",
+            "Yuetu"
+          ],
+          [
+            "Yair",
+            "Yair"
+          ],
+          [
+            "Amoi",
+            "Amoi"
+          ],
+          [
+            "Sharp",
+            "Sharp"
+          ],
+          [
+            "Konka",
+            "Konka"
+          ],
+          [
+            "Rongshida",
+            "Rongshida"
+          ],
+          [
+            "Toyo",
+            "Toyo"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_select_air_code": {
+    "message0": "select air-conditioner code ID %1",
+    "tooltip": "Restore an opaque 32-bit code ID obtained from search."
+  },
+  "chipintelli_ir_air_code": {
+    "message0": "current air-conditioner code ID",
+    "tooltip": "Return the selected 32-bit air-conditioner code ID."
+  },
+  "chipintelli_ir_send_air_command": {
+    "message0": "send air-conditioner command %1",
+    "tooltip": "Asynchronously send a state command with the selected code.",
+    "args0": [
+      {
+        "options": [
+          [
+            "PowerOn",
+            "PowerOn"
+          ],
+          [
+            "PowerOff",
+            "PowerOff"
+          ],
+          [
+            "FanHigh",
+            "FanHigh"
+          ],
+          [
+            "FanMedium",
+            "FanMedium"
+          ],
+          [
+            "FanLow",
+            "FanLow"
+          ],
+          [
+            "FanAuto",
+            "FanAuto"
+          ],
+          [
+            "SwingStart",
+            "SwingStart"
+          ],
+          [
+            "SwingStop",
+            "SwingStop"
+          ],
+          [
+            "SwingVertical",
+            "SwingVertical"
+          ],
+          [
+            "SwingHorizontal",
+            "SwingHorizontal"
+          ],
+          [
+            "SwingVerticalStop",
+            "SwingVerticalStop"
+          ],
+          [
+            "SwingHorizontalStop",
+            "SwingHorizontalStop"
+          ],
+          [
+            "TemperatureUp",
+            "TemperatureUp"
+          ],
+          [
+            "TemperatureDown",
+            "TemperatureDown"
+          ],
+          [
+            "FanUp",
+            "FanUp"
+          ],
+          [
+            "FanDown",
+            "FanDown"
+          ],
+          [
+            "ModeCool",
+            "ModeCool"
+          ],
+          [
+            "ModeHeat",
+            "ModeHeat"
+          ],
+          [
+            "ModeFan",
+            "ModeFan"
+          ],
+          [
+            "ModeDry",
+            "ModeDry"
+          ],
+          [
+            "ModeAuto",
+            "ModeAuto"
+          ],
+          [
+            "ElectricHeatOn",
+            "ElectricHeatOn"
+          ],
+          [
+            "ElectricHeatOff",
+            "ElectricHeatOff"
+          ],
+          [
+            "EnergySavingOn",
+            "EnergySavingOn"
+          ],
+          [
+            "EnergySavingOff",
+            "EnergySavingOff"
+          ],
+          [
+            "SleepOff",
+            "SleepOff"
+          ],
+          [
+            "SleepMode1",
+            "SleepMode1"
+          ],
+          [
+            "SleepMode2",
+            "SleepMode2"
+          ],
+          [
+            "SleepMode3",
+            "SleepMode3"
+          ],
+          [
+            "AirCleanOn",
+            "AirCleanOn"
+          ],
+          [
+            "AirCleanOff",
+            "AirCleanOff"
+          ],
+          [
+            "HealthOn",
+            "HealthOn"
+          ],
+          [
+            "HealthOff",
+            "HealthOff"
+          ],
+          [
+            "DisplayOn",
+            "DisplayOn"
+          ],
+          [
+            "DisplayOff",
+            "DisplayOff"
+          ],
+          [
+            "MuteOn",
+            "MuteOn"
+          ],
+          [
+            "MuteOff",
+            "MuteOff"
+          ],
+          [
+            "PowerfulOn",
+            "PowerfulOn"
+          ],
+          [
+            "PowerfulOff",
+            "PowerfulOff"
+          ],
+          [
+            "FollowMeOn",
+            "FollowMeOn"
+          ],
+          [
+            "FollowMeOff",
+            "FollowMeOff"
+          ],
+          [
+            "FreshAirOn",
+            "FreshAirOn"
+          ],
+          [
+            "FreshAirOff",
+            "FreshAirOff"
+          ],
+          [
+            "WindToPersonOn",
+            "WindToPersonOn"
+          ],
+          [
+            "WindToPersonOff",
+            "WindToPersonOff"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_set_air_temperature": {
+    "message0": "set air-conditioner temperature to %1 °C",
+    "tooltip": "Set temperature; input is constrained to 16–30 °C."
+  },
+  "chipintelli_ir_air_power": {
+    "message0": "set air-conditioner power %1",
+    "tooltip": "Send an air-conditioner power-on or power-off command.",
+    "args0": [
+      {
+        "options": [
+          [
+            "true",
+            "true"
+          ],
+          [
+            "false",
+            "false"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_start_air_search": {
+    "message0": "start air-code search scope %1 send each %2 times interval %3 ms",
+    "tooltip": "Asynchronously send candidate codes and forward search events to Arduino loop.",
+    "args0": [
+      {
+        "options": [
+          [
+            "AllBrands",
+            "AllBrands"
+          ],
+          [
+            "CurrentBrandModels",
+            "CurrentBrandModels"
+          ]
+        ]
+      },
+      null,
+      null
+    ]
+  },
+  "chipintelli_ir_stop_air_search": {
+    "message0": "stop air-code search",
+    "tooltip": "Request the current air-conditioner code search to stop."
+  },
+  "chipintelli_ir_read_air_search_event": {
+    "message0": "when an air-code search event is pending",
+    "message1": "run %1",
+    "tooltip": "Process the latest code-sent, completed or stopped event in Arduino loop."
+  },
+  "chipintelli_ir_air_search_event": {
+    "message0": "current air-code search event type",
+    "tooltip": "Return 0 code sent, 1 completed, or 2 stopped."
+  },
+  "chipintelli_ir_air_search_code": {
+    "message0": "current air-code search event code ID",
+    "tooltip": "Return the candidate code ID associated with the event."
+  },
+  "chipintelli_ir_air_search_event_value": {
+    "message0": "air-code search event %1",
+    "tooltip": "A constant for comparison with the current search event.",
+    "args0": [
+      {
+        "options": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_mode": {
+    "message0": "current infrared mode",
+    "tooltip": "Return 0 uninitialized, 1 raw, or 2 air-conditioner database mode."
+  },
+  "chipintelli_ir_last_error": {
+    "message0": "last infrared error code",
+    "tooltip": "Return the most recent error enum; zero means no error."
+  },
+  "chipintelli_ir_error_string": {
+    "message0": "last infrared error message",
+    "tooltip": "Return the English description of the most recent error."
+  }
+}

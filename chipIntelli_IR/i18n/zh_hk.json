@@ -1,0 +1,245 @@
+{
+  "toolbox_name": "紅外收發",
+  "toolbox_labels": {
+    "原始波形与 NEC": "原始波形与 NEC",
+    "空调码库": "空调码库",
+    "空调码搜索": "空调码搜索",
+    "诊断": "诊断",
+    "高级初始化": "進階初始化"
+  },
+  "chipintelli_ir_init_default": {
+    "message0": "使用開發板預設引腳初始化紅外 模式 %1",
+    "tooltip": "預設引腳為 PA2/PA4，easyVoice 為 PA2/PA3。空調模式自動啟用資料庫；需要核心 1.0.17+，不支援 CI1302 標準配置。",
+    "args0": [
+      {
+        "options": [
+          [
+            "原始波形 / NEC",
+            "Raw"
+          ],
+          [
+            "空調碼庫",
+            "AirConditioner"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_init_raw": {
+    "message0": "初始化 CI13XX 红外原始模式 TX %1 RX %2 定时器 %3",
+    "tooltip": "初始化固定 38 kHz 的原始波形/NEC 收发；TX 需支持 PWM，RX 需支持中断"
+  },
+  "chipintelli_ir_init_air": {
+    "message0": "初始化 CI13XX 空调红外 TX %1 RX %2 定时器 %3 数据库资源 ID %4",
+    "tooltip": "初始化原廠 36 品牌空調模式並自動啟用資料庫；預設資源 ID 為 50000，需要核心 1.0.17+，不支援 CI1302 標準配置。"
+  },
+  "chipintelli_ir_send_raw": {
+    "message0": "发送原始红外波形 %1",
+    "tooltip": "傳送以逗號、分號或空白分隔的微秒時長；每項為 200～131070 μs，mark/space 交替且從 mark 開始，最多 1024 項。"
+  },
+  "chipintelli_ir_send_nec": {
+    "message0": "发送 NEC 地址 %1 命令 %2 重复 %3 次",
+    "tooltip": "发送 8 位地址、8 位命令的标准 NEC 帧"
+  },
+  "chipintelli_ir_send_extended_nec": {
+    "message0": "发送扩展 NEC 地址 %1 命令 %2 重复 %3 次",
+    "tooltip": "发送 16 位地址、8 位命令的扩展 NEC 帧"
+  },
+  "chipintelli_ir_start_receive": {
+    "message0": "开始接收原始红外 超时 %1 ms",
+    "tooltip": "启动非阻塞红外接收状态机"
+  },
+  "chipintelli_ir_stop_receive": {
+    "message0": "停止接收原始红外",
+    "tooltip": "停止当前红外接收操作"
+  },
+  "chipintelli_ir_read_received": {
+    "message0": "当收到原始红外波形",
+    "message1": "执行 %1",
+    "tooltip": "状态就绪时读入最近波形，再执行内部积木"
+  },
+  "chipintelli_ir_replay_received": {
+    "message0": "回放最近收到的原始红外波形",
+    "tooltip": "回放最近成功读取或解析的波形；没有数据时不会发送"
+  },
+  "chipintelli_ir_received_count": {
+    "message0": "最近原始红外波形 项数",
+    "tooltip": "返回最近波形的 mark/space 时长项数"
+  },
+  "chipintelli_ir_received_text": {
+    "message0": "最近原始红外波形 文本",
+    "tooltip": "返回逗号分隔的微秒时长文本"
+  },
+  "chipintelli_ir_decode_nec": {
+    "message0": "當最近波形解碼為 NEC 容差 %1 %%",
+    "message1": "執行 %1",
+    "tooltip": "解碼最近已讀取或解析的波形；容差預設 25%，限制為 0～40%；支援標準 NEC、擴展 NEC 和獨立重複幀。"
+  },
+  "chipintelli_ir_nec_field": {
+    "message0": "最近 NEC 解碼 %1",
+    "tooltip": "獨立重複幀的地址和命令均為 0，需要在程式中自行關聯上一次完整幀。",
+    "args0": [
+      {
+        "options": [
+          [
+            "幀類型",
+            "type"
+          ],
+          [
+            "地址",
+            "address"
+          ],
+          [
+            "命令",
+            "command"
+          ],
+          [
+            "重複幀數",
+            "repeatCount"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_nec_frame_type": {
+    "message0": "NEC 幀類型 %1",
+    "tooltip": "0 = 未知; 1 = 標準 NEC; 2 = 擴展 NEC; 3 = 重複幀",
+    "args0": [
+      {
+        "options": [
+          [
+            "未知",
+            "0"
+          ],
+          [
+            "標準 NEC",
+            "1"
+          ],
+          [
+            "擴展 NEC",
+            "2"
+          ],
+          [
+            "重複幀",
+            "3"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_receive_status": {
+    "message0": "红外接收状态",
+    "tooltip": "返回 0 空闲、1 接收中、2 就绪、3 超时、4 错误"
+  },
+  "chipintelli_ir_receive_status_value": {
+    "message0": "红外接收状态 %1",
+    "tooltip": "用于与红外接收状态比较"
+  },
+  "chipintelli_ir_is_busy": {
+    "message0": "红外驱动忙碌",
+    "tooltip": "判斷紅外驅動目前是否正在傳送、接收或搜尋，包含排隊及雙幀之間的靜默時段。"
+  },
+  "chipintelli_ir_wait_until_idle": {
+    "message0": "等待紅外閒置 逾時 %1 ms",
+    "tooltip": "阻塞等待驅動閒置，包含排隊、傳送和雙幀之間的靜默時段；預設逾時 30000 ms，失敗時查詢最近錯誤碼。"
+  },
+  "chipintelli_ir_wait_until_idle_result": {
+    "message0": "等待紅外閒置 逾時 %1 ms 成功",
+    "tooltip": "阻塞等待驅動閒置，包含排隊、傳送和雙幀之間的靜默時段；預設逾時 30000 ms，成功傳回真，失敗傳回假並可查詢最近錯誤碼。"
+  },
+  "chipintelli_ir_air_send_status": {
+    "message0": "空調紅外傳送狀態",
+    "tooltip": "0 = 閒置; 1 = 排隊中; 2 = 傳送中; 3 = 等待後續幀; 4 = 失敗"
+  },
+  "chipintelli_ir_air_send_status_value": {
+    "message0": "空調紅外傳送狀態 %1",
+    "tooltip": "0 = 閒置; 1 = 排隊中; 2 = 傳送中; 3 = 等待後續幀; 4 = 失敗",
+    "args0": [
+      {
+        "options": [
+          [
+            "閒置",
+            "0"
+          ],
+          [
+            "排隊中",
+            "1"
+          ],
+          [
+            "傳送中",
+            "2"
+          ],
+          [
+            "等待後續幀",
+            "3"
+          ],
+          [
+            "失敗",
+            "4"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_ir_select_air_brand": {
+    "message0": "选择空调品牌 %1",
+    "tooltip": "选择品牌首个空调码并重置空调状态"
+  },
+  "chipintelli_ir_select_air_code": {
+    "message0": "选择空调码 ID %1",
+    "tooltip": "恢复空调搜索得到的不透明 32 位码 ID"
+  },
+  "chipintelli_ir_air_code": {
+    "message0": "当前空调码 ID",
+    "tooltip": "返回当前选中的 32 位空调码 ID"
+  },
+  "chipintelli_ir_send_air_command": {
+    "message0": "发送空调命令 %1",
+    "tooltip": "使用当前选中的空调码异步发送状态命令"
+  },
+  "chipintelli_ir_set_air_temperature": {
+    "message0": "设置空调温度 %1 ℃",
+    "tooltip": "設置空調溫度，輸入值會限制在 16～30 ℃"
+  },
+  "chipintelli_ir_air_power": {
+    "message0": "设置空调电源 %1",
+    "tooltip": "发送空调开机或关机命令"
+  },
+  "chipintelli_ir_start_air_search": {
+    "message0": "开始搜索空调码 范围 %1 每码发送 %2 次 间隔 %3 ms",
+    "tooltip": "异步依次发送候选空调码，并把搜索事件转发到主循环"
+  },
+  "chipintelli_ir_stop_air_search": {
+    "message0": "停止搜索空调码",
+    "tooltip": "请求停止当前空调码搜索"
+  },
+  "chipintelli_ir_read_air_search_event": {
+    "message0": "当有空调码搜索事件",
+    "message1": "执行 %1",
+    "tooltip": "在主循环中处理最近的码已发送、搜索完成或停止事件"
+  },
+  "chipintelli_ir_air_search_event": {
+    "message0": "当前空调搜索事件 类型",
+    "tooltip": "返回 0 已发送候选码、1 搜索完成、2 搜索停止"
+  },
+  "chipintelli_ir_air_search_code": {
+    "message0": "当前空调搜索事件 码 ID",
+    "tooltip": "返回当前搜索事件关联的候选码 ID"
+  },
+  "chipintelli_ir_air_search_event_value": {
+    "message0": "空调搜索事件 %1",
+    "tooltip": "用于与当前空调搜索事件类型比较"
+  },
+  "chipintelli_ir_mode": {
+    "message0": "当前红外模式",
+    "tooltip": "返回 0 未初始化、1 原始模式、2 空调数据库模式"
+  },
+  "chipintelli_ir_last_error": {
+    "message0": "红外最后错误代码",
+    "tooltip": "返回最近一次红外操作的错误枚举值，0 表示无错误"
+  },
+  "chipintelli_ir_error_string": {
+    "message0": "红外最后错误信息",
+    "tooltip": "返回最近错误的英文说明"
+  }
+}

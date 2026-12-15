@@ -15,7 +15,13 @@
 - ✅ **block.json设计** - 块定义、字段类型、连接规则
 - ✅ **generator.js实现** - 代码生成质量、最佳实践
 - ✅ **toolbox.json配置** - 工具箱结构、影子块设置
+- ✅ **积木与翻译参数一致性** - `messageN` 必须引用全部 `argsN`，翻译不能丢失占位符或改变下拉框机器值
 - ✅ **README文档** - 文档完整性、规范格式
+
+积木与翻译契约由独立的 **Block and i18n contracts** Actions 任务检查，不受 README 检查结果影响。
+PR 和 Push 只要修改某个库的 `block.json`、`toolbox.json` 或 `i18n/*.json`，都会检查该库全部 11 种语言，
+即使翻译文件本身没有修改。全部删除的库会跳过，单个翻译文件缺失会报错。每周和手动运行的
+**Library Full Audit** 会检查所有库。
 
 ### 智能报告
 - 📊 **详细分数**: 每个类别的具体得分和总分
@@ -30,10 +36,12 @@
 ├── workflows/
 │   └── library-compliance-check.yml    # 主要的GitHub Actions工作流
 ├── compliance-config.yml               # 检测规则配置文件
-└── COMPLIANCE.md                      # 本文档
+└── COMPLIANCE.md                       # 本文档
 
-validate-library-compliance.js          # 核心检测脚本
-github-actions-validator.js             # GitHub Actions优化版本
+.scripts/
+├── validate-library-compliance.js      # 统一检测入口
+├── check-readme-compliance.js          # README 检测依赖
+└── check-i18n-compliance.js             # i18n 检测依赖
 ```
 
 ## 🔧 本地使用
@@ -41,22 +49,25 @@ github-actions-validator.js             # GitHub Actions优化版本
 ### 基础用法
 ```bash
 # 检测单个库
-node validate-library-compliance.js 74HC595
+npm run validate -- 74HC595
 
-# 检测多个库  
-node validate-library-compliance.js DHT FastLED servo
+# 检测另一个库
+npm run validate -- DHT
 
 # 检测所有库
-node validate-library-compliance.js --all
+npm run validate:all
 ```
 
 ### GitHub Actions模式
 ```bash
 # 检测Git变更的库
-node github-actions-validator.js --changed
+npm run validate:changed
 
-# 检测指定库（GitHub Actions优化）
-node github-actions-validator.js 74HC595 DHT
+# 独立检查工作区变更库的积木与翻译契约
+npm run i18n:changed
+
+# 指定提交范围；PR 比较额外添加 --merge-base
+npm run i18n:changed -- --base <base-sha> --head <head-sha>
 ```
 
 ## 📊 评分标准
@@ -159,7 +170,7 @@ compliance:
 
 ```bash
 # 启用详细日志
-DEBUG=1 node validate-library-compliance.js mylib
+DEBUG=1 npm run validate -- mylib
 
 # GitHub Actions调试
 # 在工作流中添加:
@@ -183,9 +194,9 @@ DEBUG=1 node validate-library-compliance.js mylib
 
 ## 🔗 相关资源
 
-- 📖 [Arduino库转Blockly库规范](./Arduino库转Blockly库规范.md)
-- 📋 [Blockly库README编写规范](./blockly库readme编写规范.md)
-- 🏗️ [库开发指南](./库开发.md)
+- 📖 [Arduino库转Blockly库规范](../.docs_ai/zh_cn/Arduino库转Blockly库规范.md)
+- 📋 [Blockly库README编写规范](../.docs_ai/zh_cn/blockly库readme编写规范.md)
+- 🏗️ [库开发指南](../.docs/库开发.md)
 - 🎯 [最佳实践示例](./adafruit_DHT/) - 参考DHT库实现
 
 ## 🤝 贡献指南

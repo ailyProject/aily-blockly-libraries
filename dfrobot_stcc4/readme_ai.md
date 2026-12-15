@@ -1,52 +1,51 @@
 # STCC4 CO2 Sensor
 
-Gravity STCC4 CO2 sensor library for Aily Blockly.
+Gravity STCC4 CO2 sensor library for reading CO2 concentration over I2C, with temperature, humidity, status, compensation, calibration, sleep, wakeup, and reset blocks.
 
 ## Library Info
 - **Name**: @aily-project/lib-dfrobot-stcc4
-- **Version**: 0.1.0
-- **Author**: YeezB
-- **Source**: https://gitee.com/yeezb/ext-stcc4-co2-sensor
-- **License**: MIT
+- **Version**: 0.1.1
 
 ## Block Definitions
 
-| Block Type | Connection | Parameters (args0 order) | ABS Format | Generated Code |
+| Block Type | Connection | Parameters (block.json order) | ABS Format | Generated Code |
 |------------|------------|--------------------------|------------|----------------|
-| `stcc4_init` | Statement | VAR(field_input), WIRE(field_dropdown), ADDRESS(field_dropdown) | `stcc4_init("stcc4", Wire, "0x64")` | create `DFRobot_STCC4_I2C`, `begin`, `wakeup`, `startMeasurement` |
-| `stcc4_read` | Value | VAR(field_variable) | `stcc4_read(variables_get($stcc4))` | `measurement(&co2, &temperature, &humidity, &status)` |
-| `stcc4_get_data` | Value | VAR(field_variable), DATA(field_dropdown) | `stcc4_get_data(variables_get($stcc4), CO2)` | returns cached data variable |
-| `stcc4_get_id` | Value | VAR(field_variable) | `stcc4_get_id(variables_get($stcc4))` | `getID()` |
-| `stcc4_measurement_control` | Statement | VAR(field_variable), ACTION(field_dropdown) | `stcc4_measurement_control(variables_get($stcc4), startMeasurement)` | start/stop/single measurement |
-| `stcc4_power_control` | Statement | VAR(field_variable), ACTION(field_dropdown) | `stcc4_power_control(variables_get($stcc4), wakeup)` | `wakeup()` or `sleep()` |
-| `stcc4_reset` | Statement | VAR(field_variable), TYPE(field_dropdown) | `stcc4_reset(variables_get($stcc4), softRest)` | `softRest()` or `factoryReset()` |
-| `stcc4_set_rht_compensation` | Statement | VAR(field_variable), TEMPERATURE(input_value), HUMIDITY(input_value) | `stcc4_set_rht_compensation(variables_get($stcc4), math_number(25), math_number(50))` | `setRHTcompensation(temp, humidity)` |
-| `stcc4_set_pressure_compensation` | Statement | VAR(field_variable), PRESSURE(input_value) | `stcc4_set_pressure_compensation(variables_get($stcc4), math_number(1013))` | `setPressureCompensation(pressure)` |
-| `stcc4_forced_recalibration` | Value | VAR(field_variable), TARGET_PPM(input_value) | `stcc4_forced_recalibration(variables_get($stcc4), math_number(400))` | `forcedRecalibration(target, &correction)` |
+| `stcc4_init` | Statement | VAR(field_input), WIRE(dropdown), ADDRESS(dropdown) | `stcc4_init("stcc4", Wire, "0x64")` | `while (!stcc4.begin()) { ↵ delay(500); ↵ } ↵ stcc4.wakeup(); ↵ delay(10); ↵ stcc4.startMeasurement();` |
+| `stcc4_read` | Value | VAR(field_variable) | `stcc4_read($stcc4)` | `stcc4.measurement(&stcc4CO2, &stcc4Temperature, &stcc4Humidity, &stcc4Status)` |
+| `stcc4_get_data` | Value | VAR(field_variable), DATA(dropdown) | `stcc4_get_data($stcc4, CO2)` | `stcc4CO2` |
+| `stcc4_get_id` | Value | VAR(field_variable) | `stcc4_get_id($stcc4)` | `stcc4.getID()` |
+| `stcc4_measurement_control` | Statement | VAR(field_variable), ACTION(dropdown) | `stcc4_measurement_control($stcc4, startMeasurement)` | `stcc4.startMeasurement();` |
+| `stcc4_power_control` | Statement | VAR(field_variable), ACTION(dropdown) | `stcc4_power_control($stcc4, wakeup)` | `stcc4.wakeup();` |
+| `stcc4_reset` | Statement | VAR(field_variable), TYPE(dropdown) | `stcc4_reset($stcc4, softRest)` | `stcc4.softRest();` |
+| `stcc4_set_rht_compensation` | Statement | VAR(field_variable), TEMPERATURE(input_value), HUMIDITY(input_value) | `stcc4_set_rht_compensation($stcc4, math_number(0), math_number(0))` | `stcc4.setRHTcompensation(0, 0);` |
+| `stcc4_set_pressure_compensation` | Statement | VAR(field_variable), PRESSURE(input_value) | `stcc4_set_pressure_compensation($stcc4, math_number(0))` | `stcc4.setPressureCompensation(0);` |
+| `stcc4_forced_recalibration` | Value | VAR(field_variable), TARGET_PPM(input_value) | `stcc4_forced_recalibration($stcc4, math_number(0))` | `stcc4.forcedRecalibration(0, &stcc4FrcCorrection)` |
 
 ## Parameter Options
 
 | Parameter | Values | Description |
 |-----------|--------|-------------|
-| ADDRESS | 0x64, 0x65 | I2C address |
-| DATA | CO2, TEMPERATURE, HUMIDITY, STATUS, FRC_CORRECTION | cached sensor values |
-| ACTION | startMeasurement, stopMeasurement, singleMeasurement, wakeup, sleep | depends on block |
-| TYPE | softRest, factoryReset | reset command |
+| ADDRESS | 0x64, 0x65 | stcc4_init |
+| DATA | CO2, TEMPERATURE, HUMIDITY, STATUS, FRC_CORRECTION | stcc4_get_data |
+| ACTION | startMeasurement, stopMeasurement, singleMeasurement | stcc4_measurement_control |
+| ACTION | wakeup, sleep | stcc4_power_control |
+| TYPE | softRest, factoryReset | stcc4_reset |
 
 ## ABS Examples
 
+### Basic Usage
 ```
 arduino_setup()
     stcc4_init("stcc4", Wire, "0x64")
+    serial_begin(Serial, 9600)
 
 arduino_loop()
-    controls_if(stcc4_read(variables_get($stcc4)))
-        serial_println(Serial, stcc4_get_data(variables_get($stcc4), CO2))
+    serial_println(Serial, stcc4_read($stcc4))
+    time_delay(math_number(1000))
 ```
 
 ## Notes
 
-1. `stcc4_init("name", ...)` creates `$name` as `DFRobot_STCC4_I2C`.
-2. Run `stcc4_read` before `stcc4_get_data`; data blocks return the last cached values.
-3. RHT compensation accepts 10-40 C and 20-80 %RH. Pressure compensation accepts 400-1100 hPa.
-4. Forced recalibration target must be 0-32000 ppm; read `FRC_CORRECTION` after success.
+1. **Variable**: `stcc4_init` creates a Blockly variable. Use `$varName` only for field_variable slots; input_value slots must use the explicit `variables_get($varName)` block.
+2. **Parameter order**: ABS parameters follow `block.json` args order.
+3. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(true/false)`, variables, or nested value blocks.

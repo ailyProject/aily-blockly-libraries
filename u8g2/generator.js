@@ -529,6 +529,25 @@ Blockly.Extensions.register('u8g2_init_dynamic_inputs', function () {
             ['168X384', '168X384']
           ]), 'RESOLUTION');
         break;
+      case 'ST7567':
+        this.appendDummyInput('RESOLUTION')
+          .appendField(text('resolution', '分辨率'))
+          .appendField(new Blockly.FieldDropdown([
+            ['JLX12864 (128x64)', 'JLX12864'],
+            ['ENH DG128064 (128x64)', 'ENH_DG128064'],
+            ['ENH DG128064I (128x64)', 'ENH_DG128064I'],
+            ['OS12864 (128x64)', 'OS12864'],
+            ['ERC12864 (128x64)', 'ERC12864'],
+            ['PI (132x64)', 'PI_132X64'],
+            ['ERC13232 (132x32)', 'ERC13232'],
+            ['122x32', '122X32'],
+            ['LW12832 (128x32)', 'LW12832'],
+            ['YXD12832 (128x32)', 'YXD12832'],
+            ['HEM6432 (64x32)', 'HEM6432'],
+            ['64x32', '64X32'],
+            ['96x65', '96X65']
+          ]), 'RESOLUTION');
+        break;
       case 'ST7920':
         this.appendDummyInput('RESOLUTION')
           .appendField(text('resolution', '分辨率'))
@@ -619,6 +638,19 @@ Blockly.Extensions.register('u8g2_init_dynamic_inputs', function () {
             ['SPI 4线(硬件)', '_4W_HW_SPI'],
             ['SPI 4线(软件)', '_4W_SW_SPI']
           ];
+        }
+        break;
+      case 'ST7567':
+        protocolOptions = [
+          ['I2C(硬件)', '_HW_I2C'],
+          ['I2C(软件)', '_SW_I2C'],
+          ['SPI 3线(硬件)', '_3W_HW_SPI'],
+          ['SPI 3线(软件)', '_3W_SW_SPI'],
+          ['SPI 4线(硬件)', '_4W_HW_SPI'],
+          ['SPI 4线(软件)', '_4W_SW_SPI']
+        ];
+        if (resolutionValue === 'ERC12864' || resolutionValue === 'YXD12832') {
+          protocolOptions = protocolOptions.slice(2);
         }
         break;
       case 'ST7920':
@@ -791,6 +823,9 @@ Arduino.forBlock['u8g2_begin'] = function (block, generator) {
         break;
       case 'SH1107':
         resolution = '64X128';
+        break;
+      case 'ST7567':
+        resolution = 'JLX12864';
         break;
       case 'ST7920':
         resolution = '128X32';
@@ -1444,71 +1479,13 @@ Arduino.forBlock['u8g2_animation_frame_count'] = function (block, generator) {
   return [`${animationVarPrefix}_frame_count`, Arduino.ORDER_ATOMIC];
 };
 
-Arduino.forBlock['u8g2_step_animation_frame'] = function (block, generator) {
-  const frameVar = getU8g2VariableCodeName(block, generator, 'FRAME_VAR', 'animationFrame');
-  const target = generator.valueToCode(block, 'TARGET', Arduino.ORDER_ATOMIC) || '0';
-  const frameCount = generator.valueToCode(block, 'FRAME_COUNT', Arduino.ORDER_ATOMIC) || '1';
-  const direction = block.getFieldValue('DIRECTION') || 'AUTO';
-  const targetVar = `animation_target_${block.id.replace(/[^a-zA-Z0-9]/g, '')}`;
-  const frameCountVar = `animation_frame_count_${block.id.replace(/[^a-zA-Z0-9]/g, '')}`;
-
-  let code = `int ${frameCountVar} = (int)(${frameCount});\n`;
-  code += `if (${frameCountVar} > 0) {\n`;
-  code += `  int ${targetVar} = constrain((int)(${target}), 0, ${frameCountVar} - 1);\n`;
-  code += `  ${frameVar} = constrain((int)${frameVar}, 0, ${frameCountVar} - 1);\n`;
-
-  if (direction === 'FORWARD') {
-    code += `  if (${frameVar} != ${targetVar}) {\n`;
-    code += `    ${frameVar}++;\n`;
-    code += `    if (${frameVar} >= ${frameCountVar}) {\n`;
-    code += `      ${frameVar} = 0;\n`;
-    code += '    }\n';
-    code += '  }\n';
-  } else if (direction === 'BACKWARD') {
-    code += `  if (${frameVar} != ${targetVar}) {\n`;
-    code += `    if (${frameVar} <= 0) {\n`;
-    code += `      ${frameVar} = ${frameCountVar} - 1;\n`;
-    code += '    } else {\n';
-    code += `      ${frameVar}--;\n`;
-    code += '    }\n';
-    code += '  }\n';
-  } else {
-    code += `  if (${frameVar} < ${targetVar}) {\n`;
-    code += `    ${frameVar}++;\n`;
-    code += `  } else if (${frameVar} > ${targetVar}) {\n`;
-    code += `    ${frameVar}--;\n`;
-    code += '  }\n';
-  }
-
-  code += '}\n';
-  return code;
-};
-
 if (Blockly.Extensions.isRegistered('u8g2_animation_play_dynamic_inputs')) {
   Blockly.Extensions.unregister('u8g2_animation_play_dynamic_inputs');
 }
 
 Blockly.Extensions.register('u8g2_animation_play_dynamic_inputs', function () {
-  let renderScheduled = false;
-
   const getLoopInput = () => {
     return this.inputList.find(input => input.fieldRow && input.fieldRow.some(field => field.name === 'LOOP'));
-  };
-
-  const scheduleRender = () => {
-    if (!this.rendered || renderScheduled) {
-      return;
-    }
-    renderScheduled = true;
-    Promise.resolve().then(() => {
-      renderScheduled = false;
-      const rootBlock = typeof this.getRootBlock === 'function' ? this.getRootBlock() : this;
-      if (rootBlock && rootBlock.rendered) {
-        rootBlock.render();
-      } else if (this.rendered) {
-        this.render();
-      }
-    });
   };
 
   const updatePlaybackMode = (modeValue) => {
@@ -1516,7 +1493,12 @@ Blockly.Extensions.register('u8g2_animation_play_dynamic_inputs', function () {
     if (loopInput) {
       loopInput.setVisible(modeValue === 'NON_BLOCKING');
     }
-    scheduleRender();
+    if (!this.rendered) return;
+    const rootBlock = typeof this.getRootBlock === 'function' ? this.getRootBlock() : this;
+    const renderBlock = rootBlock?.rendered ? rootBlock : this;
+    // Use Blockly's render queue in interactive and isolated workspaces.
+    if (typeof renderBlock.queueRender === 'function') renderBlock.queueRender();
+    else renderBlock.render();
   };
 
   this.getField('PLAY_MODE').setValidator(option => {
@@ -1612,6 +1594,9 @@ Arduino.forBlock['u8x8_begin'] = function (block, generator) {
         break;
       case 'SH1107':
         resolution = '64X128';
+        break;
+      case 'ST7567':
+        resolution = 'JLX12864';
         break;
       case 'ST7920':
         resolution = '128X32';

@@ -1,0 +1,387 @@
+{
+  "toolbox_name": "Auto-apprentissage des commandes",
+  "toolbox_labels": {
+    "初始化": "Initialization",
+    "学习与删除": "Learning and deletion",
+    "状态与容量": "State and capacity",
+    "异步事件": "Asynchronous events",
+    "诊断与事件队列": "Diagnostic et files d'événements"
+  },
+  "chipintelli_cwsl_init": {
+    "message0": "initialize CI13XX command-word self-learning timeout %1 ms",
+    "tooltip": "Initialize CWSL; select a command-word self-learning algorithm profile before compiling."
+  },
+  "chipintelli_cwsl_end": {
+    "message0": "end command-word self-learning listener",
+    "tooltip": "Stop receiving CWSL events and clear the event queue."
+  },
+  "chipintelli_cwsl_learn": {
+    "message0": "learn %1 command ID %2 group ID %3",
+    "tooltip": "Démarre l'apprentissage asynchrone. ID de commande : 0–65535 ; ID de groupe : 0–255. L'ID de commande doit exister dans la ressource cmd_info active ; les ID 199–208 sont réservés.",
+    "args0": [
+      {
+        "options": [
+          [
+            "COMMAND",
+            "COMMAND"
+          ],
+          [
+            "WAKE",
+            "WAKE"
+          ]
+        ]
+      },
+      null,
+      null
+    ]
+  },
+  "chipintelli_cwsl_cancel_learning": {
+    "message0": "cancel learning before recording starts",
+    "tooltip": "Cancellation is accepted only before the LearningStarted event."
+  },
+  "chipintelli_cwsl_erase_template": {
+    "message0": "erase learned %1 command ID %2 group ID %3",
+    "tooltip": "Demande la suppression d'un modèle appris. ID de commande : 0–65535 ; ID de groupe : 0–255.",
+    "args0": [
+      {
+        "options": [
+          [
+            "COMMAND",
+            "COMMAND"
+          ],
+          [
+            "WAKE",
+            "WAKE"
+          ]
+        ]
+      },
+      null,
+      null
+    ]
+  },
+  "chipintelli_cwsl_erase_templates": {
+    "message0": "erase learned templates in %1",
+    "tooltip": "Submit a bulk learned-template deletion request.",
+    "args0": [
+      {
+        "options": [
+          [
+            "COMMANDS",
+            "COMMANDS"
+          ],
+          [
+            "WAKE_WORDS",
+            "WAKE_WORDS"
+          ],
+          [
+            "ALL",
+            "ALL"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_cwsl_read_events": {
+    "message0": "read all pending self-learning events",
+    "message1": "for each event run %1",
+    "tooltip": "Poll learning, deletion and recognition events in the current Arduino task."
+  },
+  "chipintelli_cwsl_profile_enabled": {
+    "message0": "current algorithm supports self-learning",
+    "tooltip": "Check whether a CWSL algorithm profile was selected at compile time."
+  },
+  "chipintelli_cwsl_available": {
+    "message0": "a self-learning event is pending",
+    "tooltip": "Check whether the CWSL event queue is non-empty."
+  },
+  "chipintelli_cwsl_state": {
+    "message0": "current self-learning state",
+    "tooltip": "Renvoie 0 inactif, 1 reconnaissance, 2 apprentissage, 3 suppression ou 255 indisponible. Avant la réussite de begin, renvoie 255."
+  },
+  "chipintelli_cwsl_state_value": {
+    "message0": "self-learning state %1",
+    "tooltip": "A constant for comparison with the current CWSL state.",
+    "args0": [
+      {
+        "options": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "255",
+            "255"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_cwsl_count": {
+    "message0": "%1 count",
+    "tooltip": "Interroge le nombre de modèles appris et leur capacité ; renvoie -1 si begin n'a pas réussi.",
+    "args0": [
+      {
+        "options": [
+          [
+            "COMMAND",
+            "COMMAND"
+          ],
+          [
+            "WAKE",
+            "WAKE"
+          ],
+          [
+            "TEMPLATE",
+            "TEMPLATE"
+          ],
+          [
+            "REMAINING",
+            "REMAINING"
+          ],
+          [
+            "MAX",
+            "MAX"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_cwsl_dropped_events": {
+    "message0": "number of dropped self-learning events",
+    "tooltip": "Renvoie la somme des événements abandonnés dans les deux files indépendantes d'interrogation et de rappel."
+  },
+  "chipintelli_cwsl_event_type": {
+    "message0": "current self-learning event type",
+    "tooltip": "Return the current event type code."
+  },
+  "chipintelli_cwsl_event_word_type": {
+    "message0": "current self-learning event word type",
+    "tooltip": "Return 0 command word, 1 wake word, or 2 all words."
+  },
+  "chipintelli_cwsl_event_attempt": {
+    "message0": "current self-learning event attempt",
+    "tooltip": "Return the learning attempt number."
+  },
+  "chipintelli_cwsl_event_result": {
+    "message0": "current self-learning event attempt result",
+    "tooltip": "Return the attempt result code from 0 to 6."
+  },
+  "chipintelli_cwsl_event_command_id": {
+    "message0": "current self-learning event command ID",
+    "tooltip": "Return the command ID associated with the current event."
+  },
+  "chipintelli_cwsl_event_group_id": {
+    "message0": "current self-learning event group ID",
+    "tooltip": "Recognition events return 65535 because the SDK does not report a group."
+  },
+  "chipintelli_cwsl_event_distance": {
+    "message0": "current self-learning event match distance",
+    "tooltip": "Return the learned-template match distance."
+  },
+  "chipintelli_cwsl_event_type_value": {
+    "message0": "self-learning event type %1",
+    "tooltip": "A constant from 1 to 9 for event-type comparisons.",
+    "args0": [
+      {
+        "options": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "4",
+            "4"
+          ],
+          [
+            "5",
+            "5"
+          ],
+          [
+            "6",
+            "6"
+          ],
+          [
+            "7",
+            "7"
+          ],
+          [
+            "8",
+            "8"
+          ],
+          [
+            "9",
+            "9"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_cwsl_learn_result_value": {
+    "message0": "learning attempt result %1",
+    "tooltip": "A constant from 0 to 6 for attempt-result comparisons.",
+    "args0": [
+      {
+        "options": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "4",
+            "4"
+          ],
+          [
+            "5",
+            "5"
+          ],
+          [
+            "6",
+            "6"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_cwsl_is_begun": {
+    "message0": "auto-apprentissage initialisé avec succès",
+    "tooltip": "Vrai si le dernier appel à begin a réussi et si end n'a pas encore été appelé."
+  },
+  "chipintelli_cwsl_last_error": {
+    "message0": "code d'erreur de la dernière opération d'auto-apprentissage",
+    "tooltip": "Code d'erreur de la dernière demande d'initialisation, d'apprentissage, de suppression ou d'annulation. 0 indique l'absence d'erreur, pas la fin de l'opération asynchrone."
+  },
+  "chipintelli_cwsl_error_value": {
+    "message0": "erreur d'auto-apprentissage %1",
+    "tooltip": "Permet de comparer le code d'erreur de la dernière opération.",
+    "args0": [
+      {
+        "options": [
+          [
+            "aucune erreur",
+            "0"
+          ],
+          [
+            "configuration désactivée",
+            "1"
+          ],
+          [
+            "échec du démarrage du SDK",
+            "2"
+          ],
+          [
+            "échec de l'initialisation du SDK",
+            "3"
+          ],
+          [
+            "délai d'initialisation dépassé",
+            "4"
+          ],
+          [
+            "demande refusée",
+            "5"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_cwsl_error_string": {
+    "message0": "description de l'erreur de la dernière opération d'auto-apprentissage",
+    "tooltip": "Renvoie la description de l'erreur en anglais fournie par la bibliothèque d'origine."
+  },
+  "chipintelli_cwsl_state_name": {
+    "message0": "nom de l'état actuel d'auto-apprentissage",
+    "tooltip": "Renvoie le nom de l'état actuel en anglais."
+  },
+  "chipintelli_cwsl_event_name": {
+    "message0": "nom de %1 de l'événement d'auto-apprentissage actuel",
+    "tooltip": "Lit le nom anglais de l'événement actuel dans un gestionnaire d'événements.",
+    "args0": [
+      {
+        "options": [
+          [
+            "type d'événement",
+            "TYPE"
+          ],
+          [
+            "résultat de la tentative",
+            "RESULT"
+          ],
+          [
+            "type de mot",
+            "WORD_TYPE"
+          ]
+        ]
+      }
+    ]
+  },
+  "chipintelli_cwsl_pending_events": {
+    "message0": "nombre d'événements d'auto-apprentissage en attente",
+    "tooltip": "Renvoie le nombre d'événements dans la file d'interrogation, au maximum 15."
+  },
+  "chipintelli_cwsl_clear_events": {
+    "message0": "effacer les événements d'auto-apprentissage en attente",
+    "tooltip": "Vide uniquement la file d'interrogation ; n'annule ni l'apprentissage, ni la suppression, ni les rappels."
+  },
+  "chipintelli_cwsl_dropped_read_events": {
+    "message0": "nombre d'événements d'interrogation d'auto-apprentissage abandonnés",
+    "tooltip": "Renvoie le nombre d'événements abandonnés dans la file d'interrogation."
+  },
+  "chipintelli_cwsl_dropped_callback_events": {
+    "message0": "nombre d'événements de rappel d'auto-apprentissage abandonnés",
+    "tooltip": "Renvoie le nombre d'échecs de transmission des rappels, indépendamment de la file d'interrogation."
+  },
+  "chipintelli_cwsl_word_type_value": {
+    "message0": "type de mot d'auto-apprentissage %1",
+    "tooltip": "Permet de comparer le type de mot de l'événement actuel.",
+    "args0": [
+      {
+        "options": [
+          [
+            "mot de commande",
+            "0"
+          ],
+          [
+            "mot d'activation",
+            "1"
+          ],
+          [
+            "tous",
+            "2"
+          ]
+        ]
+      }
+    ]
+  }
+}

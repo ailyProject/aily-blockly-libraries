@@ -201,22 +201,14 @@ bool mathIsPrime(long n) {
   return [code, outputOrder];
 };
 
-// Arduino.forBlock["math_change"] = function (block) {
-//   // Add to a variable in place.
-//   const argument0 =
-//     Arduino.valueToCode(block, "DELTA", Arduino.ORDER_ADDITION) || "0";
-//   const varName = Arduino.getVariableName(block.getFieldValue("VAR"));
-//   return (
-//     varName +
-//     " = (typeof " +
-//     varName +
-//     " === 'number' ? " +
-//     varName +
-//     " : 0) + " +
-//     argument0 +
-//     ";\n"
-//   );
-// };
+Arduino.forBlock["math_change"] = function (block) {
+  const delta =
+    Arduino.valueToCode(block, "DELTA", Arduino.ORDER_ASSIGNMENT) || "1";
+  const variable = block.workspace.getVariableById(block.getFieldValue("VAR"));
+  const variableName = variable ? variable.name : "variable";
+  const operator = block.getFieldValue("OP") === "MINUS" ? "-=" : "+=";
+  return variableName + " " + operator + " " + delta + ";\n";
+};
 
 // Rounding functions have a single operand.
 // export const math_round = math_single;
@@ -237,16 +229,22 @@ Arduino.forBlock["math_modulo"] = function (block) {
   return [code, Arduino.ORDER_MODULUS];
 };
 
-Arduino.forBlock["math_constrain"] = function (block) {
+Arduino.forBlock["math_constrain"] = function (block, generator) {
   // Constrain a number between two limits.
-  const argument0 =
-    Arduino.valueToCode(block, "VALUE", Arduino.ORDER_NONE) || "0";
-  const argument1 =
-    Arduino.valueToCode(block, "LOW", Arduino.ORDER_NONE) || "0";
-  const argument2 =
-    Arduino.valueToCode(block, "HIGH", Arduino.ORDER_NONE) || "0";
-  // 使用Arduino的constrain函数
-  const code = "constrain(" + argument0 + ", " + argument1 + ", " + argument2 + ")";
+  const value = Arduino.valueToCode(block, "VALUE", Arduino.ORDER_COMMA) || "0";
+  const low = Arduino.valueToCode(block, "LOW", Arduino.ORDER_COMMA) || "0";
+  const high = Arduino.valueToCode(block, "HIGH", Arduino.ORDER_COMMA) || "0";
+
+  // Emit before global initializers. Passing each operand by value protects
+  // caller expressions from Arduino cores whose constrain macro reads them repeatedly.
+  generator.addMacro("aily_core_math_constrain", `namespace aily_core_math {
+template <typename Value, typename Low, typename High>
+constexpr auto constrainOnce(Value value, Low low, High high)
+    -> decltype(constrain(Value(value), Low(low), High(high))) {
+  return constrain(value, low, high);
+}
+}`);
+  const code = `aily_core_math::constrainOnce(${value}, ${low}, ${high})`;
   return [code, Arduino.ORDER_FUNCTION_CALL];
 };
 
