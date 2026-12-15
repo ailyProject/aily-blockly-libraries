@@ -5,9 +5,9 @@ DFRobot Gravity Peristaltic Pump V2 (DFR1261) library: servo PPM drive with time
 ## Library Info
 
 - **Name**: @aily-project/lib-df-peristaltic-pump-v2
-- **Version**: 0.1.0
+- **Version**: 0.1.1
 - **Upstream driver**: `src/DFRobot_PeristalticPump_V2/DFRobot_PeristalticPump_V2.h` (DFRobot, MIT)
-- **Bundled dependency**: ESP32Servo 3.0.9 in the same `src/` directory (MIT), because the board SDK does not ship it
+- **Dependency**: `@aily-project/lib-servo` 1.0.0 supplies `Servo.h` on AVR and ESP32
 
 ## Block Definitions
 
@@ -67,11 +67,11 @@ arduino_loop()
 
 ## Notes
 
-1. **Created model**: `pump_init` creates the `PeristalticPump` variable `$pump`. In setup it also calls `begin()` (which runs `EEPROM.begin(64)`, `setPeriodHertz(50)`, `attach(pin, 500, 2500)` and `loadCalData()`) and registers the run-done and 50 ms progress callbacks.
+1. **Created model**: `pump_init` creates the `PeristalticPump` variable `$pump`. In setup, `begin()` initializes EEPROM on ESP32, attaches the output at 50 Hz with a 500–2500 µs pulse range and loads calibration. The block then registers the run-done and 50 ms progress callbacks.
 2. **Required loop call**: `pump_update` must run repeatedly in `arduino_loop()`. `pump_start_run`, `pump_start_timer` and `pump_start_volume` are non-blocking; task advance, automatic stop and progress callbacks all depend on `updatePumpStatus()`. Without it the pump keeps running.
 3. **Task state**: `ailyPumpFinished_<name>` becomes false after a successful start and true after a normal finish or `pump_stop`. A failed start returns false and leaves the flag unchanged.
 4. **Progress values**: `ailyPumpVolume_<name>` is refreshed by the 50 ms callback and only advances for timed and volumetric tasks; `pump_start_run` never updates it. `ailyPumpRunTime_<name>` holds the predicted seconds and is written only when a volumetric task starts successfully.
-5. **Calibration**: `pump_calibrate` is blocking. It runs the pump at full speed for `CALIBRATION_TIME` (15 s), computes flow rate from the measured volume, writes it to `FLOW_RATE_ADDRESS` (0x24) and commits EEPROM. Prime the tubing first. Until calibration succeeds, `pump_start_timer` and `pump_start_volume` return false because `loadCalData()` fails.
+5. **Calibration**: `pump_calibrate` is blocking. It runs the pump at full speed for `CALIBRATION_TIME` (15 s), computes flow rate from the measured volume, writes it to `FLOW_RATE_ADDRESS` (0x24) and commits EEPROM. Prime the tubing and measure a separate 15-second run first. The calibration run dispenses additional liquid. All instances share EEPROM address 0x24. Until calibration succeeds, `pump_start_timer` and `pump_start_volume` return false because `loadCalData()` fails.
 6. **Concurrency**: starting a task while another runs is rejected with false. Call `pump_stop` first to switch tasks.
-7. **Hardware**: the pump body needs its own DC 12V supply; the signal pin only carries the PPM waveform. Any board digital pin works even though the K10 board metadata only declares one servo pin.
-8. **Verified**: block structure and ABS documentation syntax pass the local validators, and a program using all 10 blocks compiles for UNIHIKER K10 (ESP32-S3) without warnings. Not verified: real pump speed, flow accuracy, calibration accuracy and 12V behaviour.
+7. **Hardware**: the pump body needs its own DC 12V supply; the signal pin only carries the PPM waveform. Choose an output pin that supports the servo signal.
+8. **Verified**: block structure and ABS documentation syntax pass the local validators, and a program using all 10 blocks compiles for Arduino Uno and ESP32-S3 with the Aily Servo dependency. Not verified: real pump speed, flow accuracy, calibration accuracy and 12V behaviour.
