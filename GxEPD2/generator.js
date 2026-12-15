@@ -446,3 +446,14 @@ Arduino.forBlock['gxepd2_u8g2_text'] = function(block, generator) {
   return 'u8g2Fonts.setCursor(' + x + ', ' + y + ');\n' +
          'u8g2Fonts.print(' + text + ');\n';
 };
+
+// Retain the explicit legacy remap block when opening old workspaces.
+Arduino.forBlock['gxepd2_spi_pins'] = function(block, generator) {
+  generator.addLibrary('SPI', '#include <SPI.h>');
+  var sck = gxepd2ValueToCode(block, generator, 'SCK', '-1');
+  var miso = gxepd2ValueToCode(block, generator, 'MISO', '-1');
+  var mosi = gxepd2ValueToCode(block, generator, 'MOSI', '-1');
+  var cs = gxepd2ValueToCode(block, generator, 'CS', '-1');
+  return 'SPI.end();\n' +
+         'SPI.begin(' + sck + ', ' + miso + ', ' + mosi + ', ' + cs + ');\n';
+};

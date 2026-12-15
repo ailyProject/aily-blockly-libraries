@@ -1,0 +1,231 @@
+[
+  {
+    "args0": [
+      {
+        "name": "NAME",
+        "text": "pump",
+        "type": "field_input"
+      },
+      {
+        "name": "PIN",
+        "options": "${board.digitalPins}",
+        "type": "field_dropdown"
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "初始化蠕动泵 %1 信号引脚 %2",
+    "nextStatement": null,
+    "previousStatement": null,
+    "tooltip": "初始化Gravity蠕动泵V2（DFR1261），信号引脚输出舵机PPM波形；模块需DC12V供电",
+    "type": "pump_init"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "PeristalticPump",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "pump",
+        "variableTypes": [
+          "PeristalticPump"
+        ]
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "蠕动泵 %1 更新状态",
+    "nextStatement": null,
+    "previousStatement": null,
+    "tooltip": "非阻塞任务的核心：必须在loop中反复调用，否则泵不会停止也不会产生进度回调",
+    "type": "pump_update"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "PeristalticPump",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "pump",
+        "variableTypes": [
+          "PeristalticPump"
+        ]
+      },
+      {
+        "check": "Number",
+        "name": "SPEED",
+        "type": "input_value"
+      },
+      {
+        "check": "Number",
+        "name": "TIME",
+        "type": "input_value"
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "蠕动泵 %1 速度 %2 运行 %3 毫秒",
+    "output": "Boolean",
+    "tooltip": "非阻塞启动定速定时任务，速度0~180（0反转全速，90停止，180正转全速）；启动成功返回true，已有任务在跑时返回false",
+    "type": "pump_start_run"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "PeristalticPump",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "pump",
+        "variableTypes": [
+          "PeristalticPump"
+        ]
+      },
+      {
+        "check": "Number",
+        "name": "TIME",
+        "type": "input_value"
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "蠕动泵 %1 定时泵取 %2 毫秒",
+    "output": "Boolean",
+    "tooltip": "非阻塞按时间泵取，预计体积由校准后的流量计算；未校准或已有任务时返回false",
+    "type": "pump_start_timer"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "PeristalticPump",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "pump",
+        "variableTypes": [
+          "PeristalticPump"
+        ]
+      },
+      {
+        "check": "Number",
+        "name": "VOLUME",
+        "type": "input_value"
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "蠕动泵 %1 定量泵取 %2 毫升",
+    "output": "Boolean",
+    "tooltip": "非阻塞按体积泵取，需先用校准块写入流量；未校准或已有任务时返回false",
+    "type": "pump_start_volume"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "PeristalticPump",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "pump",
+        "variableTypes": [
+          "PeristalticPump"
+        ]
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "蠕动泵 %1 立即停止",
+    "nextStatement": null,
+    "previousStatement": null,
+    "tooltip": "立即停止当前任务并输出停止脉宽，会触发对应的完成回调",
+    "type": "pump_stop"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "PeristalticPump",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "pump",
+        "variableTypes": [
+          "PeristalticPump"
+        ]
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "蠕动泵 %1 本次任务已完成",
+    "output": "Boolean",
+    "tooltip": "任务开始后为false，正常结束或被停止后为true",
+    "type": "pump_is_finished"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "PeristalticPump",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "pump",
+        "variableTypes": [
+          "PeristalticPump"
+        ]
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "蠕动泵 %1 已泵取体积(毫升)",
+    "output": "Number",
+    "tooltip": "由50ms进度回调更新的累计泵取体积；定时泵取与定量泵取任务均有效",
+    "type": "pump_volume"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "PeristalticPump",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "pump",
+        "variableTypes": [
+          "PeristalticPump"
+        ]
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "蠕动泵 %1 预计运行时间(秒)",
+    "output": "Number",
+    "tooltip": "定量泵取任务启动时由目标体积与流量计算出的预计运行时间",
+    "type": "pump_planned_runtime"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "PeristalticPump",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "pump",
+        "variableTypes": [
+          "PeristalticPump"
+        ]
+      },
+      {
+        "check": "Number",
+        "name": "VOLUME",
+        "type": "input_value"
+      }
+    ],
+    "colour": "#00897B",
+    "icon": "fa-light fa-droplet",
+    "inputsInline": true,
+    "message0": "校准蠕动泵 %1 实测体积 %2 毫升",
+    "output": "Boolean",
+    "tooltip": "阻塞式校准：以全速运行CALIBRATION_TIME(15秒)后按实测体积计算流量并写入EEPROM，成功返回true；需先排空/充满管路",
+    "type": "pump_calibrate"
+  }
+]

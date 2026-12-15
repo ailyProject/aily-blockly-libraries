@@ -6,6 +6,12 @@ EasyVoice 1306 Dev only: PCF85063 real-time clock on the default I2C bus
 - **Name**: @aily-project/lib-evlab_pcf85063
 - **Version**: 1.0.0
 
+## RTC startup and readback
+
+- `evlabrtc_init` uses the board's default `Wire` bus and registers the RTC object. This version also generates serial initialization and a serial message on failed `begin()`. The block has no silent mode.
+- `evlabrtc_present` checks the I2C address acknowledgement. `evlabrtc_read` refreshes the clock cache and discards the return value of C++ `read()`. The C++ method returns false on a failed transfer or short read and preserves the previous cache. The current blocks expose no register-read success value.
+- `lostPower()` reflects the oscillator-stop flag from the latest successful read. When calibration is necessary, use compile time only as an initial reference and read back to verify it. `timeText()` supplies a zero-padded `HH:MM:SS`.
+
 ## Block Definitions
 
 | Block Type | Connection | Parameters (block.json order) | ABS Format | Generated Code |

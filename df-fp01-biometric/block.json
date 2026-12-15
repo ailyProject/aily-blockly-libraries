@@ -1,0 +1,354 @@
+[
+  {
+    "args0": [
+      {
+        "name": "NAME",
+        "text": "fp01",
+        "type": "field_input"
+      },
+      {
+        "name": "SERIAL",
+        "options": "${board.serialPort}",
+        "type": "field_dropdown"
+      },
+      {
+        "name": "RX",
+        "options": "${board.digitalPins}",
+        "type": "field_dropdown"
+      },
+      {
+        "name": "TX",
+        "options": "${board.digitalPins}",
+        "type": "field_dropdown"
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "初始化FP01传感器 %1 串口 %2 RX引脚 %3 TX引脚 %4",
+    "nextStatement": null,
+    "previousStatement": null,
+    "tooltip": "初始化FP01，波特率固定115200，模块上电后需约2秒启动",
+    "type": "fp01_init"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "FP01 %1 已就绪",
+    "output": "Boolean",
+    "tooltip": "读取模块状态，返回是否处于待机就绪状态",
+    "type": "fp01_is_ready"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      },
+      {
+        "check": "Number",
+        "name": "TIMEOUT",
+        "type": "input_value"
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "等待FP01 %1 就绪 最长 %2 毫秒",
+    "output": "Boolean",
+    "tooltip": "轮询等待模块就绪，超时返回false；此块会阻塞程序",
+    "type": "fp01_wait_ready"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      },
+      {
+        "name": "KIND",
+        "options": [
+          [
+            "人脸",
+            "1"
+          ],
+          [
+            "静脉掌纹",
+            "2"
+          ]
+        ],
+        "type": "field_dropdown"
+      },
+      {
+        "check": "String",
+        "name": "USER_NAME",
+        "type": "input_value"
+      },
+      {
+        "name": "ROLE",
+        "options": [
+          [
+            "普通用户",
+            "0"
+          ],
+          [
+            "管理员",
+            "1"
+          ]
+        ],
+        "type": "field_dropdown"
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "FP01 %1 注册用户 类型 %2 名称 %3 权限 %4",
+    "output": "Number",
+    "tooltip": "注册人脸或掌纹，返回结果码：1成功 2已存在 3超时 -1无响应 -2参数错误；注册约需10秒",
+    "type": "fp01_enroll"
+  },
+  {
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "上次注册的用户ID",
+    "output": "Number",
+    "tooltip": "读取最近一次注册成功分配的用户ID；人脸为1-500，掌纹为501-800",
+    "type": "fp01_last_enroll_id"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "FP01 %1 识别用户",
+    "output": "Number",
+    "tooltip": "触发一次识别，返回结果码：1成功 2超时 3未找到 -1无响应；成功后可用识别信息块读取用户",
+    "type": "fp01_recognize"
+  },
+  {
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "识别到的用户ID",
+    "output": "Number",
+    "tooltip": "读取最近一次识别成功用户的ID",
+    "type": "fp01_recognized_id"
+  },
+  {
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "识别到的用户名",
+    "output": "String",
+    "tooltip": "读取最近一次识别成功用户的名称",
+    "type": "fp01_recognized_name"
+  },
+  {
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "识别到的是管理员",
+    "output": "Boolean",
+    "tooltip": "判断最近一次识别到的用户是否为管理员",
+    "type": "fp01_recognized_is_admin"
+  },
+  {
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "识别到的是人脸用户",
+    "output": "Boolean",
+    "tooltip": "判断最近一次识别到的用户属于人脸还是静脉掌纹",
+    "type": "fp01_recognized_is_face"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "FP01 %1 人脸用户数量",
+    "output": "Number",
+    "tooltip": "查询已注册的人脸用户数量；无响应返回-1",
+    "type": "fp01_face_count"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "FP01 %1 掌纹用户数量",
+    "output": "Number",
+    "tooltip": "查询已注册的静脉掌纹用户数量；无响应返回-1",
+    "type": "fp01_palm_count"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "FP01 %1 人脸用户ID列表",
+    "output": "String",
+    "tooltip": "读取全部人脸用户ID，返回逗号分隔字符串，最多50个",
+    "type": "fp01_face_ids"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      },
+      {
+        "check": "Number",
+        "name": "USER_ID",
+        "type": "input_value"
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "FP01 %1 删除ID为 %2 的用户",
+    "output": "Boolean",
+    "tooltip": "按ID删除用户，ID范围1-800，删除成功返回true",
+    "type": "fp01_delete_user"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "FP01 %1 删除所有用户",
+    "output": "Boolean",
+    "tooltip": "清空模块内全部人脸与掌纹特征库，成功返回true",
+    "type": "fp01_delete_all"
+  },
+  {
+    "args0": [
+      {
+        "defaultType": "FP01",
+        "name": "NAME",
+        "type": "field_variable",
+        "variable": "fp01",
+        "variableTypes": [
+          "FP01"
+        ]
+      },
+      {
+        "name": "COLOR",
+        "options": [
+          [
+            "绿色",
+            "0"
+          ],
+          [
+            "红色",
+            "1"
+          ],
+          [
+            "白色",
+            "2"
+          ]
+        ],
+        "type": "field_dropdown"
+      },
+      {
+        "name": "STATE",
+        "options": [
+          [
+            "点亮",
+            "0"
+          ],
+          [
+            "熄灭",
+            "1"
+          ]
+        ],
+        "type": "field_dropdown"
+      }
+    ],
+    "colour": "#3F51B5",
+    "icon": "fa-light fa-fingerprint",
+    "inputsInline": true,
+    "message0": "FP01 %1 指示灯 颜色 %2 状态 %3",
+    "output": "Boolean",
+    "tooltip": "控制模块指示灯颜色与亮灭，成功返回true",
+    "type": "fp01_set_led"
+  }
+]

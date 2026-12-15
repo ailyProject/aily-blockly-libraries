@@ -208,23 +208,41 @@ function hasSamePinsAsDefaultSerial(serialPort) {
 
 function ensureSTM32HardwareSerial(serialPort, generator) {
   if (!isSTM32Core() || !serialPort || serialPort === 'Serial') {
-    return;
+    return '';
   }
 
   if (hasSamePinsAsDefaultSerial(serialPort)) {
-    return;
+    return '';
   }
 
   const serialPins = getSerialPinsFromBoard(serialPort);
   if (!serialPins) {
-    return;
+    return '';
   }
 
-  generator.addLibrary(`stm32_hardware_serial_${serialPort}`, '#include <HardwareSerial.h>');
+  // Arduino.h supplies the core version and enabled UART instance macros.
+  // STM32 core 3.x renamed its concrete HardwareSerial class to Uart.
+  generator.addLibrary('stm32_hardware_serial', '#include <Arduino.h>');
+  const declaration = [
+    '#if defined(STM32_CORE_VERSION_MAJOR) && STM32_CORE_VERSION_MAJOR >= 3',
+    `Uart ${serialPort}(${serialPins.rxPin}, ${serialPins.txPin});`,
+    '#else',
+    `HardwareSerial ${serialPort}(${serialPins.rxPin}, ${serialPins.txPin});`,
+    '#endif'
+  ];
+  const serialInstance = /^Serial((?:LP)?\d+)$/.exec(serialPort);
+  if (serialInstance) {
+    // Reuse instances supplied by the core instead of defining them twice.
+    declaration.unshift(`#if !defined(HAVE_HWSERIAL${serialInstance[1]})`);
+    declaration.push('#endif');
+  }
   generator.addObject(
     `stm32_hardware_serial_${serialPort}`,
-    `HardwareSerial ${serialPort}(${serialPins.rxPin}, ${serialPins.txPin});`
+    declaration.join('\n')
   );
+
+  // Existing core instances also need the pins from the board configuration.
+  return `${serialPort}.setRx(${serialPins.rxPin});\n${serialPort}.setTx(${serialPins.txPin});\n`;
 }
 
 // 从 uploadParam 中获取 ESP32 芯片型号
@@ -740,13 +758,13 @@ function ensureSerialBegin(serialPort, generator, baudrate = 9600) {
     return;
   }
 
-  ensureSTM32HardwareSerial(serialPort, generator);
+  const pinSetup = ensureSTM32HardwareSerial(serialPort, generator);
   
   // 检查这个串口是否已经添加过初始化代码（无论是用户设置的还是默认的）
   if (!Arduino.addedSerialInitCode.has(serialPort) || baudrate != 9600) {
     // console.log(`Adding default serial initialization for ${serialPort} at ${baudrate} baud.`);
     // 只有在没有添加过任何初始化代码时才添加默认初始化
-    generator.addSetupBegin(`serial_${serialPort}_begin`, `${serialPort}.begin(${baudrate});`, true);
+    generator.addSetupBegin(`serial_${serialPort}_begin`, `${pinSetup}${serialPort}.begin(${baudrate});`, true);
     // 标记为已添加初始化代码
     Arduino.addedSerialInitCode.add(serialPort);
   } else {
