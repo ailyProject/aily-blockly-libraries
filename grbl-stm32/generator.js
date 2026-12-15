@@ -1,6 +1,23 @@
 // @aily-project/lib-grbl-stm32 generator
+Arduino.modelDeclarations = Arduino.modelDeclarations || {}
+Arduino.modelDeclarations.grbl_init = {
+  version: 1, scope: 'workspace', fields: { VAR: 'GrblSTM32' }
+}
+
+function grblObjectName(block, generator) {
+  const id = block.getFieldValue('VAR')
+  if (typeof generator.getModelSymbol === 'function') {
+    return generator.getModelSymbol(id, 'GrblSTM32', { by: 'id' })
+  }
+  return generator.getValue(block, 'VAR', 'field_variable')
+}
+
 Arduino.forBlock['grbl_init'] = function (block, generator) {
-  const obj = generator.getValue(block, 'VAR', 'field_variable')
+  const model = block.getField('VAR')?.getVariable?.()
+  if (model && typeof registerVariableToBlockly === 'function') {
+    registerVariableToBlockly(model.getName?.() || model.name, 'GrblSTM32')
+  }
+  const obj = grblObjectName(block, generator)
   const enMode = block.getFieldValue('ENABLE_MODE')
   const pin = (name, fallback) => generator.valueToCode(block, name, Arduino.ORDER_ATOMIC) || String(fallback)
   let en = pin('ENABLE', 'PA6')
@@ -21,7 +38,7 @@ Arduino.forBlock['grbl_init'] = function (block, generator) {
 }
 
 Arduino.forBlock['grbl_begin'] = function (block, generator) {
-  const obj = generator.getValue(block, 'VAR', 'field_variable')
+  const obj = grblObjectName(block, generator)
   const port = block.getFieldValue('PORT')
   const baud = block.getFieldValue('BAUD')
   generator.addLibrary('grbl_stm32', '#include "GrblSTM32.h"')
@@ -34,13 +51,13 @@ Arduino.forBlock['grbl_begin'] = function (block, generator) {
 }
 
 Arduino.forBlock['grbl_tick'] = function (block, generator) {
-  const obj = generator.getValue(block, 'VAR', 'field_variable')
+  const obj = grblObjectName(block, generator)
   generator.addLibrary('grbl_stm32', '#include "GrblSTM32.h"')
   return obj + '.tick();\n'
 }
 
 Arduino.forBlock['grbl_is_idle'] = function (block, generator) {
-  const obj = generator.getValue(block, 'VAR', 'field_variable')
+  const obj = grblObjectName(block, generator)
   generator.addLibrary('grbl_stm32', '#include "GrblSTM32.h"')
   return [obj + '.isIdle()', Arduino.ORDER_ATOMIC]
 }
