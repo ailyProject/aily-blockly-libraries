@@ -1484,26 +1484,8 @@ if (Blockly.Extensions.isRegistered('u8g2_animation_play_dynamic_inputs')) {
 }
 
 Blockly.Extensions.register('u8g2_animation_play_dynamic_inputs', function () {
-  let renderScheduled = false;
-
   const getLoopInput = () => {
     return this.inputList.find(input => input.fieldRow && input.fieldRow.some(field => field.name === 'LOOP'));
-  };
-
-  const scheduleRender = () => {
-    if (!this.rendered || renderScheduled) {
-      return;
-    }
-    renderScheduled = true;
-    Promise.resolve().then(() => {
-      renderScheduled = false;
-      const rootBlock = typeof this.getRootBlock === 'function' ? this.getRootBlock() : this;
-      if (rootBlock && rootBlock.rendered) {
-        rootBlock.render();
-      } else if (this.rendered) {
-        this.render();
-      }
-    });
   };
 
   const updatePlaybackMode = (modeValue) => {
@@ -1511,7 +1493,12 @@ Blockly.Extensions.register('u8g2_animation_play_dynamic_inputs', function () {
     if (loopInput) {
       loopInput.setVisible(modeValue === 'NON_BLOCKING');
     }
-    scheduleRender();
+    if (!this.rendered) return;
+    const rootBlock = typeof this.getRootBlock === 'function' ? this.getRootBlock() : this;
+    const renderBlock = rootBlock?.rendered ? rootBlock : this;
+    // Use Blockly's render queue in interactive and isolated workspaces.
+    if (typeof renderBlock.queueRender === 'function') renderBlock.queueRender();
+    else renderBlock.render();
   };
 
   this.getField('PLAY_MODE').setValidator(option => {

@@ -8,8 +8,9 @@ const {
   allDocumentedBlocks,
   blockContractFor,
   runtimeBlockDefinitions,
+  absArgExample,
 } = require('./check-readme-compliance');
-const { loadLibraryContract } = require('./readme-library-contracts');
+const { loadLibraryContract, validateGeneratorProbe } = require('./readme-library-contracts');
 
 const ROOT = path.resolve(__dirname, '..');
 const GENERATOR_REGISTRATION_CONTRACT = path.join(
@@ -444,7 +445,7 @@ function defaultFieldValue(arg) {
   }
   if (arg.type === 'field_checkbox') return arg.checked === false ? 'FALSE' : 'TRUE';
   if (arg.type === 'field_number') return String(arg.value ?? 0);
-  if (arg.type === 'field_variable') return arg.variable || 'item';
+  if (arg.type === 'field_variable') return arg.variable || String(arg.name || 'var').toLowerCase();
   if (arg.type === 'field_input') return arg.text || 'value';
   if (String(arg.type).startsWith('field_colour')) return arg.colour || '#000000';
   if (String(arg.type).startsWith('field_')) {
@@ -510,52 +511,83 @@ function probeGeneratorHandler(loaded, handler, block, blockContract) {
       onFinishEditing_: null,
     });
   };
-  const createFakeBlock = () => createNoopProxy({
-    id: `generator-coverage-${block.type}`,
-    type: block.type,
-    isInFlyout: false,
-    inputList: args.filter(arg => arg?.name).map(arg => ({ name: arg.name })),
-    workspace: createNoopProxy({
-      isFlyout: false,
-      getAllBlocks: () => [],
-      getAllVariables: () => [],
-      getBlocksByType: () => [],
-      getVariable: () => null,
-      getVariableById: id => ({ name: id || 'item', getId: () => id || 'item' }),
-      createVariable: (name, type, id) => ({ name, type, getId: () => id || name }),
-    }),
-    getFieldValue: name => {
-      reads.push({ kind: 'field', name });
-      return defaultFieldValue(fields.get(name));
-    },
-    getField: name => {
-      reads.push({ kind: 'field', name });
-      return fieldObject(name);
-    },
-    getInput: name => inputs.has(name) ? createNoopProxy({ name }) : null,
-    getInputTargetBlock: () => null,
-    getParent: () => null,
-    getSurroundParent: () => null,
-    getNextBlock: () => null,
-    getPreviousBlock: () => null,
-    getVars: () => [],
-    params_: [],
-    arguments_: [],
-    itemCount_: 0,
-    inputCount_: 0,
-    elseifCount_: 0,
-    elseCount_: 0,
-    outputConnection: block.output === undefined ? null : createNoopProxy(),
-  });
+  // Stateful generators need a valid representative workspace. This describes
+  // blocks and connections only; the real handler still performs all checks.
+  const probeContext = blockContract?.generatorProbe;
+  const contextErrors = validateGeneratorProbe(probeContext, new Map(args.filter(arg => arg?.name).map(arg => [arg.name, arg.type])));
+  if (contextErrors.length > 0) return { reads, error: contextErrors.join('; '), generatedCode: NO_DIRECT_PREVIEW };
+  const createFakeBlock = () => {
+    const workspaceBlocks = [];
+    const inputBlocks = new Map();
+    const fakeBlock = createNoopProxy({
+      id: `generator-coverage-${block.type}`,
+      type: block.type,
+      isInFlyout: false,
+      isEnabled: () => true,
+      isInsertionMarker: () => false,
+      inputList: args.filter(arg => arg?.name).map(arg => ({ name: arg.name })),
+      workspace: createNoopProxy({
+        isFlyout: false,
+        getAllBlocks: () => workspaceBlocks,
+        getAllVariables: () => [],
+        getBlocksByType: type => workspaceBlocks.filter(candidate => candidate.type === type),
+        getVariable: () => null,
+        getVariableById: id => ({ name: id || 'item', getId: () => id || 'item' }),
+        createVariable: (name, type, id) => ({ name, type, getId: () => id || name }),
+      }),
+      getFieldValue: name => {
+        reads.push({ kind: 'field', name });
+        return defaultFieldValue(fields.get(name));
+      },
+      getField: name => {
+        reads.push({ kind: 'field', name });
+        return fieldObject(name);
+      },
+      getInput: name => inputs.has(name) ? createNoopProxy({ name }) : null,
+      getInputTargetBlock: name => inputBlocks.get(name) || null,
+      getParent: () => null,
+      getSurroundParent: () => null,
+      getNextBlock: () => null,
+      getPreviousBlock: () => null,
+      getVars: () => [],
+      params_: [],
+      arguments_: [],
+      itemCount_: 0,
+      inputCount_: 0,
+      elseifCount_: 0,
+      elseCount_: 0,
+      outputConnection: block.output === undefined ? null : createNoopProxy(),
+    });
+    if (probeContext) {
+      const companion = (type, id, parent = null) => ({
+        type, id, workspace: fakeBlock.workspace, isInFlyout: false,
+        isEnabled: () => true,
+        isInsertionMarker: () => false,
+        getParent: () => parent,
+        getSurroundParent: () => parent,
+      });
+      workspaceBlocks.push(fakeBlock);
+      for (const type of new Set(probeContext.workspaceBlocks || [])) {
+        if (type !== block.type) workspaceBlocks.push(companion(type, 'probe-context-' + type));
+      }
+      for (const [name, type] of Object.entries(probeContext.inputBlocks || {})) {
+        const child = companion(type, 'probe-input-' + name, fakeBlock);
+        inputBlocks.set(name, child);
+        workspaceBlocks.push(child);
+      }
+    }
+    return fakeBlock;
+  };
   const valueToCode = (_sourceBlock, name) => {
     reads.push({ kind: 'value', name });
     const arg = argsByName.get(name);
     if (!arg || arg.type !== 'input_value') return '';
-    const checks = Array.isArray(arg.check) ? arg.check : [arg.check];
-    if (checks.includes('String')) return '"value"';
-    if (checks.includes('Boolean')) return 'true';
-    if (checks.includes('Character')) return "'\\n'";
-    return '1';
+    // Use the same example as the ABS column. These are representative probes,
+    // not a compiler: fail explicitly when a nested expression needs runtime.
+    const example = absArgExample(arg);
+    const literal = /^(?:math_number|logic_boolean|text)\((.*)\)$/.exec(example);
+    if (literal) return literal[1];
+    throw new Error(`Generated-code preview requires runtime evaluation: ${example}`);
   };
   const statementToCode = (_sourceBlock, name) => {
     reads.push({ kind: 'statement', name });
@@ -991,17 +1023,33 @@ function audit(targetLibraries = null) {
 }
 
 function parseCliArgs(argv) {
-  const options = { json: false, strict: false, libraries: [] };
+  const options = { json: false, strict: false, allowGeneratedCodeMismatches: false, libraries: [] };
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index];
     if (arg === '--json') options.json = true;
     else if (arg === '--strict') options.strict = true;
+    else if (arg === '--allow-generated-code-mismatches') options.allowGeneratedCodeMismatches = true;
     else if (arg === '--library') {
       if (!argv[index + 1]) throw new Error('--library requires a library name');
       options.libraries.push(argv[++index]);
     } else throw new Error(`Unknown option: ${arg}`);
   }
   return options;
+}
+
+function strictFailureCount(report, options = {}) {
+  return report.generatorLoadErrors
+    + report.missingPublicGenerators
+    + report.unclassifiedMissingGenerators
+    + report.unresolvedVisibleToolboxTypes
+    + report.duplicateAssignments
+    + report.unclassifiedOrphanGenerators
+    + report.registrationContractErrors.length
+    + report.generatedCodeContractErrors.length
+    + report.slotMismatches
+    + report.unknownSlotReads
+    + report.handlerProbeErrors
+    + (options.allowGeneratedCodeMismatches ? 0 : report.generatedCodeMismatches);
 }
 
 function main() {
@@ -1053,18 +1101,10 @@ function main() {
       if (findings.length) console.log(`- ${item.library}${item.hiddenPackage ? ' [hidden]' : ''}: ${findings.join('; ')}`);
     }
   }
-  const strictFailures = report.generatorLoadErrors
-    + report.missingPublicGenerators
-    + report.unclassifiedMissingGenerators
-    + report.unresolvedVisibleToolboxTypes
-    + report.duplicateAssignments
-    + report.unclassifiedOrphanGenerators
-    + report.registrationContractErrors.length
-    + report.generatedCodeContractErrors.length
-    + report.slotMismatches
-    + report.unknownSlotReads
-    + report.handlerProbeErrors
-    + report.generatedCodeMismatches;
+  if (options.allowGeneratedCodeMismatches && report.generatedCodeMismatches > 0) {
+    console.log(`Generated-code documentation mismatches ignored by this run: ${report.generatedCodeMismatches}`);
+  }
+  const strictFailures = strictFailureCount(report, options);
   if (options.strict && strictFailures > 0) process.exitCode = 1;
 }
 
@@ -1080,4 +1120,5 @@ module.exports = {
   generatedCodePreviewArtifact,
   probeGeneratorHandler,
   parseCliArgs,
+  strictFailureCount,
 };

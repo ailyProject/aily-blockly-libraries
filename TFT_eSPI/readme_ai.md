@@ -4,7 +4,7 @@ TFT_eSPI - Arduino library, graphics and font library supporting multiple TFT di
 
 ## Library Info
 - **Name**: @aily-project/lib-tft-espi
-- **Version**: 2.5.53
+- **Version**: 2.5.55
 
 ## Block Definitions
 
@@ -42,11 +42,11 @@ TFT_eSPI - Arduino library, graphics and font library supporting multiple TFT di
 | `tftespi_set_text_size` | Statement | VAR(field_variable), SIZE(dropdown) | `tftespi_set_text_size($tft, "1")` | `tft.setTextSize(1);` |
 | `tftespi_set_text_font` | Statement | VAR(field_variable), FONT(dropdown) | `tftespi_set_text_font($tft, "1")` | `tft.setTextFont(1);` |
 | `tftespi_image` | Value (TFTImage) | CUSTOM_IMAGE(field_tftespi_image) | `tftespi_image({"schemaVersion":1,"format":"rgb565","encoding":"rgb565-be","width":160,"height":120,"fps":10,"maxFrames":1,"frameCount":0,"frames":null})` | `#include <TFT_eSPI.h>` |
-| `tftespi_draw_image` | Statement | VAR(field_variable), X(input_value), Y(input_value), IMAGE(input_value) | `tftespi_draw_image($tft, math_number(0), math_number(0), tftespi_image())` | `// No TFT_eSPI image data` |
+| `tftespi_draw_image` | Statement | VAR(field_variable), X(input_value), Y(input_value), IMAGE(input_value) | `tftespi_draw_image($tft, math_number(0), math_number(0), tftespi_image({"schemaVersion":1,"format":"rgb565","encoding":"rgb565-be","width":160,"height":120,"fps":10,"maxFrames":1,"frameCount":0,"frames":null}))` | `// No TFT_eSPI image data` |
 | `tftespi_animation` | Value | CUSTOM_ANIMATION(field_tftespi_animation) | `tftespi_animation({"schemaVersion":1,"format":"rgb565","encoding":"rgb565-be","width":160,"height":120,"fps":10,"maxFrames":10,"frameCount":0,"frames":null})` | `#include <TFT_eSPI.h>` |
-| `tftespi_play_animation` | Statement | VAR(field_variable), X(input_value), Y(input_value), ANIMATION(input_value), PLAY_MODE(dropdown), LOOP(field_checkbox) | `tftespi_play_animation($tft, math_number(0), math_number(0), tftespi_animation(), NON_BLOCKING, TRUE)` | `// No TFT_eSPI animation data` |
-| `tftespi_draw_animation_frame` | Statement | VAR(field_variable), X(input_value), Y(input_value), ANIMATION(input_value), FRAME(input_value) | `tftespi_draw_animation_frame($tft, math_number(0), math_number(0), tftespi_animation(), variables_get(frame))` | `// No TFT_eSPI animation data` |
-| `tftespi_animation_frame_count` | Value | ANIMATION(input_value) | `tftespi_animation_frame_count(tftespi_animation())` | `0` |
+| `tftespi_play_animation` | Statement | VAR(field_variable), X(input_value), Y(input_value), ANIMATION(input_value), PLAY_MODE(dropdown), LOOP(field_checkbox) | `tftespi_play_animation($tft, math_number(0), math_number(0), tftespi_animation({"schemaVersion":1,"format":"rgb565","encoding":"rgb565-be","width":160,"height":120,"fps":10,"maxFrames":10,"frameCount":0,"frames":null}), NON_BLOCKING, TRUE)` | `// No TFT_eSPI animation data` |
+| `tftespi_draw_animation_frame` | Statement | VAR(field_variable), X(input_value), Y(input_value), ANIMATION(input_value), FRAME(input_value) | `tftespi_draw_animation_frame($tft, math_number(0), math_number(0), tftespi_animation({"schemaVersion":1,"format":"rgb565","encoding":"rgb565-be","width":160,"height":120,"fps":10,"maxFrames":10,"frameCount":0,"frames":null}), variables_get($frame))` | `// No TFT_eSPI animation data` |
+| `tftespi_animation_frame_count` | Value | ANIMATION(input_value) | `tftespi_animation_frame_count(tftespi_animation({"schemaVersion":1,"format":"rgb565","encoding":"rgb565-be","width":160,"height":120,"fps":10,"maxFrames":10,"frameCount":0,"frames":null}))` | `0` |
 | `tftespi_color_rgb565` | Value | VAR(field_variable), COLOR(field_colour_hsv_sliders) | `tftespi_color_rgb565($tft, "#ffffff")` | `tft.color565(255, 255, 255)` |
 | `tftespi_color` | Value | COLOR(dropdown) | `tftespi_color(TFT_BLACK)` | `TFT_BLACK` |
 
@@ -127,5 +127,6 @@ arduino_setup()
 12. **One-shot playback**: non-blocking playback with `LOOP=FALSE` runs once after startup; use controlled-frame blocks when application logic must restart or seek an animation.
 13. **Display throughput**: requested FPS is a target. Large frames may play more slowly when conversion and display transfer time exceed the selected frame interval.
 14. **CH13613 QSPI**: selecting `CH13613_DRIVER` hides the standard SPI pin row and shows only QSPI CS, SCLK, D0, D1, D2, D3, RST, and TE. Every QSPI pin defaults to `-1`. CH13613 QSPI is supported on ESP32-S3 and uses its default SPI2 host.
-15. **Generated TFT_eSPI configuration**: the setup block defines `USER_SETUP_LOADED` so the bundled default ILI9341 setup cannot override the selected driver. Its frequency field generates TFT_eSPI's `SPI_FREQUENCY` macro.
-16. **Red/blue diagnosis**: If drawing primitives and images both exchange red and blue, select the other `COLOR_MODE` value. Display inversion changes all channel intensities and RGB565 byte swapping changes transport byte order; neither should be used to correct RGB/BGR panel order.
+15. **Built-in board display defaults**: when `board.json.displayConfig` exists, initialization fills fields from it, including hidden fields. The current generator maps `pins.sclk/cs/rst` to both `SCLK/CS/RST` and `QSPI_SCLK/QSPI_CS/QSPI_RST`. ABS must agree with these board defaults; do not put `-1` in those hidden SPI positions just because QSPI is selected. For OJoy CH13613, the standard `SCLK/CS/RST` positions are `"17"/"45"/"7"`, matching their QSPI counterparts; other unconfigured SPI pins remain `"-1"`. This does not change the active QSPI wiring.
+16. **Generated TFT_eSPI configuration**: the setup block defines `USER_SETUP_LOADED` so the bundled default ILI9341 setup cannot override the selected driver. Its frequency field generates TFT_eSPI's `SPI_FREQUENCY` macro.
+17. **Red/blue diagnosis**: If drawing primitives and images both exchange red and blue, select the other `COLOR_MODE` value. Display inversion changes all channel intensities and RGB565 byte swapping changes transport byte order; neither should be used to correct RGB/BGR panel order.

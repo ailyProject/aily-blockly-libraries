@@ -229,16 +229,22 @@ Arduino.forBlock["math_modulo"] = function (block) {
   return [code, Arduino.ORDER_MODULUS];
 };
 
-Arduino.forBlock["math_constrain"] = function (block) {
+Arduino.forBlock["math_constrain"] = function (block, generator) {
   // Constrain a number between two limits.
-  const argument0 =
-    Arduino.valueToCode(block, "VALUE", Arduino.ORDER_NONE) || "0";
-  const argument1 =
-    Arduino.valueToCode(block, "LOW", Arduino.ORDER_NONE) || "0";
-  const argument2 =
-    Arduino.valueToCode(block, "HIGH", Arduino.ORDER_NONE) || "0";
-  // 使用Arduino的constrain函数
-  const code = "constrain(" + argument0 + ", " + argument1 + ", " + argument2 + ")";
+  const value = Arduino.valueToCode(block, "VALUE", Arduino.ORDER_COMMA) || "0";
+  const low = Arduino.valueToCode(block, "LOW", Arduino.ORDER_COMMA) || "0";
+  const high = Arduino.valueToCode(block, "HIGH", Arduino.ORDER_COMMA) || "0";
+
+  // Emit before global initializers. Passing each operand by value protects
+  // caller expressions from Arduino cores whose constrain macro reads them repeatedly.
+  generator.addMacro("aily_core_math_constrain", `namespace aily_core_math {
+template <typename Value, typename Low, typename High>
+constexpr auto constrainOnce(Value value, Low low, High high)
+    -> decltype(constrain(Value(value), Low(low), High(high))) {
+  return constrain(value, low, high);
+}
+}`);
+  const code = `aily_core_math::constrainOnce(${value}, ${low}, ${high})`;
   return [code, Arduino.ORDER_FUNCTION_CALL];
 };
 
