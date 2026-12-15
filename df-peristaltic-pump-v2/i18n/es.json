@@ -1,0 +1,79 @@
+{
+  "pump_calibrate": {
+    "message0": "Calibrar bomba peristáltica %1, volumen medido %2 ml",
+    "tooltip": "Calibración bloqueante: gira a plena velocidad durante CALIBRATION_TIME (15 s), luego calcula el caudal con el volumen medido y lo escribe en la EEPROM; true si tiene éxito. Ceba el tubo antes",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_init": {
+    "message0": "Inicializar bomba peristáltica %1, pin de señal %2",
+    "tooltip": "Inicializa la bomba peristáltica Gravity V2 (DFR1261); el pin de señal emite una señal PPM de servo y el módulo necesita alimentación DC 12 V",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_is_finished": {
+    "message0": "Bomba peristáltica %1 tarea actual completada",
+    "tooltip": "false tras el inicio, true tras terminar o detenerse",
+    "args0": [
+      null
+    ]
+  },
+  "pump_planned_runtime": {
+    "message0": "Bomba peristáltica %1 tiempo previsto (s)",
+    "tooltip": "Tiempo previsto calculado con el volumen objetivo y el caudal al iniciar una tarea volumétrica",
+    "args0": [
+      null
+    ]
+  },
+  "pump_start_run": {
+    "message0": "Bomba peristáltica %1 velocidad %2 durante %3 ms",
+    "tooltip": "Inicia una tarea temporizada no bloqueante a velocidad fija; velocidad 0–180 (0 marcha atrás a tope, 90 parada, 180 marcha adelante a tope); true si arranca, false si ya hay una tarea en curso",
+    "args0": [
+      null,
+      null,
+      null
+    ]
+  },
+  "pump_start_timer": {
+    "message0": "Bomba peristáltica %1 bombeo temporizado %2 ms",
+    "tooltip": "Bombeo temporizado no bloqueante; el volumen previsto se calcula con el caudal calibrado; false si no está calibrado o hay una tarea en curso",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_start_volume": {
+    "message0": "Bomba peristáltica %1 bombeo volumétrico %2 ml",
+    "tooltip": "Bombeo volumétrico no bloqueante; primero hay que escribir el caudal con el bloque de calibración; false si no está calibrado o hay una tarea en curso",
+    "args0": [
+      null,
+      null
+    ]
+  },
+  "pump_stop": {
+    "message0": "Bomba peristáltica %1 parada inmediata",
+    "tooltip": "Detiene de inmediato la tarea actual y emite el ancho de pulso de parada; se dispara el callback de finalización correspondiente",
+    "args0": [
+      null
+    ]
+  },
+  "pump_update": {
+    "message0": "Bomba peristáltica %1 actualizar estado",
+    "tooltip": "Núcleo de la tarea no bloqueante: debe llamarse repetidamente en loop() o la bomba no se detendrá y no habrá callbacks de progreso",
+    "args0": [
+      null
+    ]
+  },
+  "pump_volume": {
+    "message0": "Bomba peristáltica %1 volumen bombeado (ml)",
+    "tooltip": "Volumen bombeado acumulado, actualizado por el callback de progreso de 50 ms; válido para tareas temporizadas y volumétricas",
+    "args0": [
+      null
+    ]
+  },
+  "toolbox_name": "Bomba peristáltica Gravity V2"
+}
