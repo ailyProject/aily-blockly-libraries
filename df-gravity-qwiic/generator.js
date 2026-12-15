@@ -11,7 +11,18 @@ Arduino.forBlock["qwiic_i2c_begin"] = function (block, generator) {
   const bus = block.getFieldValue('BUS')
   const speed = block.getFieldValue('SPEED')
   ensureQwiic(generator)
-  generator.addSetupBegin('qwiic_begin_' + bus, bus + '.begin();\n' + bus + '.setClock(' + speed + ');')
+  // ESP32 secondary buses may have no default pins in the Arduino core.
+  const board = typeof window !== 'undefined' ? window.boardConfig : null
+  let args = ''
+  if (board?.core?.includes('esp32')) {
+    const pins = window.customI2CPins?.[bus] || board.i2cPins?.[bus]
+    const sda = pins?.find(pin => pin[0] === 'SDA')?.[1]
+    const scl = pins?.find(pin => pin[0] === 'SCL')?.[1]
+    if (sda != null && scl != null) {
+      args = sda + ', ' + scl
+    }
+  }
+  generator.addSetupBegin('qwiic_begin_' + bus, bus + '.begin(' + args + ');\n' + bus + '.setClock(' + speed + ');')
   return ''
 };
 

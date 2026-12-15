@@ -5,7 +5,7 @@ DFRobot Gravity to Qwiic adapter (DFR1271) library: Wire-based I2C address scann
 ## Library Info
 
 - **Name**: @aily-project/lib-df-gravity-qwiic
-- **Version**: 0.1.0
+- **Version**: 0.1.1
 - **Driver**: `src/GravityQwiic/GravityQwiic.h` (aily Project, MIT)
 
 ## Block Definitions
@@ -48,10 +48,10 @@ arduino_loop()
 
 ## Notes
 
-1. **No device model**: this library creates no object variable. Every block operates on the bus object taken from the board I2C binding, so there is nothing to initialize beyond `qwiic_i2c_begin`.
+1. **No device model**: this library creates no object variable. Every block operates on the bus object taken from the board I2C binding, so there is nothing to initialize beyond `qwiic_i2c_begin`. ESP32 uses custom I2C pins first, then the selected bus pins from the board definition. For example, the generic ESP32-S3 uses `Wire1.begin(37, 38)`. Boards without a configured pair use `begin()`.
 2. **Adapter behavior**: DFR1271 has no chip of its own. It only maps Gravity VCC/GND/SDA/SCL pins to Qwiic connectors, so the block set is intentionally bus-level diagnostics rather than a sensor driver.
-3. **Blocking scans**: `qwiic_scan_list`, `qwiic_scan_count` and `qwiic_device_exists` walk addresses 1-126 with `beginTransmission`/`endTransmission`, which blocks for a few hundred milliseconds. Do not call them from a high-rate loop.
+3. **Blocking scans**: `qwiic_scan_list` and `qwiic_scan_count` walk addresses 1–126. `qwiic_device_exists` probes only the requested address. Do not call them from a high-rate loop.
 4. **Return values**: `qwiicReadByte` returns -1 when the device does not answer or returns fewer bytes; `qwiicWriteByte` returns the result of `endTransmission() == 0`. Out-of-range addresses make `qwiicExists` return false immediately.
 5. **Scan scope**: unlike the SDK `DFRobot_IICScan`, this library does not skip 0x6B or 0x7E, so internal ESP32 devices may appear in the list.
 6. **Register semantics**: register addresses and payload meanings come from the attached sensor, not from this library.
-7. **Verified**: block structure and ABS documentation syntax pass the local validators, and a program using all 6 blocks compiles for UNIHIKER K10 (ESP32-S3) without warnings. Not verified: actual replies from a real adapter and sensor.
+7. **Verified**: block structure and ABS documentation syntax pass the local validators, and a program using all 6 blocks compiles for Arduino Uno and ESP32-S3. Not verified: actual replies from a real adapter and sensor.
