@@ -20,7 +20,7 @@ Mathematics related function support library
 | `math_number_property` | Value | NUMBER_TO_CHECK(input_value), PROPERTY(dropdown); runtime variants: unary-property: (none); divisible-by: DIVISOR(input_value) | `math_number_property(math_number(0), EVEN)` | `1 % 2 == 0` |
 | `math_round` | Value | OP(dropdown), NUM(input_value) | `math_round(ROUND, math_number(0))` | `round(1)` |
 | `math_modulo` | Value | DIVIDEND(input_value), DIVISOR(input_value) | `math_modulo(math_number(0), math_number(0))` | `1 % 1` |
-| `math_constrain` | Value | VALUE(input_value), LOW(input_value), HIGH(input_value) | `math_constrain(math_number(0), math_number(0), math_number(0))` | `constrain(1, 1, 1)` |
+| `math_constrain` | Value | VALUE(input_value), LOW(input_value), HIGH(input_value) | `math_constrain(math_number(0), math_number(0), math_number(0))` | `aily_core_math::constrainOnce(1, 1, 1)` |
 | `math_random_int` | Value | FROM(input_value), TO(input_value) | `math_random_int(math_number(0), math_number(0))` | `random(1, 1 + 1)` |
 | `math_random_float` | Value | (none) | `math_random_float()` | `(random(0, 1000) / 1000.0)` |
 | `math_atan2` | Value | X(input_value), Y(input_value) | `math_atan2(math_number(0), math_number(0))` | `atan2(1, 1) * 180.0 / PI` |

@@ -1,0 +1,134 @@
+[
+  {
+    "args0": [
+      {
+        "name": "BUS",
+        "options": "${board.i2c}",
+        "type": "field_dropdown"
+      },
+      {
+        "name": "SPEED",
+        "options": "${board.i2cSpeed}",
+        "type": "field_dropdown"
+      }
+    ],
+    "colour": "#7E57C2",
+    "icon": "fa-light fa-circle-nodes",
+    "inputsInline": true,
+    "message0": "初始化I2C总线 %1 时钟频率 %2",
+    "nextStatement": null,
+    "previousStatement": null,
+    "tooltip": "初始化Gravity转Qwiic转接器所在的I2C总线；同一总线只需一次",
+    "type": "qwiic_i2c_begin"
+  },
+  {
+    "args0": [
+      {
+        "name": "BUS",
+        "options": "${board.i2c}",
+        "type": "field_dropdown"
+      }
+    ],
+    "colour": "#7E57C2",
+    "icon": "fa-light fa-circle-nodes",
+    "inputsInline": true,
+    "message0": "扫描 %1 总线设备地址列表",
+    "output": "String",
+    "tooltip": "扫描全部地址，返回逗号分隔的十六进制地址字符串，如 0x20,0x3C；无设备时返回空字符串",
+    "type": "qwiic_scan_list"
+  },
+  {
+    "args0": [
+      {
+        "name": "BUS",
+        "options": "${board.i2c}",
+        "type": "field_dropdown"
+      }
+    ],
+    "colour": "#7E57C2",
+    "icon": "fa-light fa-circle-nodes",
+    "inputsInline": true,
+    "message0": "扫描 %1 总线设备数量",
+    "output": "Number",
+    "tooltip": "扫描并返回检测到的I2C设备数量",
+    "type": "qwiic_scan_count"
+  },
+  {
+    "args0": [
+      {
+        "name": "BUS",
+        "options": "${board.i2c}",
+        "type": "field_dropdown"
+      },
+      {
+        "check": "Number",
+        "name": "ADDRESS",
+        "type": "input_value"
+      }
+    ],
+    "colour": "#7E57C2",
+    "icon": "fa-light fa-circle-nodes",
+    "inputsInline": true,
+    "message0": "地址 %2 在 %1 总线上存在",
+    "output": "Boolean",
+    "tooltip": "检测指定I2C地址是否有设备应答，地址范围1-126",
+    "type": "qwiic_device_exists"
+  },
+  {
+    "args0": [
+      {
+        "name": "BUS",
+        "options": "${board.i2c}",
+        "type": "field_dropdown"
+      },
+      {
+        "check": "Number",
+        "name": "ADDRESS",
+        "type": "input_value"
+      },
+      {
+        "check": "Number",
+        "name": "REGISTER",
+        "type": "input_value"
+      }
+    ],
+    "colour": "#7E57C2",
+    "icon": "fa-light fa-circle-nodes",
+    "inputsInline": true,
+    "message0": "读 %1 地址 %2 寄存器 %3 一个字节",
+    "output": "Number",
+    "tooltip": "从传感器寄存器读取1字节，失败返回-1",
+    "type": "qwiic_read_byte"
+  },
+  {
+    "args0": [
+      {
+        "name": "BUS",
+        "options": "${board.i2c}",
+        "type": "field_dropdown"
+      },
+      {
+        "check": "Number",
+        "name": "ADDRESS",
+        "type": "input_value"
+      },
+      {
+        "check": "Number",
+        "name": "REGISTER",
+        "type": "input_value"
+      },
+      {
+        "check": "Number",
+        "name": "VALUE",
+        "type": "input_value"
+      }
+    ],
+    "colour": "#7E57C2",
+    "icon": "fa-light fa-circle-nodes",
+    "inputsInline": true,
+    "message0": "写 %1 地址 %2 寄存器 %3 值 %4",
+    "output": "Boolean",
+    "tooltip": "向传感器寄存器写入1字节，写入成功返回true",
+    "type": "qwiic_write_byte"
+  }
+]

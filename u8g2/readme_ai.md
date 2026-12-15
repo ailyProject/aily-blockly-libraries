@@ -4,7 +4,21 @@ The monochrome display driver library based on u8g2 can drive a variety of OLED 
 
 ## Library Info
 - **Name**: @aily-project/lib-u8g2
-- **Version**: 1.0.10
+- **Version**: 1.0.12
+
+## Chinese OLED text
+
+`u8g2_set_font` uses three dependent fields in ABS order: `SIZE`, `FONT_TYPE`, `FONT`. `CHINESE` is available for sizes `8`, `14`, and `19`. On non-AVR boards such as EasyVoiceLab 1306, the font menu includes `gb2312a`, `gb2312b`, and the full `gb2312`. On AVR it offers the three smaller `chinese1/2/3` subsets.
+
+For `闹钟08:00` on EasyVoiceLab 1306, select `u8g2_font_wqy12_t_gb2312a`. It covers this text and uses a smaller font table than the full GB2312 font. The default `chinese2` font lacks `闹` and `钟`. Use the font block before `u8g2_draw_str`, which emits `drawUTF8`. CI13XX needs version 1.0.12 or later to link these large font tables.
+
+```abs
+arduino_loop()
+    u8g2_set_font(8, CHINESE, u8g2_font_wqy12_t_gb2312a)
+    u8g2_draw_str(math_number(0), math_number(52), text("闹钟08:00"))
+```
+
+For other text, verify glyph coverage in the selected font. Check the compiled size on the target board and verify display layout on the OLED.
 
 ## Block Definitions
 
@@ -21,9 +35,9 @@ The monochrome display driver library based on u8g2 can drive a variety of OLED 
 | `u8g2_draw_bitmap` | Statement | X(input_value), Y(input_value), BITMAP(input_value) | `u8g2_draw_bitmap(math_number(0), math_number(0), math_number(0))` | `u8g2.drawXBMP(1, 1, 1_width, 1_height, 1); ↵ u8g2.sendBuffer();` |
 | `u8g2_bitmap` | Value | CUSTOM_BITMAP(field_bitmap_u8g2) | `u8g2_bitmap({"schemaVersion":1,"encoding":"xbm-lsb-row-v1","width":128,"height":64,"bitmap":null})` | `No direct code emitted while the custom bitmap/animation field has no frame data.` |
 | `u8g2_animation` | Value | CUSTOM_ANIMATION(field_u8g2_animation) | `u8g2_animation({"schemaVersion":1,"encoding":"xbm-lsb-row-v1","width":128,"height":64,"fps":10,"maxFrames":30,"dither":false,"threshold":127,"frameCount":0,"frames":null})` | `No direct code emitted while the custom bitmap/animation field has no frame data.` |
-| `u8g2_play_animation` | Statement | X(input_value), Y(input_value), ANIMATION(input_value), PLAY_MODE(dropdown), LOOP(field_checkbox) | `u8g2_play_animation(math_number(0), math_number(0), u8g2_animation(), NON_BLOCKING, TRUE)` | `for (uint16_t i = 0; i < 1_frame_count; i++) { ↵ u8g2DrawAnimationFrame(1, 1, 1_width, 1_height, 1_frames[i]); ↵ u8g2.sendBuffer(); ↵ delay(1_frame_delay); ↵ }` |
-| `u8g2_draw_animation_frame` | Statement | X(input_value), Y(input_value), ANIMATION(input_value), FRAME(input_value) | `u8g2_draw_animation_frame(math_number(0), math_number(0), u8g2_animation(), variables_get(animationFrame))` | `u8g2DrawAnimationFrameByIndex(1, 1, 1_width, 1_height, 1_frames, 1_frame_count, 1); ↵ u8g2.sendBuffer();` |
-| `u8g2_animation_frame_count` | Value | ANIMATION(input_value) | `u8g2_animation_frame_count(u8g2_animation())` | `1_frame_count` |
+| `u8g2_play_animation` | Statement | X(input_value), Y(input_value), ANIMATION(input_value), PLAY_MODE(dropdown), LOOP(field_checkbox) | `u8g2_play_animation(math_number(0), math_number(0), u8g2_animation({"schemaVersion":1,"encoding":"xbm-lsb-row-v1","width":128,"height":64,"fps":10,"maxFrames":30,"dither":false,"threshold":127,"frameCount":0,"frames":null}), NON_BLOCKING, TRUE)` | `for (uint16_t i = 0; i < 1_frame_count; i++) { ↵ u8g2DrawAnimationFrame(1, 1, 1_width, 1_height, 1_frames[i]); ↵ u8g2.sendBuffer(); ↵ delay(1_frame_delay); ↵ }` |
+| `u8g2_draw_animation_frame` | Statement | X(input_value), Y(input_value), ANIMATION(input_value), FRAME(input_value) | `u8g2_draw_animation_frame(math_number(0), math_number(0), u8g2_animation({"schemaVersion":1,"encoding":"xbm-lsb-row-v1","width":128,"height":64,"fps":10,"maxFrames":30,"dither":false,"threshold":127,"frameCount":0,"frames":null}), variables_get($animationFrame))` | `u8g2DrawAnimationFrameByIndex(1, 1, 1_width, 1_height, 1_frames, 1_frame_count, 1); ↵ u8g2.sendBuffer();` |
+| `u8g2_animation_frame_count` | Value | ANIMATION(input_value) | `u8g2_animation_frame_count(u8g2_animation({"schemaVersion":1,"encoding":"xbm-lsb-row-v1","width":128,"height":64,"fps":10,"maxFrames":30,"dither":false,"threshold":127,"frameCount":0,"frames":null}))` | `1_frame_count` |
 | `u8g2_icon_16x16` | Value | CUSTOM_BITMAP(field_bitmap_u8g2) | `u8g2_icon_16x16({"schemaVersion":1,"encoding":"xbm-lsb-row-v1","width":16,"height":16,"bitmap":null})` | `No direct code emitted while the custom bitmap/animation field has no frame data.` |
 | `u8g2_icon_32x32` | Value | CUSTOM_BITMAP(field_bitmap_u8g2) | `u8g2_icon_32x32({"schemaVersion":1,"encoding":"xbm-lsb-row-v1","width":32,"height":32,"bitmap":null})` | `No direct code emitted while the custom bitmap/animation field has no frame data.` |
 | `u8g2_icon_64x64` | Value | CUSTOM_BITMAP(field_bitmap_u8g2) | `u8g2_icon_64x64({"schemaVersion":1,"encoding":"xbm-lsb-row-v1","width":64,"height":64,"bitmap":null})` | `No direct code emitted while the custom bitmap/animation field has no frame data.` |
@@ -90,7 +104,7 @@ arduino_loop()
 2. **Input values**: use `math_number(n)`, `text("s")`, `logic_boolean(TRUE/FALSE)`, variables, or nested value blocks.
 3. **I2C address**: `u8g2_set_i2c_address` passes the user-entered value directly to `u8g2.setI2CAddress()` with no automatic shift or conversion. Place it before `u8g2_begin`.
 4. **Runtime shape**: `u8g2_begin` and `u8x8_begin` use protocol-specific pin signatures, while `u8g2_set_font` adds the matching `FONT_TYPE` and `FONT`; use the exact Runtime Variant Examples for the selected mode.
-5. **Animation value reuse**: `u8g2_animation()` is the value block that holds the user-uploaded animation. Connect it to `u8g2_play_animation`, `u8g2_draw_animation_frame`, and `u8g2_animation_frame_count` as needed.
+5. **Animation value reuse**: When `project_media_import` lists `u8g2_animation` as a supported kind, target that block and reuse the returned `absExpression` unchanged. On older hosts, reuse an existing animation value or import the file through the animation block editor. Pass the value to `u8g2_play_animation`, `u8g2_draw_animation_frame`, or `u8g2_animation_frame_count`.
 
 ## Runtime Variant Examples
 
