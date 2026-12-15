@@ -5,7 +5,7 @@ DFRobot FP01 offline AI vision sensor (SEN0736) library: enroll, recognize and m
 ## Library Info
 
 - **Name**: @aily-project/lib-df-fp01-biometric
-- **Version**: 0.1.0
+- **Version**: 0.1.1
 - **Upstream driver**: `src/DFRobot_Biometric/DFRobot_Biometric.h` (DFRobot, MIT)
 
 ## Block Definitions
@@ -78,10 +78,10 @@ arduino_loop()
 
 ## Notes
 
-1. **Created model**: `fp01_init` creates the `FP01` variable `$fp01`; every other block reads it through a `field_variable` slot. Initialization is required and cannot be replaced by a reference.
+1. **Created model**: `fp01_init` creates the `FP01` variable `$fp01`; operations that communicate with the module select it through a `field_variable` slot. Initialization is required and cannot be replaced by a reference.
 2. **Blocking calls**: `fp01_enroll` waits up to about 11 s and `fp01_recognize` about 10 s for the module reply. `fp01_wait_ready`, `fp01_face_ids`, `fp01_delete_user`, `fp01_delete_all`, `fp01_face_count` and `fp01_palm_count` also block on the UART. Do not call them from a timing-critical loop.
 3. **Shared state**: `ailyFp01LastId` and `ailyFp01User` are generated globals shared by all FP01 objects. `fp01_last_enroll_id` only updates when `fp01_enroll` returns 1; `fp01_recognized_*` blocks return the previous result until `fp01_recognize` runs again.
-4. **Return codes**: `fp01_enroll` returns 1 success, 2 already exists, 3 timeout, -1 no response, -2 invalid parameter. `fp01_recognize` returns 1 success, 2 timeout, 3 not found, -1 no response.
-5. **Limits**: `fp01_face_ids` returns at most 50 comma-separated IDs and an empty string on failure. `fp01_face_count` and `fp01_palm_count` return -1 when the module does not respond.
+4. **Return codes**: enrollment accepts text literals and Arduino `String` values of 1–32 bytes. `fp01_enroll` returns 1 success, 2 already exists, 3 timeout, -1 no response, -2 invalid parameter. `fp01_recognize` returns 1 success, 2 timeout, 3 not found, -1 no response.
+5. **Limits**: `fp01_face_ids` returns the first 50 comma-separated IDs or fewer if the list is shorter. The driver checks the entire response, including IDs beyond the first 50. An empty list or a failed request returns an empty string. `fp01_face_count` and `fp01_palm_count` return -1 when the module does not respond.
 6. **UART**: the baud rate is fixed at 115200. Selecting `Serial` (USB CDC) skips the RX/TX pins; hardware UARTs get `begin(115200, SERIAL_8N1, RX, TX)` on ESP32 and plain `begin(115200)` elsewhere.
-7. **Verified**: block structure and ABS documentation syntax pass the local validators, and a program using all 16 blocks compiles for UNIHIKER K10 (ESP32-S3). Not verified: enrollment and recognition behavior on real hardware.
+7. **Verified**: block structure and ABS documentation syntax pass the local validators, and a program using all 16 blocks compiles for Arduino Uno and ESP32-S3. Not verified: enrollment and recognition behavior on real hardware.

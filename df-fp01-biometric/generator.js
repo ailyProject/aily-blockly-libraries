@@ -17,9 +17,12 @@ bool ailyFp01WaitReady(DFRobot_Biometric &sensor, unsigned long timeoutMs) {
   return sensor.checkState();
 }`);
   generator.addFunction('aily_fp01_enroll', String.raw`
-int8_t ailyFp01Enroll(DFRobot_Biometric &sensor, uint8_t kind, const char *userName, uint8_t isAdmin) {
+int8_t ailyFp01Enroll(DFRobot_Biometric &sensor, uint8_t kind, const String &userName, uint8_t isAdmin) {
+  if (userName.length() == 0 || userName.length() > 32) {
+    return ERROR;
+  }
   uint16_t assignedId = 0;
-  int8_t result = sensor.enrollUser((DFRobot_Biometric::eUserKind_t)kind, userName, &assignedId, (DFRobot_Biometric::eIsAdmin_t)isAdmin);
+  int8_t result = sensor.enrollUser((DFRobot_Biometric::eUserKind_t)kind, userName.c_str(), &assignedId, (DFRobot_Biometric::eIsAdmin_t)isAdmin);
   if (result == 1) {
     ailyFp01LastId = assignedId;
   }
@@ -31,19 +34,13 @@ int8_t ailyFp01Recognize(DFRobot_Biometric &sensor) {
 }`);
   generator.addFunction('aily_fp01_face_ids', String.raw`
 String ailyFp01FaceIds(DFRobot_Biometric &sensor) {
-  int16_t nums = sensor.getAllNumsFaceUserIDs();
-  if (nums <= 0) {
-    return String("");
-  }
-  if (nums > 50) {
-    nums = 50;
-  }
   uint16_t ids[50];
-  if (sensor.getAllFaceUserIDs(ids, 50) != 0) {
+  uint16_t count = 0;
+  if (sensor.getAllFaceUserIDs(ids, 50, &count) != 0) {
     return String("");
   }
   String list;
-  for (int16_t i = 0; i < nums; i++) {
+  for (uint16_t i = 0; i < count; i++) {
     if (i > 0) {
       list += ",";
     }
