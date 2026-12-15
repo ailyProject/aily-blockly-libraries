@@ -1,0 +1,79 @@
+{
+  "pump_calibrate": {
+    "args0": [
+      null,
+      null
+    ],
+    "message0": "Calibrate peristaltic pump %1 measured volume %2 ml",
+    "tooltip": "Blocking calibration: run at full speed for CALIBRATION_TIME (15 s), then compute the flow rate from the measured volume and store it in EEPROM; returns true on success. Prime the tubing first"
+  },
+  "pump_init": {
+    "args0": [
+      null,
+      null
+    ],
+    "message0": "Initialize peristaltic pump %1 signal pin %2",
+    "tooltip": "Initialize the Gravity Peristaltic Pump V2 (DFR1261); the signal pin outputs a servo PPM waveform and the module needs a DC 12V supply"
+  },
+  "pump_is_finished": {
+    "args0": [
+      null
+    ],
+    "message0": "Peristaltic pump %1 current task finished",
+    "tooltip": "False after a task starts; true after it finishes normally or is stopped"
+  },
+  "pump_planned_runtime": {
+    "args0": [
+      null
+    ],
+    "message0": "Peristaltic pump %1 expected run time (s)",
+    "tooltip": "Expected run time computed from the target volume and flow rate when a volumetric task starts"
+  },
+  "pump_start_run": {
+    "args0": [
+      null,
+      null,
+      null
+    ],
+    "message0": "Peristaltic pump %1 speed %2 run for %3 ms",
+    "tooltip": "Start a non-blocking constant-speed timed task, speed 0-180 (0 full speed reverse, 90 stop, 180 full speed forward); returns true when started and false while another task is running"
+  },
+  "pump_start_timer": {
+    "args0": [
+      null,
+      null
+    ],
+    "message0": "Peristaltic pump %1 timed pumping for %2 ms",
+    "tooltip": "Non-blocking timed pumping; the expected volume comes from the calibrated flow rate. Returns false when uncalibrated or a task is already running"
+  },
+  "pump_start_volume": {
+    "args0": [
+      null,
+      null
+    ],
+    "message0": "Peristaltic pump %1 volumetric pumping %2 ml",
+    "tooltip": "Non-blocking volumetric pumping; calibrate the flow rate first. Returns false when uncalibrated or a task is already running"
+  },
+  "pump_stop": {
+    "args0": [
+      null
+    ],
+    "message0": "Peristaltic pump %1 stop immediately",
+    "tooltip": "Stop the current task immediately and output the stop pulse width; fires the matching completion callback"
+  },
+  "pump_update": {
+    "args0": [
+      null
+    ],
+    "message0": "Peristaltic pump %1 update state",
+    "tooltip": "Core of the non-blocking task: it must be called repeatedly in loop(), otherwise the pump never stops and no progress callback fires"
+  },
+  "pump_volume": {
+    "args0": [
+      null
+    ],
+    "message0": "Peristaltic pump %1 pumped volume (ml)",
+    "tooltip": "Cumulative pumped volume updated by the 50 ms progress callback; valid for both timed and volumetric tasks"
+  },
+  "toolbox_name": "Gravity Peristaltic Pump V2"
+}

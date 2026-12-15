@@ -2,6 +2,8 @@
 
 基于 `ChipIntelliASR 2.3.0` 的 CI13XX 离线语音识别积木。事件积木在 setup 中注册 `attach*` 回调，并在 loop 中非阻塞调用 `tick()`。每个唤醒词积木生成对应的 `WAKEWORD<n>` 宏并在当前位置启用唤醒词模式。`keep_awake_for` 的工具箱影子输入初始为 15 秒，但只有实际放置该积木才会调用 `keepAwakeFor()`。
 
+常规 CI13XX 构建会从草图的 `WAKEWORD<n>`、`COMMAND<n>` 及音频库的 `VOICE<n>` 声明和文本注释生成或复用语音资源。使用文本积木定义新词，然后以本次构建的资源日志为准。厂商随 SDK 提供的词表是默认资源。
+
 ## Library Info
 
 - **Name**: `@aily-project/lib-chipintelli-asr`
