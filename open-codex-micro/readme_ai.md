@@ -19,7 +19,7 @@ Unofficial Codex Micro BLE HID controller library for ESP32-S3 touch boards and 
 | `opencodex_get_page` | Value | (none) | `opencodex_get_page()` | `static_cast<uint8_t>(openCodexGetPage())` |
 | `opencodex_send_key` | Statement | KEY(dropdown), ACTION(dropdown), AGENT(input_value) | `opencodex_send_key(ACT06, 1, math_number(-1))` | `openCodexSendKey("AG00", 1, 1);` |
 | `opencodex_send_joystick` | Statement | ANGLE(input_value), DISTANCE(input_value) | `opencodex_send_joystick(math_number(0), math_number(1))` | `openCodexSendJoystick(1, 1);` |
-| `opencodex_set_battery` | Statement | PERCENT(input_value), CHARGING(input_value) | `opencodex_set_battery(math_number(100), logic_boolean(FALSE))` | `openCodexSetBattery(1, true);` |
+| `opencodex_set_battery` | Statement | PERCENT(input_value), CHARGING(input_value) | `opencodex_set_battery(math_number(100), logic_boolean(false))` | `openCodexSetBattery(1, true);` |
 | `opencodex_play_sound` | Statement | CUE(dropdown) | `opencodex_play_sound(Success)` | `openCodexPlaySound(BoardSoundCue::Success);` |
 | `opencodex_stop_sound` | Statement | (none) | `opencodex_stop_sound()` | `openCodexStopSound();` |
 

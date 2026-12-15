@@ -15,9 +15,9 @@ ABS-first reference for TM1650 I2C seven-segment displays with text, numbers, de
 | `tm1650_show_text` | Statement | VAR(field_variable), TEXT(input_value) | `tm1650_show_text($display, text("12.34"))` | `display.displayValue(String("value"));` |
 | `tm1650_show_number` | Statement | VAR(field_variable), NUMBER(input_value), DECIMALS(field_number) | `tm1650_show_number($display, math_number(12.34), 2)` | `display.displayNumber(1, 0);` |
 | `tm1650_clear` | Statement | VAR(field_variable) | `tm1650_clear($display)` | `display.clear();` |
-| `tm1650_set_dot` | Statement | VAR(field_variable), POSITION(input_value), STATE(input_value) | `tm1650_set_dot($display, math_number(2), logic_boolean(TRUE))` | `display.setDecimalPoint(1, true);` |
+| `tm1650_set_dot` | Statement | VAR(field_variable), POSITION(input_value), STATE(input_value) | `tm1650_set_dot($display, math_number(2), logic_boolean(true))` | `display.setDecimalPoint(1, true);` |
 | `tm1650_set_brightness` | Statement | VAR(field_variable), MODE(dropdown), BRIGHTNESS(input_value) | `tm1650_set_brightness($display, IMMEDIATE, math_number(3))` | `display.setBrightness(constrain(1, 0, 7));` |
-| `tm1650_set_power` | Statement | VAR(field_variable), STATE(input_value) | `tm1650_set_power($display, logic_boolean(TRUE))` | `display.displayState(true);` |
+| `tm1650_set_power` | Statement | VAR(field_variable), STATE(input_value) | `tm1650_set_power($display, logic_boolean(true))` | `display.displayState(true);` |
 | `tm1650_scroll_start` | Value Number | VAR(field_variable), TEXT(input_value) | `tm1650_scroll_start($display, text("HELLO"))` | `display.startScroll(String("value"))` |
 | `tm1650_scroll_next` | Value Number | VAR(field_variable) | `tm1650_scroll_next($display)` | `display.scrollNext()` |
 | `tm1650_scroll_text` | Statement | VAR(field_variable), TEXT(input_value), DELAY(input_value) | `tm1650_scroll_text($display, text("HELLO"), math_number(500))` | `ailyTm1650Scroll(display, String("value"), 1);` |
@@ -46,7 +46,7 @@ arduino_setup()
     tm1650_show_text($display, text("12.34"))
 
 arduino_loop()
-    tm1650_set_dot($display, math_number(4), logic_boolean(TRUE))
+    tm1650_set_dot($display, math_number(4), logic_boolean(true))
     time_delay(math_number(1000))
 ```
 

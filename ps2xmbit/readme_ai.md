@@ -1,4 +1,4 @@
-﻿# PS2 Gamepad
+# PS2 Gamepad
 
 Read PS2 (DualShock 2) gamepad buttons and sticks, check the connection, and control vibration. The ATT, CMD, DAT, and CLK dropdowns use the selected board's digital-pin list. The example wiring matches the Chuanglebo MakeBit PS2 socket with a micro:bit V2.
 
@@ -17,7 +17,7 @@ Read PS2 (DualShock 2) gamepad buttons and sticks, check the connection, and con
 | `ps2x_button_newpress` | Value (Boolean) | VAR(field_variable), BUTTON(dropdown) | `ps2x_button_newpress($ps2, TRIANGLE)` | `ps2.buttonNewPressed(PS2X_TRIANGLE)` |
 | `ps2x_button_released` | Value (Boolean) | VAR(field_variable), BUTTON(dropdown) | `ps2x_button_released($ps2, TRIANGLE)` | `ps2.buttonReleased(PS2X_TRIANGLE)` |
 | `ps2x_stick` | Value (Number) | VAR(field_variable), STICK(dropdown) | `ps2x_stick($ps2, LX)` | `ps2.stick(PS2X_LX)` |
-| `ps2x_set_vibration` | Statement | VAR(field_variable), SMALL(input_value), LARGE(input_value) | `ps2x_set_vibration($ps2, logic_boolean(TRUE), math_number(1))` | `ps2.setVibration(true, (uint8_t)constrain(1, 0, 255));` |
+| `ps2x_set_vibration` | Statement | VAR(field_variable), SMALL(input_value), LARGE(input_value) | `ps2x_set_vibration($ps2, logic_boolean(true), math_number(1))` | `ps2.setVibration(true, (uint8_t)constrain(1, 0, 255));` |
 
 ## Parameter Options
 
@@ -46,10 +46,10 @@ arduino_loop()
         @DO0:
             controls_if(ps2x_button_pressed($ps2, CROSS))
                 @DO0:
-                    ps2x_set_vibration($ps2, logic_boolean(TRUE), math_number(128))
+                    ps2x_set_vibration($ps2, logic_boolean(true), math_number(128))
     controls_if(ps2x_button_newpress($ps2, TRIANGLE))
         @DO0:
-            ps2x_set_vibration($ps2, logic_boolean(FALSE), math_number(0))
+            ps2x_set_vibration($ps2, logic_boolean(false), math_number(0))
     controls_if(ps2x_button_released($ps2, START))
         @DO0:
             serial_println(Serial, text("released"))

@@ -19,7 +19,7 @@ Plays generated voice prompts or project-local audio on CI13XX devices. Use `chi
 | `chipintelli_audio_play_voice` | Statement | VOICE_ID(input_value), MODE(dropdown) | `chipintelli_audio_play_voice(chipintelli_audio_voice("Hello"), true)` | `ChipIntelliAudio.playVoice((uint16_t)(1), true);` |
 | `chipintelli_audio_stop` | Statement | (none) | `chipintelli_audio_stop()` | `ChipIntelliAudio.stop();` |
 | `chipintelli_audio_set_volume` | Statement | VOLUME(input_value) | `chipintelli_audio_set_volume(math_number(100))` | `ChipIntelliAudio.setVolume((uint8_t)constrain((int)(100), 0, 100));` |
-| `chipintelli_audio_set_muted` | Statement | MUTED(input_value) | `chipintelli_audio_set_muted(logic_boolean(TRUE))` | `ChipIntelliAudio.setMuted((bool)(true));` |
+| `chipintelli_audio_set_muted` | Statement | MUTED(input_value) | `chipintelli_audio_set_muted(logic_boolean(true))` | `ChipIntelliAudio.setMuted((bool)(true));` |
 | `chipintelli_audio_is_ready` | Value | (none) | `chipintelli_audio_is_ready()` | `ChipIntelliAudio.isReady()` |
 | `chipintelli_audio_is_playing` | Value | (none) | `chipintelli_audio_is_playing()` | `ChipIntelliAudio.isPlaying()` |
 | `chipintelli_audio_volume` | Value | (none) | `chipintelli_audio_volume()` | `ChipIntelliAudio.volume()` |

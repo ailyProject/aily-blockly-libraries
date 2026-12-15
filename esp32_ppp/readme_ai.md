@@ -37,7 +37,7 @@ ESP32 PPP 蜂窝调制解调器积木，支持 APN、串口引脚、联网、状
 |------------|------------|-------------------------|------------|----------------|
 | `esp32_ppp_set_apn` | Statement | APN(input_value), PIN(input_value) | `esp32_ppp_set_apn(text("value"), text("value"))` | `PPP.setApn("value"); ↵ PPP.setPin("value");` |
 | `esp32_ppp_set_pins` | Statement | TX(input_value), RX(input_value), RTS(input_value), CTS(input_value) | `esp32_ppp_set_pins(math_number(0), math_number(0), math_number(0), math_number(0))` | `PPP.setPins(1, 1, 1, 1);` |
-| `esp32_ppp_set_reset` | Statement | RST(input_value), ACTIVE_LOW(input_value) | `esp32_ppp_set_reset(math_number(0), logic_boolean(TRUE))` | `PPP.setResetPin(1, true);` |
+| `esp32_ppp_set_reset` | Statement | RST(input_value), ACTIVE_LOW(input_value) | `esp32_ppp_set_reset(math_number(0), logic_boolean(true))` | `PPP.setResetPin(1, true);` |
 | `esp32_ppp_begin` | Value | MODEL(dropdown), UART(input_value), BAUD(input_value) | `esp32_ppp_begin(PPP_MODEM_GENERIC, math_number(0), math_number(9600))` | `PPP.begin(PPP_MODEM_GENERIC, 1, 1)` |
 | `esp32_ppp_end` | Statement | (none) | `esp32_ppp_end()` | `PPP.end();` |
 | `esp32_ppp_attached` | Value | (none) | `esp32_ppp_attached()` | `PPP.attached()` |

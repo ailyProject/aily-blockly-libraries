@@ -18,8 +18,8 @@ Persistent key/value storage for nRF54 with numeric, boolean, String, and byte v
 | `nrf54_preferences_free_entries` | Value | (none) | `nrf54_preferences_free_entries()` | `nrf54Preferences.freeEntries()` |
 | `nrf54_preferences_put_number` | Statement | KEY(input_value), TYPE(dropdown), VALUE(input_value) | `nrf54_preferences_put_number(text("value"), putChar, math_number(0))` | `nrf54Preferences.putChar("value", 1);` |
 | `nrf54_preferences_get_number` | Value | KEY(input_value), TYPE(dropdown), DEFAULT(input_value) | `nrf54_preferences_get_number(text("value"), getChar, math_number(0))` | `nrf54Preferences.getChar("value", 1)` |
-| `nrf54_preferences_put_bool` | Statement | KEY(input_value), VALUE(input_value) | `nrf54_preferences_put_bool(text("value"), logic_boolean(TRUE))` | `nrf54Preferences.putBool("value", true);` |
-| `nrf54_preferences_get_bool` | Value | KEY(input_value), DEFAULT(input_value) | `nrf54_preferences_get_bool(text("value"), logic_boolean(TRUE))` | `nrf54Preferences.getBool("value", true)` |
+| `nrf54_preferences_put_bool` | Statement | KEY(input_value), VALUE(input_value) | `nrf54_preferences_put_bool(text("value"), logic_boolean(true))` | `nrf54Preferences.putBool("value", true);` |
+| `nrf54_preferences_get_bool` | Value | KEY(input_value), DEFAULT(input_value) | `nrf54_preferences_get_bool(text("value"), logic_boolean(true))` | `nrf54Preferences.getBool("value", true)` |
 | `nrf54_preferences_put_string` | Statement | KEY(input_value), VALUE(input_value) | `nrf54_preferences_put_string(text("value"), text("value"))` | `nrf54Preferences.putString("value", "value");` |
 | `nrf54_preferences_get_string` | Value | KEY(input_value), DEFAULT(input_value) | `nrf54_preferences_get_string(text("value"), text("value"))` | `nrf54Preferences.getString("value", "value")` |
 | `nrf54_preferences_put_bytes` | Statement | KEY(input_value), BUFFER(field_input), LENGTH(input_value) | `nrf54_preferences_put_bytes(text("value"), "buffer", math_number(0))` | `nrf54Preferences.putBytes("value", buffer, 1);` |

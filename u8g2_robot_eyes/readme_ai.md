@@ -15,8 +15,8 @@ Animated square or round robot eyes for full-buffer U8g2 displays.
 | `u8g2_robot_eyes_blink` | Statement | VAR(field_variable), DURATION(input_value) | `u8g2_robot_eyes_blink($eyes, math_number(180))` | `eyes.blink(1);` |
 | `u8g2_robot_eyes_set_gaze` | Statement | VAR(field_variable), X(input_value), Y(input_value), DURATION(input_value) | `u8g2_robot_eyes_set_gaze($eyes, math_number(-6), math_number(3), math_number(180))` | `eyes.setGaze(1, 1, 1);` |
 | `u8g2_robot_eyes_center_gaze` | Statement | VAR(field_variable), DURATION(input_value) | `u8g2_robot_eyes_center_gaze($eyes, math_number(180))` | `eyes.centerGaze(1);` |
-| `u8g2_robot_eyes_set_auto_blink` | Statement | VAR(field_variable), ENABLED(input_value), INTERVAL(input_value), VARIATION(input_value) | `u8g2_robot_eyes_set_auto_blink($eyes, logic_boolean(TRUE), math_number(3200), math_number(1800))` | `eyes.setAutoBlink(true, 1, 1);` |
-| `u8g2_robot_eyes_set_idle` | Statement | VAR(field_variable), ENABLED(input_value), INTERVAL(input_value) | `u8g2_robot_eyes_set_idle($eyes, logic_boolean(TRUE), math_number(1800))` | `eyes.setIdle(true, 1);` |
+| `u8g2_robot_eyes_set_auto_blink` | Statement | VAR(field_variable), ENABLED(input_value), INTERVAL(input_value), VARIATION(input_value) | `u8g2_robot_eyes_set_auto_blink($eyes, logic_boolean(true), math_number(3200), math_number(1800))` | `eyes.setAutoBlink(true, 1, 1);` |
+| `u8g2_robot_eyes_set_idle` | Statement | VAR(field_variable), ENABLED(input_value), INTERVAL(input_value) | `u8g2_robot_eyes_set_idle($eyes, logic_boolean(true), math_number(1800))` | `eyes.setIdle(true, 1);` |
 | `u8g2_robot_eyes_render` | Statement | VAR(field_variable), MODE(dropdown) | `u8g2_robot_eyes_render($eyes, DRAW_TO_BUFFER)` | `eyes.update();` |
 | `u8g2_robot_eyes_expression` | Value | VAR(field_variable) | `u8g2_robot_eyes_expression($eyes)` | `(uint8_t)eyes.expression()` |
 | `u8g2_robot_eyes_is_animating` | Value | VAR(field_variable) | `u8g2_robot_eyes_is_animating($eyes)` | `eyes.isAnimating()` |
@@ -39,8 +39,8 @@ Animated square or round robot eyes for full-buffer U8g2 displays.
 arduino_setup()
     u8g2_begin(SSD1306, FULL_BUFFER, 128X64_NONAME, _HW_I2C, U8X8_PIN_NONE)
     u8g2_robot_eyes_init("eyes", "u8g2", U8G2_ROBOT_EYES_STYLE_ROUND, math_number(128), math_number(64), math_number(40), TRUE)
-    u8g2_robot_eyes_set_auto_blink($eyes, logic_boolean(TRUE), math_number(3200), math_number(1800))
-    u8g2_robot_eyes_set_idle($eyes, logic_boolean(TRUE), math_number(1800))
+    u8g2_robot_eyes_set_auto_blink($eyes, logic_boolean(true), math_number(3200), math_number(1800))
+    u8g2_robot_eyes_set_idle($eyes, logic_boolean(true), math_number(1800))
     u8g2_robot_eyes_set_expression($eyes, HAPPY, math_number(300))
 
 arduino_loop()

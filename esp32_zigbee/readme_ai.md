@@ -37,17 +37,17 @@ ESP32 Zigbee 设备积木，支持网络角色、开放入网以及灯、温度�
 
 | Block Type | Connection | Parameters (block.json order) | ABS Format | Generated Code |
 |------------|------------|-------------------------|------------|----------------|
-| `esp32_zigbee_begin` | Value | ROLE(dropdown), ERASE(input_value) | `esp32_zigbee_begin(ZIGBEE_END_DEVICE, logic_boolean(TRUE))` | `Zigbee.begin(ZIGBEE_END_DEVICE, true)` |
+| `esp32_zigbee_begin` | Value | ROLE(dropdown), ERASE(input_value) | `esp32_zigbee_begin(ZIGBEE_END_DEVICE, logic_boolean(true))` | `Zigbee.begin(ZIGBEE_END_DEVICE, true)` |
 | `esp32_zigbee_connected` | Value | (none) | `esp32_zigbee_connected()` | `Zigbee.connected()` |
 | `esp32_zigbee_network` | Statement | ACTION(dropdown), SECONDS(input_value) | `esp32_zigbee_network(openNetwork, math_number(0))` | `Zigbee.openNetwork(1);` |
 | `esp32_zigbee_factory_reset` | Statement | (none) | `esp32_zigbee_factory_reset()` | `Zigbee.factoryReset();` |
 | `esp32_zigbee_create_light` | Statement | DEVICE(field_variable), ENDPOINT(input_value) | `esp32_zigbee_create_light($zigbeeLight, math_number(0))` | `Zigbee.addEndpoint(&zigbeeLight);` |
-| `esp32_zigbee_set_light` | Statement | DEVICE(field_variable), STATE(input_value) | `esp32_zigbee_set_light($zigbeeLight, logic_boolean(TRUE))` | `zigbeeLight.setLight(true);` |
+| `esp32_zigbee_set_light` | Statement | DEVICE(field_variable), STATE(input_value) | `esp32_zigbee_set_light($zigbeeLight, logic_boolean(true))` | `zigbeeLight.setLight(true);` |
 | `esp32_zigbee_get_light` | Value | DEVICE(field_variable) | `esp32_zigbee_get_light($zigbeeLight)` | `zigbeeLight.getLightState()` |
 | `esp32_zigbee_create_temp` | Statement | DEVICE(field_variable), ENDPOINT(input_value) | `esp32_zigbee_create_temp($zigbeeTemp, math_number(0))` | `Zigbee.addEndpoint(&zigbeeTemp);` |
 | `esp32_zigbee_set_temp` | Statement | DEVICE(field_variable), VALUE(input_value) | `esp32_zigbee_set_temp($zigbeeTemp, math_number(0))` | `zigbeeTemp.setTemperature(1); ↵ zigbeeTemp.reportTemperature();` |
 | `esp32_zigbee_create_occupancy` | Statement | DEVICE(field_variable), ENDPOINT(input_value) | `esp32_zigbee_create_occupancy($zigbeeOccupancy, math_number(0))` | `Zigbee.addEndpoint(&zigbeeOccupancy);` |
-| `esp32_zigbee_set_occupancy` | Statement | DEVICE(field_variable), VALUE(input_value) | `esp32_zigbee_set_occupancy($zigbeeOccupancy, logic_boolean(TRUE))` | `zigbeeOccupancy.setOccupancy(true); ↵ zigbeeOccupancy.report();` |
+| `esp32_zigbee_set_occupancy` | Statement | DEVICE(field_variable), VALUE(input_value) | `esp32_zigbee_set_occupancy($zigbeeOccupancy, logic_boolean(true))` | `zigbeeOccupancy.setOccupancy(true); ↵ zigbeeOccupancy.report();` |
 | `esp32_zigbee_create_contact` | Statement | DEVICE(field_variable), ENDPOINT(input_value) | `esp32_zigbee_create_contact($zigbeeContact, math_number(0))` | `Zigbee.addEndpoint(&zigbeeContact);` |
 | `esp32_zigbee_set_contact` | Statement | DEVICE(field_variable), STATE(dropdown) | `esp32_zigbee_set_contact($zigbeeContact, setClosed)` | `zigbeeContact.setClosed();` |
 ## Parameter Options
@@ -64,5 +64,5 @@ ESP32 Zigbee 设备积木，支持网络角色、开放入网以及灯、温度�
 
 ```abs
 arduino_loop()
-    serial_println(Serial, esp32_zigbee_begin(ZIGBEE_END_DEVICE, logic_boolean(TRUE)))
+    serial_println(Serial, esp32_zigbee_begin(ZIGBEE_END_DEVICE, logic_boolean(true)))
 ```

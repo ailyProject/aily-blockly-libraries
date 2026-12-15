@@ -34,13 +34,13 @@ Create local ESP32 web control panels with buttons, sliders, graphs, and live up
 | `espui_create_accelerometer` | Statement | VAR(field_input), LABEL(input_value), COLOR(dropdown), PARENT(input_value), CHANGE(input_statement) | `espui_create_accelerometer("accel1", text("value"), Turquoise, math_number(0))` | `accel1 = ESPUI.addControl(ControlType::Accel, "value", "", ControlColor::Turquoise, 1, espui_accelerometer_accel1_generator_coverage_espui_create_accelerometer);` |
 | `espui_update_value` | Statement | VAR(field_variable), VALUE(input_value) | `espui_update_value($statusLabel, math_number(0))` | `ESPUI.updateControlValue(statusLabel, String(1));` |
 | `espui_update_control_label` | Statement | VAR(field_variable), LABEL(input_value) | `espui_update_control_label($statusLabel, text("value"))` | `ESPUI.updateControlLabel(statusLabel, "value");` |
-| `espui_update_switcher` | Statement | VAR(field_variable), STATE(input_value) | `espui_update_switcher($switch1, logic_boolean(TRUE))` | `ESPUI.updateSwitcher(switch1, true);` |
+| `espui_update_switcher` | Statement | VAR(field_variable), STATE(input_value) | `espui_update_switcher($switch1, logic_boolean(true))` | `ESPUI.updateSwitcher(switch1, true);` |
 | `espui_update_number` | Statement | VAR(field_variable), VALUE(input_value) | `espui_update_number($slider1, math_number(0))` | `ESPUI.updateControlValue(slider1, String(1));` |
 | `espui_add_graph_point` | Statement | VAR(field_variable), VALUE(input_value) | `espui_add_graph_point($graph1, math_number(0))` | `ESPUI.addGraphPoint(graph1, 1);` |
 | `espui_clear_graph` | Statement | VAR(field_variable) | `espui_clear_graph($graph1)` | `ESPUI.clearGraph(graph1);` |
-| `espui_set_enabled` | Statement | VAR(field_variable), ENABLED(input_value) | `espui_set_enabled($button1, logic_boolean(TRUE))` | `ESPUI.setEnabled(button1, true);` |
-| `espui_set_visible` | Statement | VAR(field_variable), VISIBLE(input_value) | `espui_set_visible($statusLabel, logic_boolean(TRUE))` | `ESPUI.updateVisibility(statusLabel, true);` |
-| `espui_set_layout` | Statement | VAR(field_variable), WIDE(input_value), VERTICAL(input_value) | `espui_set_layout($slider1, logic_boolean(TRUE), logic_boolean(TRUE))` | `ESPUI.setPanelWide(slider1, true); ↵ ESPUI.setVertical(slider1, true); ↵ ESPUI.updateControl(slider1);` |
+| `espui_set_enabled` | Statement | VAR(field_variable), ENABLED(input_value) | `espui_set_enabled($button1, logic_boolean(true))` | `ESPUI.setEnabled(button1, true);` |
+| `espui_set_visible` | Statement | VAR(field_variable), VISIBLE(input_value) | `espui_set_visible($statusLabel, logic_boolean(true))` | `ESPUI.updateVisibility(statusLabel, true);` |
+| `espui_set_layout` | Statement | VAR(field_variable), WIDE(input_value), VERTICAL(input_value) | `espui_set_layout($slider1, logic_boolean(true), logic_boolean(true))` | `ESPUI.setPanelWide(slider1, true); ↵ ESPUI.setVertical(slider1, true); ↵ ESPUI.updateControl(slider1);` |
 | `espui_set_style` | Statement | VAR(field_variable), TARGET(dropdown), CSS(input_value) | `espui_set_style($statusLabel, PANEL, text("value"))` | `ESPUI.setPanelStyle(statusLabel, String("value"));` |
 | `espui_set_input_type` | Statement | VAR(field_variable), INPUT_TYPE(dropdown) | `espui_set_input_type($text1, text)` | `ESPUI.setInputType(text1, "text");` |
 | `espui_get_value` | Value | VAR(field_variable) | `espui_get_value($statusLabel)` | `espui_get_control_value(statusLabel)` |

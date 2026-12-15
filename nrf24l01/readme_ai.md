@@ -16,7 +16,7 @@ RF24-based nRF24L01(+) 2.4 GHz radio blocks for configuration, addressing, trans
 | `nrf24l01_init` | Statement | VAR(field_input), CE(dropdown), CSN(dropdown) | `nrf24l01_init("radio", "7", "8")` | `radio.begin(); ↵ radio.setAddressWidth(5); ↵ radio.enableDynamicPayloads();` |
 | `nrf24l01_set_radio_parameters` | Statement | VAR(field_variable), CHANNEL(input_value), DATA_RATE(dropdown), PA_LEVEL(dropdown) | `nrf24l01_set_radio_parameters($radio, math_number(76), RF24_1MBPS, RF24_PA_LOW)` | `radio.setChannel((uint8_t)(1)); ↵ radio.setDataRate(RF24_250KBPS); ↵ radio.setPALevel(RF24_PA_MIN);` |
 | `nrf24l01_set_retries` | Statement | VAR(field_variable), DELAY(input_value), COUNT(input_value) | `nrf24l01_set_retries($radio, math_number(5), math_number(15))` | `radio.setRetries((uint8_t)(1), (uint8_t)(1));` |
-| `nrf24l01_set_auto_ack` | Statement | VAR(field_variable), ENABLED(input_value) | `nrf24l01_set_auto_ack($radio, logic_boolean(TRUE))` | `radio.setAutoAck((bool)(true));` |
+| `nrf24l01_set_auto_ack` | Statement | VAR(field_variable), ENABLED(input_value) | `nrf24l01_set_auto_ack($radio, logic_boolean(true))` | `radio.setAutoAck((bool)(true));` |
 | `nrf24l01_open_writing_pipe` | Statement | VAR(field_variable), ADDRESS(input_value) | `nrf24l01_open_writing_pipe($radio, text("1Node"))` | `_nrf24l01_set_tx_address(radio, String("value"));` |
 | `nrf24l01_open_reading_pipe` | Statement | VAR(field_variable), PIPE(field_number), ADDRESS(input_value) | `nrf24l01_open_reading_pipe($radio, 1, text("1Node"))` | `_nrf24l01_set_rx_address(radio, 1, String("value"));` |
 | `nrf24l01_set_listening` | Statement | VAR(field_variable), MODE(dropdown) | `nrf24l01_set_listening($radio, START)` | `radio.startListening();` |
