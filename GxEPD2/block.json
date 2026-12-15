@@ -1,7 +1,7 @@
 [
   {
     "type": "gxepd2_setup",
-    "message0": "initialize e-paper %1 panel %2 CS %3 DC %4 RST %5 BUSY %6 serial %7 reset %8 initial refresh %9 reset pulldown %10",
+    "message0": "initialize e-paper %1 panel %2 CS %3 DC %4 RST %5 BUSY %6 SCK %7 MISO %8 MOSI %9 serial %10 reset %11 initial refresh %12 reset pulldown %13",
     "args0": [
       {
         "type": "field_input",
@@ -49,6 +49,21 @@
         "check": "Number"
       },
       {
+        "type": "input_value",
+        "name": "SCK",
+        "check": "Number"
+      },
+      {
+        "type": "input_value",
+        "name": "MISO",
+        "check": "Number"
+      },
+      {
+        "type": "input_value",
+        "name": "MOSI",
+        "check": "Number"
+      },
+      {
         "type": "field_dropdown",
         "name": "BAUD",
         "options": [
@@ -87,7 +102,8 @@
     "nextStatement": null,
     "colour": "#546E7A",
     "icon": "fa-light fa-tablet-screen-button",
-    "tooltip": "Create and initialize a GxEPD2 e-paper display object."
+    "tooltip": "Create and initialize a GxEPD2 e-paper display object.",
+    "extensions": ["gxepd2_board_display"]
   },
   {
     "type": "gxepd2_page_update",
